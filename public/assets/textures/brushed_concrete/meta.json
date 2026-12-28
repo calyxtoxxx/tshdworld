@@ -1,0 +1,29 @@
+{
+  "id": "brushed_concrete",
+  "name": "Brushed Concrete ",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/brushed_concrete",
+  "authors": [
+    "Dario Barresi",
+    "Dimitrios Savva"
+  ],
+  "dimensions_mm": [
+    2500,
+    2500
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 3590812
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 3524683
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 3636383
+    }
+  }
+}

@@ -1,9 +1,19 @@
 // ============================================================================
-// src/audio/soundscape.js — procedural spatial soundscape (no audio assets).
+// src/audio/soundscape.js — spatial soundscape: recorded field layers + procedural synthesis.
 //
 // SELF-CHECK / DESIGN NOTES
 //   Graph:      layers -> [ambienceBus | memoryBus | sfxBus] -> master (Gain)
 //               -> DynamicsCompressor -> destination
+//   Recorded:   public/assets/audio/* (see manifest.json + docs/licenses/AUDIO_ATTRIBUTION.md)
+//               is fetched and decoded in the background from start(); the synth graph
+//               starts immediately and stays as graceful fallback if anything fails.
+//               - cicada_chorus_loop (abura-zemi, stereo 44 s)  -> duck -> cicadaLP  [main bed]
+//               - cicada_minmin_loop (minmin-zemi, 16 s texture) -> slow swell + pan LFO -> duck
+//               - wind_leaves_loop  (breeze through leaves, stereo 36.5 s) -> gust gain
+//               - breeze_birds_loop (gentle breeze + garden birds, mono 21 s) -> drifting pan -> recBirdBus
+//               - bird_hototogisu / bird_uguisu (one-shots, sparse, random pan) -> recBirdBus
+//               Each decoded layer switches on only its own part of the REC_SYNTH_MIX reduction:
+//               the synthesised cicada / wind / rustle / bird layers drop to texture level.
 //   Ambience:   3 "abura-zemi" buzz layers (looping noise -> 2 bandpasses,
 //               55-75 Hz AM LFO, 9 kHz LP, slow swell envelope, panned
 //               L / C / R -> cicadaDuck -> cicadaLP -> ambienceBus).
@@ -13,15 +23,16 @@
 //   Spatial:    nearest 2 utility poles (100/200/50 Hz hum, HRTF, inverse
 //               rolloff) + vending-machine hum/buzz (120/240 Hz + noise,
 //               equalpower), both positioned from configure() world coords.
-//   Memory:     enterMemory() ducks cicada bus ~-7 dB + LP ~3 kHz and fades
-//               in memorySend -> memLP 3 kHz -> memoryBus: warm detuned pad
-//               chords (Fmaj7 - Cmaj7/E - Am7 - G6, 3.3 s each), freewheel
-//               ticks (15 -> 7 Hz over ~11 s), two "chin-chin" bells.
+//   Memory:     enterMemory() ducks the cicada bus (synth + recorded) ~-7 dB + LP ~3 kHz,
+//               ducks bird buses, and fades in memorySend -> memLP 3 kHz -> memoryBus:
+//               warm detuned pad chords (Fmaj7 - Cmaj7/E - Am7 - G6, 3.3 s each),
+//               freewheel ticks (15 -> 7 Hz over ~11 s), two "chin-chin" bells.
 //   SFX:        footstep() one-shots = filtered noise scuff + sine thump
 //               (asphalt | concrete | metal grate), alternating stereo pan.
-//   Hygiene:    ~75 persistent nodes; one-shots disconnect onended and are
-//               tracked so stop()/exitMemory() can halt them; all API calls
-//               no-op safely before start() or after stop().
+//   Hygiene:    ~75 persistent synth nodes + 4 recorded loop sources; one-shots
+//               disconnect onended and are tracked so stop()/exitMemory() can halt
+//               them; stale async loads are discarded via a generation token; all API
+//               calls no-op safely before start() or after stop().
 // ============================================================================
 import { LANDMARKS, roadPos } from '../core/layout.js';
 
@@ -50,6 +61,42 @@ const BELL_PARTIALS = [[1, 1.0, 0.55], [1.47, 0.38, 0.36], [2.09, 0.2, 0.22], [2
 const POLE_LEVELS = [0.115, 0.085];
 const VENDING_LEVEL = 0.125;
 const BIRD_LEVEL = 0.075;
+
+// ---- recorded ambience layer configuration ---------------------------------
+// Files live in public/assets/audio/ (manifest.json lists sources, licences and layers).
+// Level targets are calibrated by measurement; see docs/licenses/AUDIO_ATTRIBUTION.md.
+const REC_DIR = 'assets/audio/';
+// Runtime gain (linear) applied to each decoded recording. Raise/lower to rebalance.
+const REC_GAINS = {
+  cicada_chorus_loop: 0.95, // file RMS -18.7 dBFS -> pre-master ~-19.2 dBFS (main bed; measured -18.4..-20.4 as it swells)
+  cicada_minmin_loop: 0.26, // file RMS -18.2 dBFS, swell 0.45..1.0 -> ~-30 dBFS texture
+  wind_leaves_loop: 1.32,   // file RMS -24.2 dBFS, gust envelope mean 0.64 -> ~-25.7 dBFS mean (range about -28..-23.5)
+  breeze_birds_loop: 0.34,  // file RMS -29.0 dBFS / peak -2.2 dBFS -> bed ~-40 dBFS, bird bursts ~-34..-32 dBFS RMS, peaks ~-11.5 dBFS
+  bird_hototogisu: 0.30,    // file peak -3.2 dBFS -> sparse one-shot peak ~-13.6 dBFS
+  bird_uguisu: 0.32,        // file peak -2.7 dBFS -> sparse one-shot peak ~-12.6 dBFS
+};
+// Synthesised layers drop to these multipliers (on the affected part only) once the matching
+// recorded layer is playing. They stay at 1.0 if recordings are unavailable (synth-only fallback).
+const REC_SYNTH_MIX = {
+  cicada: 0.42, minmin: 0.50, kana: 0.55, // when recorded abura-zemi / minmin beds are active
+  wind: 0.40, rustle: 0.45,               // when recorded wind/leaves bed is active
+  birds: 0.50,                            // when recorded bird layers are active
+};
+const REC_MEMORY_MIX = { birds: 0.30, wind: 0.42 }; // extra ducking in memory on top of duck/cicadaLP
+const REC_BIRD_GAP = [36, 86];   // seconds between recorded Japanese bird phrases (hototogisu / uguisu)
+const REC_BIRD_FIRST = [6, 14];  // delay before the first recorded bird phrase after layers decode
+// Mirrors manifest.json "layers"; used if the manifest cannot be fetched.
+const REC_FALLBACK_LAYERS = [
+  { id: 'cicada_chorus', file: 'cicada_chorus_loop', kind: 'cicada-bed' },
+  { id: 'cicada_minmin', file: 'cicada_minmin_loop', kind: 'cicada-texture' },
+  { id: 'wind_leaves', file: 'wind_leaves_loop', kind: 'wind-bed' },
+  { id: 'breeze_birds', file: 'breeze_birds_loop', kind: 'bird-bed' },
+  { id: 'bird_hototogisu', file: 'bird_hototogisu', kind: 'bird-oneshot' },
+  { id: 'bird_uguisu', file: 'bird_uguisu', kind: 'bird-oneshot' },
+];
+// Raw (still encoded) downloads are cached across start/stop cycles; decoded AudioBuffers are not
+// (they belong to one AudioContext). Failed downloads are evicted so a later start() can retry.
+const _rawAudioCache = new Map();
 
 export class Soundscape {
   constructor() {
@@ -96,6 +143,11 @@ export class Soundscape {
     this._listenerPos = null;
     this._poleCheckAt = -1;
     this._t = 0;
+    this._recBirdBus = null;
+    this._synthMix = { cicada: 1, minmin: 1, kana: 1, wind: 1, rustle: 1, birds: 1 };
+    // Generation token invalidates any in-flight recording load when reset/stopped.
+    const token = (this._rec ? this._rec.token : 0) + 1;
+    this._rec = { token, state: 'idle', layers: {}, birds: [], oneShots: new Set(), birdNext: Infinity, lastBird: '', loaded: 0, failed: 0 };
   }
 
   _canAudio() {
@@ -175,6 +227,9 @@ export class Soundscape {
       const now = ctx.currentTime;
       this.master.gain.setValueAtTime(0, now);
       this.master.gain.setTargetAtTime(this._masterTarget(), now, 0.45);
+
+      // Recorded field layers load in the background; synthesis plays immediately and is the fallback.
+      try { this._loadRecorded(); } catch (e) { /* synth-only fallback */ }
 
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* ignore */ } }
       if (this.memory) { this.memory = false; this.enterMemory(); }
@@ -281,6 +336,8 @@ export class Soundscape {
     this.duck.connect(this.cicadaLP); this.cicadaLP.connect(this.ambienceBus);
 
     this.birdBus = this._gain(BIRD_LEVEL); this.birdBus.connect(this.ambienceBus);
+    // Recorded bird layers (breeze + garden birds bed, Japanese bird one-shots); ducked in memory like birdBus.
+    this._recBirdBus = this._gain(1); this._recBirdBus.connect(this.ambienceBus);
 
     // Memory master chain: memSend -> memLP (~3 kHz) -> memoryBus.
     this.memLP = this._filter('lowpass', 3000, 0.5);
@@ -360,6 +417,218 @@ export class Soundscape {
       src.start(0, Math.random() * 2.5);
       lfo.start();
       this._cic.push({ env, amp: c.amp, rate: c.rate, off: c.off });
+    }
+  }
+
+  // ---- recorded field layers (async load, graceful fallback to synthesis) ----
+  _loadRecorded() {
+    const ctx = this.ctx, rec = this._rec;
+    if (!ctx || !rec) return;
+    const token = rec.token;
+    rec.state = 'loading';
+    const base = (import.meta.env && import.meta.env.BASE_URL) || './';
+    const dir = base + REC_DIR;
+    (async () => {
+      try {
+        // manifest.json supplies metadata + layer list; files are still found by naming convention if it is missing.
+        let manifest = null;
+        try {
+          const mr = await fetch(dir + 'manifest.json');
+          if (mr && mr.ok) manifest = await mr.json();
+        } catch (e) { manifest = null; }
+        if (token !== this._rec.token || ctx !== this.ctx || !this._running) return;
+
+        const fileMaps = {};
+        if (manifest && Array.isArray(manifest.files)) {
+          for (const f of manifest.files) if (f && f.name) fileMaps[f.name] = f.files || {};
+        }
+        const defs = (manifest && Array.isArray(manifest.layers) && manifest.layers.length ? manifest.layers : REC_FALLBACK_LAYERS)
+          .filter((l) => l && l.file && REC_GAINS[l.file] !== undefined);
+
+        // Ogg Vorbis is gapless (preferred for loops); MP3 is the fallback for browsers without Vorbis.
+        const probe = (typeof document !== 'undefined' && document.createElement) ? document.createElement('audio') : null;
+        const canOgg = !!(probe && probe.canPlayType && probe.canPlayType('audio/ogg; codecs="vorbis"'));
+        const exts = canOgg ? ['ogg', 'mp3'] : ['mp3', 'ogg'];
+
+        const results = await Promise.allSettled(defs.map(async (def) => {
+          let lastErr = null;
+          for (const ext of exts) {
+            const name = (fileMaps[def.file] && fileMaps[def.file][ext]) || (def.file + '.' + ext);
+            try {
+              const buffer = await this._fetchDecoded(ctx, dir + name);
+              return { def, buffer, ext };
+            } catch (e) { lastErr = e; }
+          }
+          throw lastErr || new Error('undecodable');
+        }));
+        if (token !== this._rec.token || ctx !== this.ctx || !this._running) return;
+
+        let ok = 0, failed = 0;
+        for (const r of results) {
+          if (r.status !== 'fulfilled') { failed++; continue; }
+          try { this._startRecordedLayer(r.value.def, r.value.buffer, r.value.ext); ok++; } catch (e) { failed++; }
+        }
+        if (token === this._rec.token) {
+          this._rec.loaded = ok;
+          this._rec.failed = failed;
+          this._rec.state = ok ? (failed ? 'partial' : 'ready') : 'failed';
+        }
+      } catch (e) {
+        if (token === this._rec.token) this._rec.state = 'failed';
+      }
+    })();
+  }
+
+  _fetchDecoded(ctx, url) {
+    let raw = _rawAudioCache.get(url);
+    if (!raw) {
+      raw = fetch(url).then((r) => {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0));
+        return r.arrayBuffer();
+      });
+      _rawAudioCache.set(url, raw);
+      raw.catch(() => { if (_rawAudioCache.get(url) === raw) _rawAudioCache.delete(url); });
+    }
+    return raw.then((ab) => new Promise((resolve, reject) => {
+      let done = false;
+      const ok = (b) => { if (!done) { done = true; resolve(b); } };
+      const bad = (e) => { if (!done) { done = true; reject(e || new Error('decode failed')); } };
+      try {
+        // decodeAudioData detaches its input, so always hand it a copy of the cached bytes.
+        const p = ctx.decodeAudioData(ab.slice(0), ok, bad);
+        if (p && typeof p.then === 'function') p.then(ok, bad);
+      } catch (e) { bad(e); }
+    }));
+  }
+
+  _startRecordedLayer(def, buffer, ext) {
+    const ctx = this.ctx, rec = this._rec;
+    if (!ctx || !rec || !buffer || !this._running) return;
+    const kind = def.kind, key = def.id || def.file;
+    const base = REC_GAINS[def.file];
+    if (base === undefined) return;
+    const now = ctx.currentTime;
+    const makeLoop = () => {
+      const src = ctx.createBufferSource();
+      src.buffer = buffer; src.loop = true;
+      src.start(now, Math.max(0, Math.min(buffer.duration - 0.02, rand(0, buffer.duration * 0.9))));
+      return src;
+    };
+    const layer = { key, file: def.file, kind, base, ext, src: null, gain: null, pan: null };
+
+    if (kind === 'cicada-bed') {
+      // Main recorded bed: stereo loop -> duck -> cicadaLP -> ambienceBus (memory duck + lowpass apply).
+      layer.src = makeLoop();
+      layer.gain = this._gain(0);
+      layer.src.connect(layer.gain); layer.gain.connect(this.duck);
+      layer.gain.gain.setValueAtTime(0, now);
+      layer.gain.gain.setTargetAtTime(base, now, 0.8);
+      this._setSynthMix('cicada', REC_SYNTH_MIX.cicada);
+    } else if (kind === 'cicada-texture') {
+      // Recorded minmin-zemi texture: slow swell + drifting pan, ducked with the cicada bus.
+      layer.src = makeLoop();
+      layer.gain = this._gain(0);
+      layer.pan = this._pan(-0.3);
+      layer.src.connect(layer.gain); layer.gain.connect(layer.pan); layer.pan.connect(this.duck);
+      layer.gain.gain.setValueAtTime(0, now);
+      layer.gain.gain.setTargetAtTime(base * 0.7, now, 0.9);
+      this._setSynthMix('minmin', REC_SYNTH_MIX.minmin);
+      this._setSynthMix('kana', REC_SYNTH_MIX.kana);
+    } else if (kind === 'wind-bed') {
+      // Breeze through leaves: gust envelope in _updateRecorded(); extra duck in memory.
+      layer.src = makeLoop();
+      layer.gain = this._gain(0);
+      layer.src.connect(layer.gain); layer.gain.connect(this.ambienceBus);
+      layer.gain.gain.setValueAtTime(0, now);
+      layer.gain.gain.setTargetAtTime(base * (this.memory ? 0.6 * REC_MEMORY_MIX.wind : 0.6), now, 0.9);
+      this._setSynthMix('wind', REC_SYNTH_MIX.wind);
+      this._setSynthMix('rustle', REC_SYNTH_MIX.rustle);
+    } else if (kind === 'bird-bed') {
+      // Gentle breeze + garden birds: drifting pan into _recBirdBus (ducked in memory).
+      layer.src = makeLoop();
+      layer.gain = this._gain(0);
+      layer.pan = this._pan(0.38);
+      layer.src.connect(layer.gain); layer.gain.connect(layer.pan); layer.pan.connect(this._recBirdBus);
+      layer.gain.gain.setValueAtTime(0, now);
+      layer.gain.gain.setTargetAtTime(base, now, 1.0);
+      this._setSynthMix('birds', REC_SYNTH_MIX.birds);
+    } else if (kind === 'bird-oneshot') {
+      // Kept as a buffer; _updateRecorded() fires it sparsely via _playRecordedBird().
+      rec.birds.push({ id: key, file: def.file, base, buffer });
+      this._setSynthMix('birds', REC_SYNTH_MIX.birds);
+      if (!Number.isFinite(rec.birdNext)) rec.birdNext = this._t + rand(REC_BIRD_FIRST[0], REC_BIRD_FIRST[1]);
+      return;
+    } else {
+      return;
+    }
+    rec.layers[key] = layer;
+  }
+
+  _setSynthMix(key, value) {
+    if (!(key in this._synthMix)) return;
+    this._synthMix[key] = value;
+    if (!this._canAudio()) return;
+    try {
+      if (key === 'wind' && this._windGain) this._smooth(this._windGain.gain, 0.17 * value, 0.9);
+      else if (key === 'minmin' && this._mmBus) this._smooth(this._mmBus.gain, 0.085 * value, 0.9);
+      else if (key === 'kana' && this._kanaBus) this._smooth(this._kanaBus.gain, 0.032 * value, 0.9);
+      else if (key === 'birds' && this.birdBus) this._smooth(this.birdBus.gain, BIRD_LEVEL * value * (this.memory ? 0.3 : 1), 0.9);
+    } catch (e) { /* ignore */ }
+  }
+
+  // Plays one recorded bird phrase through _recBirdBus. Pass an id/file (or null for a random pick).
+  _playRecordedBird(id = null, pan = null) {
+    const ctx = this.ctx, rec = this._rec;
+    if (!ctx || !rec || !this._canAudio() || !rec.birds.length) return false;
+    let bird = id ? rec.birds.find((b) => b.id === id || b.file === id) : null;
+    if (!bird) {
+      const pool = rec.birds.length > 1 ? rec.birds.filter((b) => b.id !== rec.lastBird) : rec.birds;
+      bird = pool[Math.floor(Math.random() * pool.length)];
+    }
+    try {
+      const now = ctx.currentTime;
+      const at = now + rand(0.06, 0.22);
+      const src = ctx.createBufferSource();
+      src.buffer = bird.buffer;
+      src.playbackRate.value = rand(0.975, 1.025);
+      const g = this._gain(bird.base * rand(0.86, 1.0));
+      const p = this._pan(pan != null ? pan : rand(-0.78, 0.78));
+      src.connect(g); g.connect(p); p.connect(this._recBirdBus);
+      const entry = { src, g, p };
+      rec.oneShots.add(entry);
+      src.onended = () => {
+        rec.oneShots.delete(entry);
+        for (const n of [src, g, p]) { try { n.disconnect(); } catch (e) { /* ignore */ } }
+      };
+      src.start(at);
+      if (!id) rec.lastBird = bird.id;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // Per-frame modulation of recorded beds + sparse recorded bird scheduler (called from update()).
+  _updateRecorded(t) {
+    const rec = this._rec, L = rec.layers;
+    const tex = L.cicada_minmin;
+    if (tex) {
+      const sw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.19 + 1.7));
+      this._smooth(tex.gain.gain, tex.base * sw, 0.8);
+      if (tex.pan) this._smooth(tex.pan.pan, -0.3 + 0.42 * Math.sin(t * 0.047 + 0.4), 1.2);
+    }
+    const wind = L.wind_leaves;
+    if (wind) {
+      const gust = clamp(0.60 + 0.27 * Math.sin(t * 0.19 + 0.6) + 0.13 * Math.sin(t * 0.43 + 2.1), 0.25, 1.0);
+      this._smooth(wind.gain.gain, wind.base * gust * (this.memory ? REC_MEMORY_MIX.wind : 1), 0.6);
+    }
+    const breeze = L.breeze_birds;
+    if (breeze) {
+      const sw = 0.82 + 0.18 * Math.sin(t * 0.11 + 0.3);
+      this._smooth(breeze.gain.gain, breeze.base * sw, 0.9);
+      if (breeze.pan) this._smooth(breeze.pan.pan, 0.38 + 0.32 * Math.sin(t * 0.037 + 0.5), 1.5);
+    }
+    if (rec.birds.length && t >= rec.birdNext) {
+      this._playRecordedBird();
+      rec.birdNext = t + (this.memory ? rand(48, 110) : rand(REC_BIRD_GAP[0], REC_BIRD_GAP[1]));
     }
   }
 
@@ -728,7 +997,8 @@ export class Soundscape {
     try {
       this._smooth(this.duck.gain, dbToLin(-7.2), 0.6);       // cicadas duck ~-7 dB
       this._smooth(this.cicadaLP.frequency, 3000, 0.6);       // and lose some air
-      this._smooth(this.birdBus.gain, BIRD_LEVEL * 0.3, 0.8);
+      this._smooth(this.birdBus.gain, BIRD_LEVEL * this._synthMix.birds * 0.3, 0.8);
+      if (this._recBirdBus) this._smooth(this._recBirdBus.gain, REC_MEMORY_MIX.birds, 0.8);
       this._smooth(this.memSend.gain, 1.0, 0.5);              // pad/ticks/bell in
       this._stopMemNodes(now + 2.2);                          // re-entry: clear old one-shots
 
@@ -755,7 +1025,8 @@ export class Soundscape {
       this._stopMemNodes(now + 1.75);
       this._smooth(this.duck.gain, 1.0, 0.8);
       this._smooth(this.cicadaLP.frequency, 15000, 0.8);
-      this._smooth(this.birdBus.gain, BIRD_LEVEL, 0.8);
+      this._smooth(this.birdBus.gain, BIRD_LEVEL * this._synthMix.birds, 0.8);
+      if (this._recBirdBus) this._smooth(this._recBirdBus.gain, 1.0, 0.8);
     } catch (e) { /* ignore */ }
   }
 
@@ -799,7 +1070,11 @@ export class Soundscape {
     try {
       if (listener) this._updateListener(listener);
 
+      // recorded beds: swells, gusts, drifting pans, sparse Japanese bird phrases
+      this._updateRecorded(t);
+
       // cicada swells: sum of three slow, mutually detuned sines per layer
+      // (_synthMix.cicada drops to texture level once the recorded abura-zemi bed is playing)
       for (const c of this._cic) {
         const r = c.rate, o = c.off;
         let sw = 0.60
@@ -807,14 +1082,14 @@ export class Soundscape {
           + 0.15 * Math.sin(t * 0.23 * r + o[1])
           + 0.11 * Math.sin(t * 0.61 * r + o[2]);
         sw = clamp(sw, 0.25, 1.0);
-        this._smooth(c.env.gain, c.amp * sw, 0.3);
+        this._smooth(c.env.gain, c.amp * this._synthMix.cicada * sw, 0.3);
       }
 
       // leaf-rustle gusts (squared so the beds breathe rather than drone)
       for (const l of this._rustle) {
         const g = 0.5 + 0.32 * Math.sin(t * l.rate + l.ph) + 0.2 * Math.sin(t * l.rate * 2.63 + l.ph * 1.7);
         const v = clamp(g, 0, 1);
-        this._smooth(l.env.gain, l.g * v * v, 0.3);
+        this._smooth(l.env.gain, l.g * this._synthMix.rustle * v * v, 0.3);
       }
 
       // minmin-zemi phrases from three fixed panned sources

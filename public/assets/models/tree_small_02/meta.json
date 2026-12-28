@@ -1,0 +1,54 @@
+{
+  "slot": "tree_small_02",
+  "polyhaven_id": "tree_small_02",
+  "name": "Tree Small 02",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/tree_small_02",
+  "authors": [
+    "Rico Cilliers"
+  ],
+  "source_polycount": 4652585,
+  "dimensions_mm": [
+    2921.434998512268,
+    4292.873501777649,
+    4649.933725595474
+  ],
+  "gltf": "tree_small_02.gltf",
+  "downloaded_bytes": 100965068,
+  "attribution": null,
+  "source_triangles": 2062487,
+  "bounds": {
+    "min": [
+      -1.3089934587478638,
+      -0.02410384640097618,
+      -1.3826267719268799
+    ],
+    "max": [
+      1.6077065467834473,
+      4.532637119293213,
+      2.9098503589630127
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_small_02_lod0.glb",
+      "triangles": 179383,
+      "bytes": 4252772,
+      "ratio": 0.087
+    },
+    {
+      "file": "tree_small_02_lod1.glb",
+      "triangles": 54740,
+      "bytes": 2107672,
+      "ratio": 0.0265
+    },
+    {
+      "file": "tree_small_02_lod2.glb",
+      "triangles": 14118,
+      "bytes": 1319872,
+      "ratio": 0.0068
+    }
+  ],
+  "envIntensity": 0.45
+}

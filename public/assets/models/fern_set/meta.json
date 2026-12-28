@@ -1,0 +1,43 @@
+{
+  "slot": "fern_set",
+  "polyhaven_id": "fern_02",
+  "name": "Fern 02",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/fern_02",
+  "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+  ],
+  "source_polycount": 6232,
+  "dimensions_mm": [
+    1972.5302457809448,
+    1724.0281701087952,
+    427.6947118341923
+  ],
+  "gltf": "fern_set.gltf",
+  "downloaded_bytes": 1139462,
+  "attribution": null,
+  "source_triangles": 6232,
+  "bounds": {
+    "min": [
+      -0.5281425714492798,
+      -0.030510280281305313,
+      -0.421874463558197
+    ],
+    "max": [
+      0.4616048336029053,
+      0.39718443155288696,
+      0.4718152582645416
+    ]
+  },
+  "lods": [
+    {
+      "file": "fern_set_lod0.glb",
+      "triangles": 6232,
+      "bytes": 205784,
+      "ratio": 1
+    }
+  ],
+  "envIntensity": 0.45
+}

@@ -1,0 +1,43 @@
+{
+  "slot": "nettle_plant",
+  "polyhaven_id": "nettle_plant",
+  "name": "Nettle Plant",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/nettle_plant",
+  "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+  ],
+  "source_polycount": 46195,
+  "dimensions_mm": [
+    1084.1034203767776,
+    94.6834422647953,
+    218.78226287662983
+  ],
+  "gltf": "nettle_plant.gltf",
+  "downloaded_bytes": 2467115,
+  "attribution": null,
+  "source_triangles": 31304,
+  "bounds": {
+    "min": [
+      -0.05262836813926697,
+      -0.0055817291140556335,
+      -0.04856731742620468
+    ],
+    "max": [
+      0.05096288397908211,
+      0.21283993124961853,
+      0.04611610248684883
+    ]
+  },
+  "lods": [
+    {
+      "file": "nettle_plant_lod0.glb",
+      "triangles": 19991,
+      "bytes": 490768,
+      "ratio": 0.6386
+    }
+  ],
+  "envIntensity": 0.45
+}

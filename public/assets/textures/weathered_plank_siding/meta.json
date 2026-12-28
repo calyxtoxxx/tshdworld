@@ -1,0 +1,28 @@
+{
+  "id": "weathered_plank_siding",
+  "name": "Weathered Plank Siding",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/weathered_plank_siding",
+  "authors": [
+    "Dimitrios Savva"
+  ],
+  "dimensions_mm": [
+    1570.0000524520874,
+    1570.0000524520874
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 2362951
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 2507695
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1863130
+    }
+  }
+}

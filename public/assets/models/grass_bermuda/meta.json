@@ -1,0 +1,48 @@
+{
+  "slot": "grass_bermuda",
+  "polyhaven_id": "grass_bermuda_01",
+  "name": "Grass Bermuda 01",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/grass_bermuda_01",
+  "authors": [
+    "Rico Cilliers"
+  ],
+  "source_polycount": 223596,
+  "dimensions_mm": [
+    3135.906159877777,
+    1073.481559753418,
+    1059.9278211593628
+  ],
+  "gltf": "grass_bermuda.gltf",
+  "downloaded_bytes": 1417618,
+  "attribution": null,
+  "source_triangles": 941,
+  "bounds": {
+    "min": [
+      -0.04856491461396217,
+      -0.008790871128439903,
+      -0.06629224121570587
+    ],
+    "max": [
+      0.0563385970890522,
+      0.1500704288482666,
+      0.06886784732341766
+    ]
+  },
+  "lods": [
+    {
+      "file": "grass_bermuda_lod0.glb",
+      "triangles": 941,
+      "bytes": 254200,
+      "ratio": 1
+    },
+    {
+      "file": "grass_bermuda_lod1.glb",
+      "triangles": 941,
+      "bytes": 254200,
+      "ratio": 1
+    }
+  ],
+  "envIntensity": 0.45
+}

@@ -1,0 +1,34 @@
+{
+  "slot": "plastic_stool",
+  "polyhaven_id": null,
+  "name": "plastic_stool",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/furniture/plastic_stool",
+  "attribution": "\"Asia 3D Assets\" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); converted to optimized GLB (no visual changes).",
+  "gltf": "plastic_stool.glb",
+  "downloaded_bytes": 277640,
+  "authors": [],
+  "source_polycount": 18598,
+  "source_triangles": 18598,
+  "bounds": {
+    "min": [
+      -0.1850000023841858,
+      -0.0006846528267487884,
+      -0.1850000023841858
+    ],
+    "max": [
+      0.1850014626979828,
+      0.46000000834465027,
+      0.1850014626979828
+    ]
+  },
+  "lods": [
+    {
+      "file": "plastic_stool_lod0.glb",
+      "triangles": 18598,
+      "bytes": 434184,
+      "ratio": 1
+    }
+  ],
+  "envIntensity": 0.45
+}

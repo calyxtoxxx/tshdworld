@@ -1,0 +1,28 @@
+{
+  "id": "asphalt_06",
+  "name": "Asphalt 06",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/asphalt_06",
+  "authors": [
+    "Jan Martens"
+  ],
+  "dimensions_mm": [
+    3000,
+    3000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 789488
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 829479
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 449853
+    }
+  }
+}

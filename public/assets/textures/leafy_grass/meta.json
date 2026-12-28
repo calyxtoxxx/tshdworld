@@ -1,0 +1,28 @@
+{
+  "id": "leafy_grass",
+  "name": "Leafy Grass",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/leafy_grass",
+  "authors": [
+    "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+    2000,
+    2000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 1195394
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1466049
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1010081
+    }
+  }
+}

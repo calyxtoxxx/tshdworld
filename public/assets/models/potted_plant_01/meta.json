@@ -1,0 +1,48 @@
+{
+  "slot": "potted_plant_01",
+  "polyhaven_id": "potted_plant_01",
+  "name": "Potted Plant 01",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/potted_plant_01",
+  "authors": [
+    "Rico Cilliers"
+  ],
+  "source_polycount": 96030,
+  "dimensions_mm": [
+    588.9185070991516,
+    636.6117596626282,
+    1350.7787585258484
+  ],
+  "gltf": "potted_plant_01.gltf",
+  "downloaded_bytes": 6317170,
+  "attribution": null,
+  "source_triangles": 176226,
+  "bounds": {
+    "min": [
+      -0.33836793899536133,
+      0,
+      -0.36367878317832947
+    ],
+    "max": [
+      0.24901919066905975,
+      1.336457371711731,
+      0.2698860168457031
+    ]
+  },
+  "lods": [
+    {
+      "file": "potted_plant_01_lod0.glb",
+      "triangles": 61008,
+      "bytes": 1232944,
+      "ratio": 0.3462
+    },
+    {
+      "file": "potted_plant_01_lod1.glb",
+      "triangles": 14865,
+      "bytes": 739016,
+      "ratio": 0.0844
+    }
+  ],
+  "envIntensity": 0.45
+}

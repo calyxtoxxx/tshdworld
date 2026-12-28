@@ -1,0 +1,28 @@
+{
+  "id": "grey_roof_tiles",
+  "name": "Grey Roof Tiles",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/grey_roof_tiles",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    3000,
+    3000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 2039152
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1504796
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 519862
+    }
+  }
+}

@@ -2,6 +2,8 @@
 
 _Last verified: 2026-12-28 (browser-tested in headless Chromium on the RTX 5060 Ti)._
 
+> **Second phase note (Scene 01 photorealism upgrade):** this document records the first vertical-slice milestone (procedural environment). A later pass replaced procedural surfaces with scanned Poly Haven / Asia 3D Assets assets, added the reusable asset library, recorded audio and close-up QA. The current numbers (60 fps at 1600×900 DPR1/1920×1080/DPR1.5, ≈822 draw calls, ≈3.58 M triangles incl. shadow pass, 25 texture sets, 16 model slots) and the close-up defect log live in **`docs/08-upgrade-report.md`**; asset provenance is in `docs/06-asset-sources.md` and the library reference in `docs/07-asset-library.md`.
+
 ## 1. Milestone status
 
 | Milestone | Brief | Status | Evidence |

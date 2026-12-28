@@ -183,3 +183,6 @@ kbd {
   #hud-help { display: none; }
   .mt-name { font-size: 2rem; }
 }
+
+.credits-third { margin-top: 0.55rem !important; font-size: 0.6rem !important; letter-spacing: 0.1em !important; opacity: 0.78; text-transform: none !important; }
+.help-credits { margin-top: 0.9rem !important; font-family: var(--sans) !important; font-style: normal !important; font-size: 0.68rem !important; letter-spacing: 0.04em !important; color: var(--ink-faint) !important; line-height: 1.5 !important; }

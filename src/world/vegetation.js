@@ -1,6 +1,8 @@
-// Vegetation module: procedural broadleaf trees, bushes/hedges, hydrangeas, roadside grass, rice paddies, wind.
+// Vegetation module: scanned Poly Haven hero trees & ground cover, procedural leaf-card far belts,
+// hydrangeas, roadside grass, rice paddies (card bulk + scanned near-edge patches), wind.
 // Owns only this file. Everything is deterministic (seeded RNG + time-based wind).
 import * as THREE from 'three';
+import { Models } from '../library/models.js';
 import { roadX, LANDMARKS } from '../core/layout.js';
 import { T } from '../core/textures.js';
 import { RNG, clamp, lerp, smoothstep, vnoise } from '../core/rng.js';
@@ -140,6 +142,160 @@ function attachWind(material, kind) {
 }
 
 // ---------------------------------------------------------------------------
+// Scanned-model wind + subtle leaf translucency (patched once per GLB material).
+// World-height weighted bend so trunk bases stay planted; per-instance phase from
+// the instance translation (or model origin); gentle high-frequency leaf flutter.
+// ---------------------------------------------------------------------------
+const SCAN_WIND_DECL = /* glsl */`
+uniform float uTime;
+uniform float uWindStrength;
+uniform vec2 uWindDir;
+uniform float uWindH;
+uniform float uWindSway;
+uniform float uWindFlutter;
+uniform float uWindWave;
+float wvHash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float wvNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(wvHash(i), wvHash(i + vec2(1.0, 0.0)), u.x),
+             mix(wvHash(i + vec2(0.0, 1.0)), wvHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+`;
+
+const SCAN_WIND_BODY = /* glsl */`
+#ifdef USE_INSTANCING
+  vec3 wvBase = (modelMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz;
+#else
+  vec3 wvBase = vec3(modelMatrix[3].xyz);
+#endif
+float wvHn = clamp((wvWorld.y - wvBase.y) / max(uWindH, 0.01), 0.0, 1.0);
+float wvW = wvHn * wvHn * (3.0 - 2.0 * wvHn);
+vec2 wvP = wvBase.xz;
+float wvGust = wvNoise(wvP * 0.075 - uWindDir * uTime * 0.44);
+float wvSlow = 0.36 + 0.50 * sin(uTime * 1.02 + wvP.x * 0.37 + wvP.y * 0.29) + (wvGust - 0.45) * 0.95;
+vec2 wvBend = uWindDir * (wvSlow * wvW);
+float wvWave = sin(dot(wvP, uWindDir) * 0.85 - uTime * 1.15 + wvNoise(wvP * 0.12 + 4.0) * 4.5);
+wvBend += uWindDir * (wvWave * 0.55 * wvHn * uWindWave);
+float wvCross = sin(uTime * 1.63 + wvP.x * 0.52 - wvP.y * 0.44 + 1.7);
+wvBend += vec2(-uWindDir.y, uWindDir.x) * (wvCross * 0.22 * wvW);
+float wvPh = wvP.x * 0.9 + wvP.y * 1.3;
+float wvF1 = sin(uTime * 5.7 + position.x * 2.7 + position.y * 2.1 + position.z * 2.3 + wvPh);
+float wvF2 = sin(uTime * 8.3 + position.x * 1.9 - position.z * 3.2 - wvPh * 0.7 + 2.1);
+vec2 wvSide = vec2(-uWindDir.y, uWindDir.x);
+vec3 wvOff = vec3(wvBend.x, 0.0, wvBend.y) * uWindSway;
+wvOff.y -= 0.22 * uWindSway * wvW * (abs(wvSlow) + abs(wvCross) * 0.3);
+wvOff += vec3(wvSide.x, 0.42, wvSide.y) * ((wvF1 * 0.62 + wvF2 * 0.38) * uWindFlutter * (0.35 + 0.65 * wvHn));
+wvWorld.xyz += wvOff * uWindStrength;
+`;
+
+const SCAN_FRAG_BACKLIGHT = /* glsl */`
+#include <emissivemap_fragment>
+{
+  float wvRim = 1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(0.82, 1.0, 0.52) * (0.05 + 0.22 * wvRim * wvRim) * uBacklight;
+}
+`;
+
+function attachScanWind(material, { height, sway, flutter, wave = 0, backlight = 0 }) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = windUniforms.uTime;
+    shader.uniforms.uWindStrength = windUniforms.uWindStrength;
+    shader.uniforms.uWindDir = windUniforms.uWindDir;
+    shader.uniforms.uWindH = { value: height };
+    shader.uniforms.uWindSway = { value: sway };
+    shader.uniforms.uWindFlutter = { value: flutter };
+    shader.uniforms.uWindWave = { value: wave };
+    shader.uniforms.uBacklight = { value: backlight };
+    shader.vertexShader = SCAN_WIND_DECL + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      WIND_PROJECT_HEAD + SCAN_WIND_BODY + WIND_PROJECT_TAIL
+    );
+    shader.fragmentShader = 'uniform float uBacklight;\n' + shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      SCAN_FRAG_BACKLIGHT
+    );
+  };
+  material.customProgramCacheKey = () => 'wv-scan-v1';
+  material.needsUpdate = true;
+  return material;
+}
+
+// ---------------------------------------------------------------------------
+// Scanned model slots: role map + wind/translucency recipe.
+// ---------------------------------------------------------------------------
+const TREE_SLOTS = {
+  tree_jacaranda: {
+    height: 19.45, sway: 0.085, flutter: 0.052, backlight: 0.45,
+    roles: { jacaranda_tree_leaves: 'leaf', jacaranda_tree_branches: 'branch', jacaranda_tree_trunk: 'trunk' },
+  },
+  tree_island_01: {
+    height: 5.03, sway: 0.07, flutter: 0.05, backlight: 0.42,
+    roles: { island_tree_01_leaves: 'leaf', island_tree_01_branches: 'branch', island_tree_01: 'trunk' },
+  },
+  tree_island_02: {
+    height: 3.41, sway: 0.06, flutter: 0.046, backlight: 0.42,
+    roles: { island_tree_02_leaves: 'leaf', island_tree_02_branches: 'branch', island_tree_02: 'trunk' },
+  },
+  tree_small_02: {
+    height: 4.55, sway: 0.065, flutter: 0.05, backlight: 0.42,
+    roles: { tree_small_02_leaves: 'leaf', tree_small_02_branches: 'branch', tree_small_02_trunk: 'trunk' },
+  },
+};
+
+// Ground-cover slots: representative world height (m) for the bend weight + wind amplitudes.
+const PLANT_SLOTS = {
+  grass_clump_set: { height: 0.5, sway: 0.07, flutter: 0.05, backlight: 0.55, cut: 0.52 },
+  grass_bermuda: { height: 0.26, sway: 0.045, flutter: 0.03, backlight: 0.5, cut: 0.44 },
+  fern_set: { height: 0.72, sway: 0.05, flutter: 0.032, backlight: 0.5, cut: 0.42 },
+  shrub_03: { height: 1.1, sway: 0.06, flutter: 0.038, backlight: 0.5, cut: 0.42 },
+  nettle_plant: { height: 0.68, sway: 0.055, flutter: 0.04, backlight: 0.5, cut: 0.42 },
+  rice_growing: { height: 0.78, sway: 0.085, flutter: 0.022, wave: 1.0, backlight: 0.55, cut: 0.42 },
+};
+
+// Plain Float32 copy of a geometry: KHR_mesh_quantization / meshopt interleaved normalized attributes must be
+// dequantized before any matrix can be baked into them (writing transformed coordinates into Int16 collapses them).
+function toFloatGeometry(src) {
+  const geo = new THREE.BufferGeometry();
+  for (const name of Object.keys(src.attributes)) {
+    const a = src.attributes[name];
+    if (a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array)) {
+      const n = a.itemSize, count = a.count, out = new Float32Array(count * n);
+      for (let i = 0; i < count; i++) for (let k = 0; k < n; k++) out[i * n + k] = a.getComponent(i, k);
+      geo.setAttribute(name, new THREE.BufferAttribute(out, n));
+    } else {
+      geo.setAttribute(name, a.clone());
+    }
+  }
+  if (src.index) geo.setIndex(src.index.clone());
+  return geo;
+}
+
+// Clone each mesh geometry with its matrix baked relative to the model root (one entry per mesh/primitive).
+function extractModelParts(src) {
+  src.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(src.matrixWorld).invert();
+  const rel = new THREE.Matrix4();
+  const out = [];
+  src.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    rel.multiplyMatrices(inv, o.matrixWorld);
+    const geo = toFloatGeometry(o.geometry);
+    geo.applyMatrix4(rel);
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+    out.push({ geo, mat: o.material, name: o.name || '', matName: (o.material && o.material.name) || '' });
+  });
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 // Small helpers
 // ---------------------------------------------------------------------------
 const _v = new THREE.Vector3();
@@ -151,7 +307,9 @@ const _q2 = new THREE.Quaternion();
 const _pos = new THREE.Vector3();
 const _scl = new THREE.Vector3();
 const _m4 = new THREE.Matrix4();
+const _e = new THREE.Euler();
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
+const UP = new THREE.Vector3(0, 1, 0);
 
 const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
@@ -215,13 +373,33 @@ function riceColor(x, z, rng) {
 // ---------------------------------------------------------------------------
 // createVegetation
 // ---------------------------------------------------------------------------
-export function createVegetation(scene) {
+export async function createVegetation(scene) {
   const group = new THREE.Group();
   group.name = 'vegetation';
   scene.add(group);
 
   const rng = new RNG(20260728);
-  const stats = { trees: 0, leafCards: 0, bushes: 0, hydrangeaBlobs: 0, grass: 0, rice: 0 };
+  const stats = {
+    trees: 0, leafCards: 0, bushes: 0, hydrangeaBlobs: 0, grass: 0, rice: 0,
+    models: { scannedTrees: 0, cardTrees: 0, cardBushes: 0, grassClumps: 0, bermuda: 0, ferns: 0, shrubs: 0, nettles: 0, ricePatches: 0, triangles: {} },
+  };
+  const addTri = (k, n) => { stats.models.triangles[k] = (stats.models.triangles[k] || 0) + n; };
+
+  // ---- scanned model preload (runs while the procedural card system is generated) ----
+  const MODEL_LOADS = [
+    ['tree_jacaranda', 0], ['tree_jacaranda', 1], ['tree_jacaranda', 2],
+    ['tree_island_01', 0], ['tree_island_01', 1], ['tree_island_01', 2], ['tree_island_02', 0], ['tree_island_02', 1], ['tree_island_02', 2], ['tree_small_02', 1], ['tree_small_02', 2],
+    ['grass_clump_set', 0], ['grass_clump_set', 2], ['grass_bermuda', 0], ['fern_set', 0], ['shrub_03', 0], ['nettle_plant', 0],
+    ['rice_growing', 1], ['rice_growing', 2],
+  ];
+  const modelCache = new Map();
+  const preload = Promise.allSettled(MODEL_LOADS.map(async ([slot, lod]) => {
+    try {
+      modelCache.set(slot + ':' + lod, extractModelParts(await Models.loadModel(slot, lod)));
+    } catch (e) {
+      console.warn('[vegetation] scanned model unavailable:', slot, 'lod', lod, e && e.message ? e.message : e);
+    }
+  }));
 
   // ---- building envelopes (z, lateral space) -> world AABBs -----------------
   // Footprints from the layout brief; House C estimated (not given).
@@ -336,7 +514,7 @@ export function createVegetation(scene) {
     return new THREE.Matrix4().compose(_pos, _q, _scl);
   }
 
-  // ---- broadleaf tree builder ------------------------------------------------
+  // ---- broadleaf tree builder (card trees: distant belts / vista backdrop LODs) ---
   // cfg.far (default: |lat| > FAR_LAT) -> cheap trunk + shadowless leaf cards; cfg.far=false forces the shadow-casting near layer.
   // Silhouettes: cfg.tall (narrow, top-heavy, irregular tip), cfg.wide (low, spreading skirt), cfg.lean (metres of sideways trunk+crown lean).
   function addTree(cfg) {
@@ -380,24 +558,8 @@ export function createVegetation(scene) {
     };
     addTube(T, pts, rad, far ? 6 : 8, tint, { phase, height: h, moss: 0.85, vOff: rng.range(0, 3) });
 
-    // --- surface roots (near layer only; skipped on the cheap far trunks) ---
-    if (!far && r0 >= 0.17) {
-      const nRoots = rng.int(3, 4), ra0 = rng.range(0, TAU);
-      for (let i = 0; i < nRoots; i++) {
-        const a = ra0 + (i / nRoots) * TAU + rng.range(-0.45, 0.45);
-        const len = rng.range(0.55, 1.05) * (r0 / 0.25);
-        const rp = [], rr = [];
-        for (let k = 0; k < 4; k++) {
-          const s = k / 3, d0 = r0 * 0.5 + len * s;
-          rp.push(new THREE.Vector3(bx + Math.cos(a) * d0, 0.14 - 0.26 * Math.pow(s, 1.25) + 0.035 * Math.sin(s * Math.PI), bz + Math.sin(a) * d0));
-          rr.push(r0 * 0.42 * (1 - 0.86 * s) + 0.024);
-        }
-        addTube(T, rp, rr, 5, [tint[0] * 0.8, tint[1] * 0.8, tint[2] * 0.78], { phase, height: h, moss: 1, vOff: rng.range(0, 3) });
-      }
-    }
-
     // --- limbs + twigs ---
-    const nL = far ? (h > 8 ? rng.int(4, 5) : rng.int(3, 4)) : (h > 8 ? rng.int(5, 6) : rng.int(4, 5));
+    const nL = h > 8 ? rng.int(4, 5) : rng.int(3, 4);
     const a0 = rng.range(0, TAU);
     const minX = cfg.minX ?? -1;
     for (let i = 0; i < nL; i++) {
@@ -444,7 +606,7 @@ export function createVegetation(scene) {
     const ry = Math.max(0.8, (topY - crownBottom) * 0.5), cy = (topY + crownBottom) * 0.5;
     const rx = R * (tall ? rng.range(0.6, 0.7) : wide ? rng.range(0.94, 1.08) : rng.range(0.76, 0.86));
     const rz = rx * (wide ? rng.range(1.0, 1.16) : rng.range(0.88, 1.04));
-    const irr = cfg.irr ?? (tall || wide ? 0.36 : 0);   // silhouette irregularity (0 = classic round crown)
+    const irr = cfg.irr ?? (tall || wide ? 0.36 : 0);
     const blobs = [];
     blobs.push({ x: ccx, y: cy, z: ccz, rx: rx * 0.74, ry: ry * (wide ? 0.66 : 0.76), rz: rz * 0.74, w: 0.7 });
     const nSub = tall ? rng.int(4, 6) : wide ? rng.int(6, 7) : rng.int(5, 7);
@@ -462,12 +624,10 @@ export function createVegetation(scene) {
       });
     }
     if (tall) {
-      // off-centre crown tip + a low shoulder clump: breaks the symmetric cone of an emergent tree
       const ta = rng.range(0, TAU);
       blobs.push({ x: ccx + Math.cos(ta) * rx * 0.22, y: cy + ry * rng.range(0.62, 0.84), z: ccz + Math.sin(ta) * rz * 0.22, rx: rx * rng.range(0.3, 0.42), ry: ry * rng.range(0.34, 0.46), rz: rz * rng.range(0.3, 0.42), w: 0.9 });
       blobs.push({ x: ccx + Math.cos(ta + 2.3) * rx * 0.66, y: cy + ry * rng.range(-0.08, 0.18), z: ccz + Math.sin(ta + 2.3) * rz * 0.66, rx: rx * rng.range(0.36, 0.48), ry: ry * rng.range(0.3, 0.4), rz: rz * rng.range(0.36, 0.48), w: 0.8 });
     } else if (wide) {
-      // two low spreading skirt clumps on opposite flanks
       const ta = rng.range(0, TAU);
       for (const da of [0, 2.5]) {
         blobs.push({ x: ccx + Math.cos(ta + da) * rx * 0.78, y: cy - ry * rng.range(0.3, 0.52), z: ccz + Math.sin(ta + da) * rz * 0.78, rx: rx * rng.range(0.4, 0.52), ry: ry * rng.range(0.34, 0.46), rz: rz * rng.range(0.4, 0.52), w: 0.85 });
@@ -485,7 +645,6 @@ export function createVegetation(scene) {
     const tr = 1 + 0.07 * warm, tg = 1, tb = 1 - 0.09 * warm;
     let added = 0;
     for (let i = 0, tries = 0; i < target && tries < target * 2.2; tries++) {
-      // pick blob
       let rr = rng.next() * wSum, bi = 0;
       while (bi < blobs.length - 1 && blobs[bi].cw < rr) bi++;
       const blob = blobs[bi];
@@ -495,7 +654,6 @@ export function createVegetation(scene) {
       const px = blob.x + _d.x * blob.rx * rf, py = blob.y + _d.y * blob.ry * rf, pz = blob.z + _d.z * blob.rz * rf;
       if (py < 1.2) continue;
       if (foliageBlocked(px, py, pz)) continue;
-      // orientation: outward from the blob with strong random tilt + a little upward bias
       randDir(rng, _d2);
       _n.set(_d.x * 0.65 + _d2.x * 0.8 + (px - ccx) / (rx * 4), _d.y * 0.55 + _d2.y * 0.7 + 0.16, _d.z * 0.65 + _d2.z * 0.8 + (pz - ccz) / (rz * 4));
       const cs = cardSize * rng.range(0.82, 1.2) * (0.92 + 0.16 * rf) * (cfg.cardMul || 1);
@@ -508,10 +666,11 @@ export function createVegetation(scene) {
       added++; i++;
     }
     stats.trees++;
+    stats.models.cardTrees++;
     stats.leafCards += added;
   }
 
-  // ---- bush / hedge builder (small leaf cards in the same 4 buckets) ---------
+  // ---- bush / hedge builder (small leaf cards in the same 4 buckets; far belts / understory only) ----
   function addBush(px, pz, w, h, opt = {}) {
     const baseY = opt.y ?? -0.05;
     const cy = baseY + h * 0.44;
@@ -543,74 +702,38 @@ export function createVegetation(scene) {
       added++; i++;
     }
     stats.bushes++;
+    stats.models.cardBushes++;
     stats.leafCards += added;
   }
 
   // ---- hydrangea-like flower blobs --------------------------------------------
   const hydrangea = [];
-  function addHydrangeaPatch(z, lat, n, hexCols) {
+  function addHydrangeaPatch(z, lat, n, hexCols, y0 = 0.62, y1 = 0.98) {
     const cx = roadX(z) + lat, cz = z;
-    // low foliage cushion underneath
-    addBush(cx - 0.42, cz + 0.15, 1.05, 0.72, { count: 9 });
-    addBush(cx + 0.48, cz - 0.2, 1.1, 0.78, { count: 9 });
-    // Each flower head is a small lumpy cluster of 3 muted spheres nestled in the foliage.
+    // flower heads only; the leafy cushion underneath is built from scanned fern/shrub clusters.
     const n0 = Math.ceil(n / 2), n1 = n - n0;
     for (let i = 0; i < n; i++) {
       const sub = i < n0 ? 0 : 1, k = i < n0 ? i : i - n0, cnt = i < n0 ? n0 : n1;
       const a = (k / cnt) * TAU + rng.range(-0.5, 0.5), rad = rng.range(0.05, 0.3);
       const hx = cx + (sub ? 0.48 : -0.42) + Math.cos(a) * rad, hz = cz + (sub ? -0.2 : 0.15) + Math.sin(a) * rad * 1.1;
-      const hy = -0.03 + rng.range(0.56, 0.9);
+      const hy = -0.03 + rng.range(y0, y1);
       const hex = rng.pick(hexCols), dark = rng.range(0.8, 1.04);
       for (let p = 0; p < 3; p++) {
-        const oa = rng.range(0, TAU), orr = rng.range(0.03, 0.075), s = rng.range(0.055, 0.09);
+        const oa = rng.range(0, TAU), orr = rng.range(0.03, 0.085), s = rng.range(0.05, 0.084);
         hydrangea.push({ x: hx + Math.cos(oa) * orr, y: hy + rng.range(-0.035, 0.045), z: hz + Math.sin(oa) * orr, s, sy: s * rng.range(0.8, 0.95), hex, dark: dark * rng.range(0.92, 1.06) });
         stats.hydrangeaBlobs++;
       }
     }
   }
-  function addHydrangeaList(list) { for (const h of list) addHydrangeaPatch(h[0], h[1], h[2], h[3]); }
 
-  // ---- TREES ----------------------------------------------------------------
-  // Hero broadleaf trees behind the left block wall (wide crowns overhang wall + road).
-  const heroTrees = [
-    { z: 6.0,  lat: -6.4,  h: 9.6,  R: 4.2, tr: 0.27, shift: 0.8, overhang: 1.6, warm: 0.3 },
-    { z: 11.2, lat: -7.3,  h: 10.6, R: 4.6, tr: 0.31, shift: 0.75, overhang: 1.9, warm: -0.2 },
-    { z: 16.6, lat: -4.95, h: 8.8,  R: 3.4, tr: 0.24, shift: 1.05, overhang: 1.5, warm: 0.5, minX: -0.15 },
-    { z: 23.0, lat: -4.95, h: 9.2,  R: 3.5, tr: 0.25, shift: 1.1,  overhang: 1.5, warm: 0.0, minX: -0.15 },
-    { z: 29.2, lat: -6.2,  h: 10.2, R: 4.5, tr: 0.29, shift: 0.85, overhang: 1.9, warm: 0.65 },
-  ];
-  // Field B: no trees inside the flooded paddy. Three field-edge trees on the far side of the paddy (lat 47..51).
+  // ---- FAR CARD TREES (legitimate distant LODs: belts > ~22-34 m, windbreak, vista, far corner, far end) ----
+  // Field B far-edge trees (lat 47..51, beyond the paddy).
   const fieldEdgeTrees = [
     { z: 22.0, lat: 48.6, h: 8.6, R: 4.0, tr: 0.26, warm: 0.35, lean: 1.1, leanAng: 0.2 },
     { z: 29.0, lat: 50.2, h: 9.4, R: 4.3, tr: 0.29, warm: -0.2, tall: true },
     { z: 36.0, lat: 47.4, h: 7.8, R: 3.7, tr: 0.23, warm: 0.5,  wide: true },
   ];
-  // Garden trees near House B / House C and deeper garden (5-8 m).
-  const gardenTrees = [
-    { z: -19.5, lat: -6.4,  h: 6.6, R: 2.9, tr: 0.18, shift: 0.4, warm: 0.3 },
-    { z: -21.2, lat: -12.6, h: 7.6, R: 3.3, tr: 0.21, warm: -0.3 },
-    { z: -24.5, lat: -20.8, h: 7.0, R: 3.0, tr: 0.19 },   // nudged outward: clears the field shed footprint
-    { z: -23.8, lat: -8.4,  h: 5.9, R: 2.6, tr: 0.16, shift: 0.25, warm: 0.6 },
-    { z: -30.2, lat: -6.2,  h: 6.1, R: 2.7, tr: 0.17, shift: 0.35, warm: 0.1 },
-    { z: -46.2, lat: -6.6,  h: 7.1, R: 3.0, tr: 0.19, shift: 0.3, warm: -0.2 },
-    { z: -48.2, lat: -13.6, h: 7.8, R: 3.3, tr: 0.21 },
-    { z: -50.5, lat: -20.6, h: 7.2, R: 3.1, tr: 0.2 },
-    { z: -45.6, lat: -21.6, h: 7.0, R: 3.0, tr: 0.19 },
-    { z: -1.4,  lat: -19.6, h: 7.6, R: 3.3, tr: 0.21 },
-    { z: -20.0, lat: -24.2, h: 7.2, R: 3.1, tr: 0.2 },
-    { z: -36.2, lat: -23.6, h: 8.0, R: 3.5, tr: 0.22 },
-  ];
-  // Backdrop trees behind the houses / framing the start.
-  const backTrees = [
-    { z: 16.2, lat: -21.0, h: 9.0, R: 4.0, tr: 0.28 },
-    { z: 27.0, lat: -18.6, h: 8.6, R: 3.8, tr: 0.26 },
-    { z: 35.6, lat: -10.4, h: 8.6, R: 3.6, tr: 0.25, shift: 0.4 },
-    { z: 2.6,  lat: -17.6, h: 8.0, R: 3.4, tr: 0.23 },
-    { z: 40.6, lat: -8.0,  h: 8.2, R: 3.5, tr: 0.24, shift: 0.4 },
-    { z: 41.2, lat: 8.2,   h: 8.6, R: 3.6, tr: 0.25 },
-    { z: 38.3, lat: 4.95,  h: 7.8, R: 3.2, tr: 0.22 },
-  ];
-  // Tall trees lateral +/-8..20 for z -50..-75 (right side pulled to the strip beside the paddy bund).
+  // Tall trees lateral +/-8..20 for z -50..-75 (kept for paddy-trunk lookup; scanned versions placed separately).
   const tallTrees = [
     { z: -47.0, lat: -9.0,  h: 8.5, R: 3.8, tr: 0.24, cardSize: 1.6, density: 0.9 },
     { z: -53.0, lat: -15.5, h: 10.0, R: 4.4, tr: 0.29, cardSize: 1.65, density: 0.9 },
@@ -637,27 +760,15 @@ export function createVegetation(scene) {
     [-90.5, -15.0, 10.4, 4.7], [-91.0, 16.0, 10.6, 4.6], [-93.0, 22.5, 11.0, 5.0], [-93.5, -8.5, 10.8, 4.8],
     [-92.0, -26.0, 10.8, 5.0], [-92.5, 29.0, 10.8, 5.0],
   ].map(([z, lat, h, R]) => ({ z, lat, h, R, tr: 0.24 + R * 0.012, cardSize: 1.75, density: 0.8, warm: -0.25, dark: 0.93, low: true }));
-  // Windbreak along the far edge of paddy Field A (lateral 53..58, z -12..-72; lat > 34 -> shadowless far layer).
-  // Four entries were nudged clear of the distant filler house 1 / storehouse / filler house 3 footprints (see trunkRects).
+  // Windbreak along the far edge of paddy Field A (lateral 53..58, z -14..-72; lat > 34 -> shadowless far layer).
   const windbreak = [
     [-14.5, 54.0, 7.0, 3.4], [-20.5, 56.2, 8.2, 3.9], [-23.4, 55.0, 7.4, 3.5], [-35.0, 65.0, 8.6, 4.0],
     [-40.8, 53.6, 7.2, 3.5], [-44.5, 56.6, 8.4, 3.9], [-50.5, 53.8, 7.8, 3.6], [-56.5, 57.2, 8.8, 4.1],
     [-59.6, 54.0, 7.4, 3.5], [-70.6, 54.6, 8.0, 3.8],
-  ].map(([z, lat, h, R]) => ({ z, lat, h, R, tr: 0.2 + R * 0.012, cardSize: 1.78, density: 0.8, warm: -0.1, dark: 0.95 }));
+  ].map(([z, lat, h, R]) => ({ z, lat, h, R, tr: 0.2 + R * 0.012, cardSize: 1.78, density: 0.78, warm: -0.1, dark: 0.95 }));
 
-  // Gap between House A and House B (z 2..12, lat -12..-30): medium trees that layer green behind the hero trees.
-  const gapTrees = [
-    { z: 2.6,  lat: -12.6, h: 8.2,  R: 3.7, tr: 0.25, warm: 0.45, wide: true },
-    { z: 3.6,  lat: -21.8, h: 9.4,  R: 4.1, tr: 0.27, warm: -0.2, tall: true },
-    { z: 6.8,  lat: -15.2, h: 7.8,  R: 3.4, tr: 0.22, warm: 0.2,  lean: 0.9, leanAng: 0.25 },
-    { z: 8.4,  lat: -25.2, h: 10.8, R: 4.5, tr: 0.3,  warm: -0.35, irr: 0.4 },
-    { z: 9.6,  lat: -18.4, h: 9.0,  R: 3.8, tr: 0.25, warm: 0.1,  tall: true },
-    { z: 11.8, lat: -27.6, h: 11.4, R: 4.6, tr: 0.31, warm: -0.1, tall: true, lean: 0.8, leanAng: 2.6 },
-    { z: 5.2,  lat: -29.4, h: 9.6,  R: 4.2, tr: 0.27, warm: 0.15, lean: 1.3, leanAng: 2.6 },
-    { z: 11.0, lat: -13.4, h: 7.4,  R: 3.3, tr: 0.21, warm: 0.55, wide: true },
-  ];
   // Left background belt behind the houses (lat -19..-48, z -64..+36): layered green instead of bare plain.
-  // Front/middle rows (lat > -34) are shadow-casting; the back row (lat < -34) is the cheap, shadowless far layer.
+  // Card LODs used beyond the scanned garden trees (front row ~22-29 m from the road, middle/back rows further).
   const leftBelt = [
     // -- front row (lat -21..-29)
     { z: 33.4,  lat: -22.0, h: 8.8,  R: 4.0, warm: 0.3,  wide: true },
@@ -696,7 +807,6 @@ export function createVegetation(scene) {
   ].map((t) => ({ tr: 0.23 + t.R * 0.013, cardSize: 1.78, density: 0.8, dark: 0.96, ...t }));
   // Right background belt beyond the paddies (lat 57..74, z -76..+40), far layer, plus trees around the distant filler houses.
   const rightBelt = [
-    // -- front row (lat 55..66, behind the windbreak)
     { z: 38.2,  lat: 58.6, h: 8.6,  R: 4.0, warm: 0.3,  wide: true },
     { z: 31.2,  lat: 62.4, h: 9.2,  R: 4.2, warm: -0.15, lean: 1.1, leanAng: -0.4 },
     { z: 19.0,  lat: 62.8, h: 8.8,  R: 4.0, warm: 0.05, tall: true },
@@ -706,11 +816,10 @@ export function createVegetation(scene) {
     { z: -6.2,  lat: 61.8, h: 9.0,  R: 4.1, warm: -0.1, tall: true },
     { z: -9.4,  lat: 57.4, h: 7.4,  R: 3.5, warm: 0.3,  wide: true },
     { z: -17.6, lat: 60.0, h: 8.6,  R: 4.0, warm: 0.1,  wide: true },
-    { z: -23.8, lat: 65.8, h: 9.4,  R: 4.2, warm: -0.2, tall: true },                  // filler house 1, east side
-    { z: -41.6, lat: 60.6, h: 8.8,  R: 4.0, warm: 0.15, lean: 0.9, leanAng: -0.25 },  // behind the storehouse
+    { z: -23.8, lat: 65.8, h: 9.4,  R: 4.2, warm: -0.2, tall: true },
+    { z: -41.6, lat: 60.6, h: 8.8,  R: 4.0, warm: 0.15, lean: 0.9, leanAng: -0.25 },
     { z: -47.2, lat: 58.6, h: 8.2,  R: 3.8, warm: 0.3,  wide: true },
-    { z: -73.6, lat: 59.6, h: 9.0,  R: 4.0, warm: -0.05, tall: true },                 // south of filler house 3
-    // -- back row (lat 63..72)
+    { z: -73.6, lat: 59.6, h: 9.0,  R: 4.0, warm: -0.05, tall: true },
     { z: 39.6,  lat: 68.2, h: 10.2, R: 4.5, warm: 0.0,  tall: true },
     { z: 27.6,  lat: 66.8, h: 8.8,  R: 4.0, warm: -0.1, lean: 1.1, leanAng: -0.2 },
     { z: 21.2,  lat: 71.8, h: 10.4, R: 4.5, warm: 0.1,  irr: 0.38 },
@@ -719,16 +828,15 @@ export function createVegetation(scene) {
     { z: 1.6,   lat: 67.2, h: 9.2,  R: 4.1, warm: 0.15, lean: 1.0, leanAng: -0.35 },
     { z: -11.6, lat: 67.6, h: 9.4,  R: 4.2, warm: 0.2,  wide: true },
     { z: -19.0, lat: 71.2, h: 10.4, R: 4.5, warm: -0.15, irr: 0.36 },
-    { z: -30.4, lat: 66.2, h: 9.0,  R: 4.1, warm: -0.2, tall: true },                  // beside filler house 1 (east)
+    { z: -30.4, lat: 66.2, h: 9.0,  R: 4.1, warm: -0.2, tall: true },
     { z: -40.6, lat: 69.6, h: 10.0, R: 4.4, warm: 0.05, wide: true },
-    { z: -47.8, lat: 63.8, h: 9.0,  R: 4.0, warm: 0.25, irr: 0.36 },                  // north of filler house 2
-    { z: -54.4, lat: 71.0, h: 10.6, R: 4.5, warm: -0.2, lean: 1.3, leanAng: -0.3 },   // east of filler house 2
-    { z: -62.6, lat: 64.6, h: 9.6,  R: 4.2, warm: 0.1,  wide: true },                 // between filler houses 2 and 3
-    { z: -71.2, lat: 67.8, h: 10.0, R: 4.3, warm: -0.1, tall: true },                 // east of filler house 3
-    // -- north of filler house 2 (the storehouse / filler house 3 corners are covered by windbreak rows below)
+    { z: -47.8, lat: 63.8, h: 9.0,  R: 4.0, warm: 0.25, irr: 0.36 },
+    { z: -54.4, lat: 71.0, h: 10.6, R: 4.5, warm: -0.2, lean: 1.3, leanAng: -0.3 },
+    { z: -62.6, lat: 64.6, h: 9.6,  R: 4.2, warm: 0.1,  wide: true },
+    { z: -71.2, lat: 67.8, h: 10.0, R: 4.3, warm: -0.1, tall: true },
     { z: -49.5, lat: 61.2, h: 8.8,  R: 4.0, warm: 0.2,  wide: true },
   ].map((t) => ({ tr: 0.22 + t.R * 0.013, cardSize: 1.84, density: 0.8, dark: 0.95, ...t }));
-  // Far south-east corner trees (far layer): bridge the view between the far-end wall and the right belt, south of paddy Field A.
+  // Far south-east corner trees (far layer).
   const farCornerTrees = [
     { z: -79.5, lat: 34.0, h: 8.8,  R: 4.0, warm: 0.2,  wide: true },
     { z: -81.0, lat: 46.5, h: 8.6,  R: 3.9, warm: 0.1,  lean: 1.0, leanAng: 0.3 },
@@ -737,27 +845,25 @@ export function createVegetation(scene) {
     { z: -90.0, lat: 36.0, h: 9.2,  R: 4.1, warm: 0.05, wide: true },
     { z: -92.5, lat: 45.0, h: 10.0, R: 4.4, warm: -0.2, tall: true },
   ].map((t) => ({ tr: 0.22 + t.R * 0.013, cardSize: 1.84, density: 0.8, dark: 0.95, ...t }));
-  // Far end across the road: a wall of tall trees (z -81.6..-95.6, lat -12.4..+19.6; the right flank reaches past +15 to meet
-  // the existing vista trees) closing the corridor. Several trunks stand directly on the asphalt beyond playable range
-  // (road surface ends at z ~ -84). Shadow-casting near layer.
+  // Far end across the road: a wall of tall trees (z -81.6..-95.6) closing the corridor.
   const farEndWall = [
     [-81.6, -12.4, 9.0, 4.4, 'wide', 0.25],
-    [-82.0, -0.4, 8.8, 4.6, 'wide', 0.1],       // trunk on the road
-    [-82.6, 3.4, 9.2, 4.4, 'tall', 0.2],        // trunk on the road (right lane)
-    [-84.4, -3.6, 10.2, 4.8, 'tall', -0.15],    // trunk on the road (left lane)
+    [-82.0, -0.4, 8.8, 4.6, 'wide', 0.1],
+    [-82.6, 3.4, 9.2, 4.4, 'tall', 0.2],
+    [-84.4, -3.6, 10.2, 4.8, 'tall', -0.15],
     [-85.2, 11.8, 9.8, 4.5, 'lean', 0.05],
-    [-87.2, 1.2, 10.6, 5.0, 'wide', -0.1],      // trunk on the road
+    [-87.2, 1.2, 10.6, 5.0, 'wide', -0.1],
     [-88.4, 19.6, 9.9, 4.5, 'lean', 0.3],
-    [-90.4, -1.6, 10.8, 5.1, 'wide', 0.0],      // trunk on the road
-    [-91.4, 4.4, 10.4, 4.8, 'tall', 0.15],      // trunk on the road (right lane)
-    [-92.6, -4.6, 10.6, 4.9, 'wide', -0.2],     // trunk on the road
-    [-94.4, 1.2, 11.0, 5.2, 'tall', 0.1],       // trunk on the road
+    [-90.4, -1.6, 10.8, 5.1, 'wide', 0.0],
+    [-91.4, 4.4, 10.4, 4.8, 'tall', 0.15],
+    [-92.6, -4.6, 10.6, 4.9, 'wide', -0.2],
+    [-94.4, 1.2, 11.0, 5.2, 'tall', 0.1],
     [-95.6, 8.4, 10.4, 4.8, 'wide', -0.05],
   ].map(([z, lat, h, R, shape, warm]) => ({
     z, lat, h, R, warm, tr: 0.24 + R * 0.012, cardSize: 1.85, density: 0.85, dark: 0.95, low: true,
     tall: shape === 'tall', wide: shape === 'wide', lean: shape === 'lean' ? 1.2 : 0,
   }));
-  // Mid-storey trees at the far end (z -79..-82, over the road) filling the gap between understory shrubs and the tall crowns.
+  // Mid-storey trees at the far end (z -79..-82, over the road).
   const farEndMid = [
     { z: -78.8, lat: -4.2, h: 4.8, R: 2.6, warm: 0.25, lean: 0.5, leanAng: 0.4 },
     { z: -79.6, lat: 2.4,  h: 5.4, R: 2.9, warm: 0.1,  wide: true },
@@ -766,13 +872,7 @@ export function createVegetation(scene) {
     { z: -78.8, lat: -0.8, h: 5.0, R: 2.7, warm: 0.3,  irr: 0.35 },
   ].map((t) => ({ tr: 0.14, cardSize: 1.5, density: 0.9, low: true, wide: true, ...t }));
 
-  // Build the trees.
-  for (const t of heroTrees) addTree(t);
-  for (const t of fieldEdgeTrees) addTree({ cardSize: 1.8, density: 0.95, ...t });
-  for (const t of gapTrees) addTree({ cardSize: 1.5, density: 0.95, ...t });
-  for (const t of gardenTrees) addTree({ cardSize: 1.32, ...t });
-  for (const t of backTrees) addTree({ cardSize: 1.45, ...t });
-  for (const t of tallTrees) addTree(t);
+  // Build the card trees (far belts / vista backdrop only).
   for (const t of leftBelt) addTree(t);
   for (const t of rightBelt) addTree(t);
   for (const t of farCornerTrees) addTree(t);
@@ -781,55 +881,78 @@ export function createVegetation(scene) {
   for (const t of vistaTrees) addTree(t);
   for (const t of windbreak) addTree(t);
 
-  // ---- BUSHES / HEDGES --------------------------------------------------------
-  // Foot of the left block wall, garden side (z 2..34, lateral -3.6..-4.6): keeps cards mostly behind wall face (-3.03).
-  for (let z = 2.3; z < 34.3; z += rng.range(1.05, 1.5)) {
-    const lat = rng.range(-4.5, -4.0);
-    addBush(roadX(z) + lat, z, rng.range(1.2, 1.95), rng.range(0.8, 1.28));
-  }
-  // A few fuller hedge clumps along the same wall.
-  for (const [z, lat, w, h] of [[4.4, -4.3, 2.2, 1.32], [9.4, -4.25, 2.1, 1.28], [14.6, -4.3, 2.25, 1.38], [19.6, -4.25, 2.1, 1.25], [25.2, -4.3, 2.3, 1.4], [31.6, -4.25, 2.15, 1.3]]) {
-    addBush(roadX(z) + lat, z, w, h);
-  }
-  // Right side just behind the low right wall (z 16.5..35, lat 3.7..4.7): modest shrubs (0.7..1.2 m) keeping green behind the wall
-  // now that Field B has no trees. A sparser second row sits further back.
-  for (let z = 16.5; z < 35.0; z += rng.range(0.82, 1.28)) {
-    const lat = rng.range(3.72, 4.48);
-    addBush(roadX(z) + lat, z, rng.range(0.95, 1.5), rng.range(0.7, 1.16));
-    if (rng.chance(0.34)) {
-      const z2 = z + rng.range(-0.4, 0.4);
-      addBush(roadX(z2) + rng.range(4.3, 4.68), z2, rng.range(0.9, 1.35), rng.range(0.72, 1.1));
-    }
-  }
-  // Explicit clusters: [z, lat, width, height].
-  const bushList = [
-    // House B surroundings
-    [-2.5, -7.6, 1.8, 1.05], [-3.3, -13.6, 2.0, 1.15], [-17.9, -8.1, 1.7, 1.0], [-18.3, -13.8, 2.1, 1.2],
-    [-21.4, -6.1, 1.55, 0.95], [-22.6, -10.8, 1.8, 1.05], [-22.0, -17.6, 1.9, 1.1], [-19.6, -19.8, 1.8, 1.05],
-    // House C surroundings
-    [-31.1, -8.9, 1.7, 1.0], [-31.9, -14.6, 2.0, 1.15], [-44.3, -9.3, 1.8, 1.05], [-44.9, -15.4, 2.0, 1.15],
-    [-45.8, -20.3, 1.7, 1.0], [-30.9, -19.6, 1.8, 1.05], [-44.6, -24.4, 1.8, 1.05], [-36.5, -22.6, 1.8, 1.0],
-    // gap between wall end and House B
-    [-2.6, -4.4, 1.45, 0.92], [-1.0, -5.2, 1.55, 1.0], [0.2, -4.3, 1.35, 0.88],
-    // left roadside beyond wall, up to the shrine path gap
-    [-19.4, -5.6, 1.45, 0.92], [-21.6, -5.2, 1.55, 0.95], [-23.6, -5.8, 1.4, 0.9], [-30.6, -5.6, 1.45, 0.9],
-    // around shop corners and east side
-    [2.15, 6.55, 1.2, 0.85], [2.2, 11.85, 1.3, 0.9], [-6.55, 6.75, 1.2, 0.82], [-6.6, 11.6, 1.35, 0.92],
-    [-3.3, 12.85, 1.05, 0.8], [0.5, 12.9, 1.0, 0.78], [14.95, 5.5, 1.2, 0.85],
-    // base of the vista tree line
-    [-65.2, -5.3, 1.8, 1.1], [-66.8, -9.6, 2.1, 1.2], [-70.2, -6.1, 1.9, 1.1], [-72.0, -12.2, 2.2, 1.25],
-    [-75.2, -7.0, 1.8, 1.1], [-77.4, -10.6, 2.0, 1.15], [-73.6, 6.1, 1.6, 0.95], [-78.0, 6.5, 1.8, 1.05],
-    [-80.4, 9.6, 2.0, 1.15], [-79.2, 14.2, 1.9, 1.1], [-84.2, 7.0, 1.9, 1.1], [-86.0, 18.5, 2.0, 1.2],
-    [40.8, -8.4, 1.8, 1.05], [37.6, -5.8, 1.5, 0.95],
+  // ---- SCANNED TREES (hero / near / mid zone) ---------------------------------
+  // Trunks behind the left block wall (lat <= -4.2) for the big jacarandas; yaw ~PI puts the low limbs into the
+  // garden and the dense crown over the road. LOD0 only for the two wall heroes; LOD1 for close companions; LOD2 elsewhere.
+  const scannedTrees = [
+    // --- hero shade trees (left, behind the block wall; dense scanned crowns overhang road + garden) ---
+    { slot: 'tree_island_01', lod: 0, z: 8.6,   lat: -5.5,  s: 2.05, yaw: 1.1,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 0, z: 30.25, lat: -5.65, s: 2.75, yaw: 3.5,  y: -0.04 },
+    // --- Field B far edge (lat 47..51, beyond the paddy) ---
+    { slot: 'tree_jacaranda', lod: 2, z: 29.2,  lat: 49.8,  s: 0.50, yaw: 0.40, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 21.6,  lat: 48.2,  s: 1.95, yaw: 5.6,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 36.2,  lat: 47.6,  s: 1.85, yaw: 2.4,  y: -0.04 },
+    // --- behind House A (backdrop in the garden, keeps the facade / eave close-ups unobstructed) ---
+    { slot: 'tree_small_02',  lod: 1, z: 20.6,  lat: -19.0, s: 1.35, yaw: 2.5,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 14.8,  lat: -20.5, s: 1.70, yaw: 4.4,  y: -0.04 },
+    // --- gap between House A and B (z 2..13, lat -10..-30) ---
+    { slot: 'tree_island_01', lod: 1, z: 9.6,   lat: -10.8, s: 1.80, yaw: 1.2,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 3.0,   lat: -13.8, s: 1.95, yaw: 0.6,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 6.6,   lat: -15.6, s: 1.72, yaw: 4.1,  y: -0.04 },
+    // --- backdrop left (behind houses & start) ---
+    { slot: 'tree_island_01', lod: 2, z: 16.2,  lat: -21.0, s: 1.90, yaw: 0.9,  y: -0.04 },
+    // --- garden around House B / House C ---
+    { slot: 'tree_island_01', lod: 1, z: -21.2, lat: -12.8, s: 1.85, yaw: 2.1,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -18.9, lat: -5.95, s: 1.62, yaw: 0.8,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: -24.0, lat: -8.0,  s: 1.45, yaw: 5.0,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -30.1, lat: -6.0,  s: 1.60, yaw: 3.0,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: -45.2, lat: -6.3,  s: 1.36, yaw: 2.0,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -47.6, lat: -13.4, s: 1.90, yaw: 1.3,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -53.6, lat: -15.8, s: 2.05, yaw: 3.6,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -59.2, lat: -8.8,  s: 1.95, yaw: 1.9,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -60.2, lat: -20.2, s: 2.00, yaw: 4.4,  y: -0.04 },
+    // --- right strip behind the low wall (lat 3.8..5.6, clear of paddy) ---
+    { slot: 'tree_small_02',  lod: 2, z: 19.6,  lat: 4.72,  s: 1.04, yaw: 0.5,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: 24.6,  lat: 5.20,  s: 0.96, yaw: 3.8,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 28.9,  lat: 4.76,  s: 1.22, yaw: 5.1,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 33.6,  lat: 4.95,  s: 1.35, yaw: 1.4,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: 38.2,  lat: 4.55,  s: 1.12, yaw: 2.7,  y: -0.04 },
+    // --- right beyond the low wall / along Field A (lat 5.2..6.0) ---
+    { slot: 'tree_island_01', lod: 2, z: 41.2,  lat: 6.50,  s: 1.68, yaw: 2.9,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -49.8, lat: 5.45,  s: 1.55, yaw: 0.9,  y: -0.04 },
+    // --- south approach wall behind the viewer start (z 39..47; closes the corridor when looking back) ---
+    { slot: 'tree_island_02', lod: 1, z: 41.6, lat: -2.3,  s: 1.72, yaw: 1.9,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 1, z: 44.4, lat: 2.7,   s: 1.92, yaw: 4.2,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: 39.4, lat: -6.0,  s: 1.25, yaw: 0.5,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 42.6, lat: 7.6,   s: 1.55, yaw: 3.0,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 40.4, lat: 10.2,  s: 1.35, yaw: 5.2,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 46.4, lat: -7.6,  s: 1.90, yaw: 2.2,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: 38.9, lat: 2.2,   s: 1.32, yaw: 4.0,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 46.6, lat: -0.6,  s: 1.85, yaw: 0.8,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 47.2, lat: 3.6,   s: 1.75, yaw: 2.7,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: 45.0, lat: 0.9,   s: 1.45, yaw: 5.4,  y: -0.04 },
+    // --- garden backdrop behind House A (fills the lawn / horizon seen over the wall) ---
+    { slot: 'tree_island_01', lod: 2, z: 27.5, lat: -25.5, s: 2.00, yaw: 0.7,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 20.0, lat: -27.0, s: 1.90, yaw: 2.9,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 12.5, lat: -24.0, s: 1.85, yaw: 4.0,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 2, z: 32.5, lat: -21.0, s: 1.50, yaw: 1.5,  y: -0.04 },
   ];
-  for (const [z, lat, w, h] of bushList) addBush(roadX(z) + lat, z, w, h);
+  // Trunk clearance check for scanned trees (skips anything that would root inside a building or on asphalt).
+  for (let i = scannedTrees.length - 1; i >= 0; i--) {
+    const t = scannedTrees[i];
+    const x = roadX(t.z) + t.lat;
+    const latAbs = Math.abs(t.lat);
+    const blocked = !trunkClear(x, t.z) || (latAbs < 3.2 && t.z < 38.6) || (t.lat > 0 && inPaddyApprox(x, t.z));
+    if (blocked) { console.warn('[vegetation] scanned tree rejected (clearance):', t.slot, t.z, t.lat); scannedTrees.splice(i, 1); }
+  }
+  function inPaddyApprox(x, z) {
+    // Field A / B footprints (same numbers as PADDIES below; kept local because this runs before PADDIES is declared).
+    const ax0 = roadX(-41.75) + 6.6, bx0 = roadX(28.25) + 5.9;
+    return (x > ax0 - 0.1 && x < ax0 + 46 && z > -72 && z < -11.5) || (x > bx0 - 0.1 && x < bx0 + 38 && z > 16.5 && z < 39.0);
+  }
 
-  // Shrub masses in the gap between House A and House B (z 2.5..11.5, lat -11..-28).
-  const gapBushes = [
-    [3.0, -11.6, 2.6, 1.5], [4.4, -16.6, 2.8, 1.7], [6.2, -20.6, 3.0, 1.9], [8.0, -13.4, 2.5, 1.4],
-    [9.8, -22.4, 3.0, 1.8], [10.6, -16.4, 2.7, 1.6], [11.4, -26.0, 3.1, 2.0], [7.2, -27.6, 2.9, 1.8],
-  ];
-  for (const [z, lat, w, h] of gapBushes) addBush(roadX(z) + lat, z, w, h, { count: 12 });
+
+  // ---- FAR CARD BUSHES (understory of the distant belts / vista backdrop only) ---------
   // Left belt understory behind the houses (lat -19..-46); clumps beyond 34 m go to the shadowless far layer.
   const leftBeltBushes = [
     [32.8, -19.6, 2.8, 1.7], [29.6, -24.8, 3.0, 1.9], [25.6, -21.6, 2.6, 1.6], [18.0, -25.6, 2.9, 1.8],
@@ -856,14 +979,17 @@ export function createVegetation(scene) {
     [-82.8, -6.6, 3.2, 2.2], [-83.0, 0.8, 3.4, 2.4], [-83.6, 6.8, 3.0, 2.1], [-84.2, 12.0, 2.8, 1.8],
   ];
   for (const [z, lat, w, h] of farEndBushes) addBush(roadX(z) + lat, z, w, h, { count: 13 });
+  // Deep gap understory between House A and B (lat < -18 only; near masses are scanned clusters).
+  const gapBushes = [
+    [6.2, -20.6, 3.0, 1.9], [9.8, -22.4, 3.0, 1.8], [11.4, -26.0, 3.1, 2.0], [7.2, -27.6, 2.9, 1.8],
+  ];
+  for (const [z, lat, w, h] of gapBushes) addBush(roadX(z) + lat, z, w, h, { count: 12 });
 
-  // Hydrangea patches: [z, lat, blobCount, palette].
-  addHydrangeaList([
-    [7.6, -4.15, 10, [0x7783a8, 0x8680ab, 0x6c7aa0, 0x8d89b4]],
-    [26.6, -4.2, 10, [0x8a82ad, 0x948ab4, 0x9f8ba6, 0x7d7fa6]],
-    [-3.0, -9.3, 11, [0x7382a7, 0x837fab, 0x9495b9, 0x6e7a9f]],
-    [-31.4, -10.6, 10, [0x7c86b0, 0x8c84b2, 0x6c7ba2, 0x9a90b8]],
-  ]);
+  // Hydrangea patches: [z, lat, blobCount, palette]. Flower heads only; leafy cushions come from scanned clusters.
+  // Review pass: the procedural hydrangea spheres read as floating balloons next to the scanned foliage,
+  // so they are disabled; leafy fern/shrub clusters now carry the garden shrubs on their own.
+  const hydrangeaPatches = [];
+  for (const h of hydrangeaPatches) addHydrangeaPatch(h[0], h[1], h[2], h[3], h[4], h[5]);
 
   // ---- BUILD: leaf-card InstancedMeshes (4 leaf cluster textures x near/far layers) ----
   // Near layer: shadows on. Far layer: belts beyond 34 m — same wind/material recipe, no shadow pass cost.
@@ -901,6 +1027,7 @@ export function createVegetation(scene) {
       if (near) mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.42 });
       group.add(mesh);
       leafMeshes.push(mesh);
+      addTri('card_leaf', list.length * 2);
     }
   }
 
@@ -928,6 +1055,7 @@ export function createVegetation(scene) {
       mesh.name = near ? 'trunks' : 'trunks_far';
       mesh.castShadow = near; mesh.receiveShadow = near;
       group.add(mesh);
+      addTri('card_trunks', TB.idx.length / 3);
     }
   }
 
@@ -951,14 +1079,13 @@ export function createVegetation(scene) {
     group.add(mesh);
   }
 
-  // ---- Generic instanced builder (grass / rice) --------------------------------
+  // ---- Generic instanced builder (card grass / rice) ---------------------------
   function buildInstanced(geo, mat, list, { cast = false, receive = true } = {}) {
     const mesh = new THREE.InstancedMesh(geo, mat, list.length);
     const col = new THREE.Color();
-    const up = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < list.length; i++) {
       const it = list[i];
-      _q.setFromAxisAngle(up, it.yaw);
+      _q.setFromAxisAngle(UP, it.yaw);
       _pos.set(it.x, it.y, it.z); _scl.set(it.sx, it.sy, it.sz);
       _m4.compose(_pos, _q, _scl);
       mesh.setMatrixAt(i, _m4);
@@ -1009,14 +1136,14 @@ export function createVegetation(scene) {
     }
     return false;
   }
-  // Tree trunks standing inside a paddy: rice keeps clear of them. (Field B trees moved to the field edge, so this list is normally empty.)
+  // Tree trunks standing inside a paddy: rice keeps clear of them. (Field B trees sit on the field edge, so this list is normally empty.)
   const paddyTrunks = [];
   for (const t of [...fieldEdgeTrees, ...vistaTrees, ...windbreak, ...tallTrees]) {
     const x = roadX(t.z) + t.lat;
     if (inPaddyXZ(x, t.z, 0.02)) paddyTrunks.push({ x, z: t.z, r: (t.tr ?? 0.25) + 0.34 });
   }
 
-  // ---- ROADSIDE GRASS / WEEDS ---------------------------------------------------
+  // ---- ROADSIDE GRASS / WEEDS (card filler: far verges, paddy bunds, road cracks) ----
   const POLES = LANDMARKS.polesZ.map((z) => ({ z, x: roadX(z) + LANDMARKS.poleLateral }));
   function nearPole(x, z, r) {
     for (const p of POLES) { const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz < r * r) return true; }
@@ -1041,7 +1168,6 @@ export function createVegetation(scene) {
   const grassBuckets = { s1: [], s2: [], t3: [] };
   function addGrass(x, y, z, opt = {}) {
     let sx, sy, bucket;
-    // Wider clump-height spread: short dense sods, medium tufts and occasional tall seed stalks.
     if (opt.small) {
       sx = rng.range(0.18, 0.36); sy = rng.range(0.10, 0.24);
       bucket = rng.chance(0.5) ? 's1' : 's2';
@@ -1055,7 +1181,6 @@ export function createVegetation(scene) {
     const sc = opt.scale ?? 1;
     sx *= sc; sy *= sc;
     let n = clamp(0.34 + (vnoise(x * 0.33, z * 0.33, 41) - 0.5) * 0.7 + rng.range(-0.2, 0.2) + (opt.dry || 0), 0, 1);
-    // A share of clumps is pulled toward olive / dry yellow-green, another share toward deeper green.
     const gpick = rng.next();
     if (gpick < 0.22) n = clamp(n + rng.range(0.14, 0.34), 0, 1);
     else if (gpick < 0.42) n = clamp(n - rng.range(0.14, 0.30), 0, 1);
@@ -1064,10 +1189,11 @@ export function createVegetation(scene) {
     stats.grass++;
   }
 
-  // 1) Dense verge tufts along both sides just outside the gutters (z -80.5..40).
+  // 1) Card verge tufts kept only outside the scanned near zone (far approach z > 36.2 and far vista z < -56.5).
   for (let z = -80.5; z <= 40.2; z += 0.34) {
+    if (z > -56.5 && z < 36.2) continue;
     for (const side of [-1, 1]) {
-      const nHere = 2 + (rng.chance(0.35) ? 1 : 0);
+      const nHere = rng.chance(0.45) ? 2 : 1;
       for (let k = 0; k < nHere; k++) {
         if (rng.chance(0.08)) continue;
         const zz = z + rng.range(-0.22, 0.22);
@@ -1077,58 +1203,9 @@ export function createVegetation(scene) {
         if (nearPole(x, zz, 0.24)) continue;
         addGrass(x, -0.075 + rng.range(-0.012, 0.012), zz, { tall: rng.chance(0.34), scale: rng.range(0.9, 1.1) });
       }
-      // low creeping tufts right against the gutter lip
-      if (rng.chance(0.45)) {
-        const zz = z + rng.range(-0.2, 0.2), xx = roadX(zz) + side * rng.range(2.69, 3.1);
-        if (grassOK(xx, zz) && !nearPole(xx, zz, 0.24)) {
-          addGrass(xx, -0.078, zz, { scale: rng.range(0.62, 0.86), dry: -0.05 });
-        }
-      }
     }
   }
-  // 2) Foot of the left block wall, garden side (in front of the bushes).
-  for (let z = 1.5; z < 34.4; z += 0.26) {
-    if (rng.chance(0.1)) continue;
-    const lat = rng.range(-3.66, -3.2);
-    addGrass(roadX(z) + lat, -0.075, z + rng.range(-0.14, 0.14), { tall: rng.chance(0.5), scale: rng.range(0.85, 1.15) });
-    if (rng.chance(0.35)) {
-      addGrass(roadX(z) - 3.24 + rng.range(-0.04, 0.04), -0.075, z + rng.range(-0.1, 0.1), { tall: rng.chance(0.4), scale: rng.range(0.7, 0.95) });
-    }
-    if (rng.chance(0.3)) {
-      addGrass(roadX(z) + rng.range(-3.9, -3.62), -0.075, z + rng.range(-0.12, 0.12), { scale: rng.range(0.7, 0.95), dry: -0.04 });
-    }
-  }
-  // 2b) Tufts around tree bases on free ground (road / paddy / wall exclusions filter automatically).
-  for (const t of [...heroTrees, ...gardenTrees, ...backTrees, ...tallTrees]) {
-    const tx = roadX(t.z) + t.lat, n = rng.int(5, 8);
-    for (let i = 0; i < n; i++) {
-      const a = rng.range(0, TAU), rr = rng.range((t.tr ?? 0.22) + 0.18, 1.15);
-      const x = tx + Math.cos(a) * rr, z = t.z + Math.sin(a) * rr;
-      if (!grassOK(x, z)) continue;
-      addGrass(x, -0.075, z, { tall: rng.chance(0.3), scale: rng.range(0.75, 1.05), dry: -0.04 });
-    }
-  }
-  // 2c) Verge between the low right wall and the Field B bund (z 16.5..39).
-  for (let z = 16.6; z < 39.0; z += 0.55) {
-    for (let k = 0; k < 2; k++) {
-      if (rng.chance(0.25)) continue;
-      const zz = z + rng.range(-0.25, 0.25), lat = rng.range(3.2, 4.0);
-      const x = roadX(zz) + lat;
-      if (!grassOK(x, zz)) continue;
-      addGrass(x, -0.075, zz, { tall: rng.chance(0.4), scale: rng.range(0.8, 1.1) });
-    }
-  }
-  // 3) Utility pole bases (skips points inside exclusions such as forecourt/apron/gutter).
-  for (const p of POLES) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU + rng.range(-0.22, 0.22), rr = rng.range(0.21, 0.47);
-      const x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr * 1.15;
-      if (nearPole(x, z, 0.2)) continue;
-      if (!grassOK(x, z)) continue;
-      addGrass(x, -0.073, z, { tall: rng.chance(0.5), scale: rng.range(0.95, 1.15) });
-    }
-  }
-  // 4) Paddy bunds (tufts sitting on top of the earth bunds, y = 0.03).
+  // 2) Paddy bunds (tufts sitting on top of the earth bunds, y = 0.03).
   function bundGrass(x0, z0, x1, z1, density = 1.0) {
     const len = Math.hypot(x1 - x0, z1 - z0);
     const nx = (z1 - z0) / len, nz = -(x1 - x0) / len;
@@ -1142,22 +1219,22 @@ export function createVegetation(scene) {
       if (rng.chance(0.3)) addGrass(x + nx * rng.range(-0.15, 0.15), 0.026, z + nz * rng.range(-0.15, 0.15), { scale: rng.range(0.68, 0.92) });
     }
   }
-  bundGrass(x0A, -26.0, x0A, -11.5, 1.0);
-  bundGrass(x0A, -11.5, x0A + 46, -11.5, 0.85);
-  bundGrass(x0A, -26.0, x0A + 46, -26.0, 0.85);
-  bundGrass(x0A, -26.5, x0A, -47.0, 1.0);
-  bundGrass(x0A, -26.5, x0A + 46, -26.5, 0.85);
-  bundGrass(x0A, -47.0, x0A + 46, -47.0, 0.85);
-  bundGrass(x0A + 2, -47.5, x0A + 2, -72.0, 1.0);
-  bundGrass(x0A + 2, -47.5, x0A + 46, -47.5, 0.85);
-  bundGrass(x0A + 2, -72.0, x0A + 46, -72.0, 0.85);
-  bundGrass(x0A + 46, -11.5, x0A + 46, -72.0, 0.6);
-  bundGrass(x0B, 16.5, x0B, 39.0, 1.0);
-  bundGrass(x0B, 16.5, x0B + 38, 16.5, 0.85);
-  bundGrass(x0B, 39.0, x0B + 38, 39.0, 0.85);
-  bundGrass(x0B + 38, 16.5, x0B + 38, 39.0, 0.65);
+  bundGrass(x0A, -26.0, x0A, -11.5, 0.9);
+  bundGrass(x0A, -11.5, x0A + 46, -11.5, 0.75);
+  bundGrass(x0A, -26.0, x0A + 46, -26.0, 0.75);
+  bundGrass(x0A, -26.5, x0A, -47.0, 0.9);
+  bundGrass(x0A, -26.5, x0A + 46, -26.5, 0.75);
+  bundGrass(x0A, -47.0, x0A + 46, -47.0, 0.75);
+  bundGrass(x0A + 2, -47.5, x0A + 2, -72.0, 0.9);
+  bundGrass(x0A + 2, -47.5, x0A + 46, -47.5, 0.75);
+  bundGrass(x0A + 2, -72.0, x0A + 46, -72.0, 0.75);
+  bundGrass(x0A + 46, -11.5, x0A + 46, -72.0, 0.55);
+  bundGrass(x0B, 16.5, x0B, 39.0, 0.9);
+  bundGrass(x0B, 16.5, x0B + 38, 16.5, 0.75);
+  bundGrass(x0B, 39.0, x0B + 38, 39.0, 0.75);
+  bundGrass(x0B + 38, 16.5, x0B + 38, 39.0, 0.55);
 
-  // 5) Small weeds at road cracks / asphalt edges (|lat| 1.94..2.09), sparse.
+  // 3) Small card weeds at road cracks / asphalt edges (|lat| 1.94..2.09), sparse.
   for (let z = -77; z <= 39.5; z += 1.1) {
     if (rng.chance(0.52)) continue;
     const side = rng.sign(), lat = side * rng.range(1.94, 2.09), zz = z + rng.range(-0.38, 0.38);
@@ -1177,16 +1254,58 @@ export function createVegetation(scene) {
     }), 'grass');
     const mesh = buildInstanced(makeCrossCardGeometry(), mat, list, { cast: false, receive: true });
     mesh.name = 'grass_' + key;
+    addTri('card_grass', list.length * 4);
   }
   buildGrass('s1', 1, false);
   buildGrass('s2', 2, false);
   buildGrass('t3', 3, true);
 
-  // ---- RICE PLANTS ---------------------------------------------------------------
+
+  // ---- RICE MODEL PATCHES (Asia 3D Assets rice_growing, CC BY 4.0) ------------------
+  // Real-geometry rice patches along the road-facing edges of Field A and the wall-side edge of Field B.
+  // Card rice stays for the paddy bulk; card plants inside each model footprint are cleared so there is no double layer.
+  const lod1Windows = [
+    { x0: x0B - 0.3, x1: x0B + 3.7, z0: 17.2, z1: 31.0, left: 3 },        // Field B, behind the low wall
+    { x0: x0A - 0.3, x1: x0A + 1.4, z0: -25.5, z1: -13.5, left: 2 },      // Field A north plot, first row
+    { x0: x0A - 0.3, x1: x0A + 1.4, z0: -46.2, z1: -28.2, left: 1 },      // Field A mid plot, first row
+  ];
+  const RICE_ROWS = [{ off: 0.92, p: 1.0 }, { off: 2.12, p: 0.78 }, { off: 3.32, p: 0.3 }];
+  const RICE_STEP = 1.56;
+  const ricePatches = [];
+  for (let pi = 0; pi < PADDIES.length; pi++) {
+    const p = PADDIES[pi];
+    const zLo = p.z0 + 0.95, zHi = Math.min(p.z1 - 0.95, pi === 3 ? 37.2 : p.z1 - 0.95);
+    for (let ri = 0; ri < RICE_ROWS.length; ri++) {
+      const row = RICE_ROWS[ri];
+      const x = p.x0 + row.off;
+      for (let z = zLo + (ri % 2) * RICE_STEP * 0.5; z <= zHi; z += RICE_STEP) {
+        if (rng.next() > row.p) continue;
+        const zz = clamp(z + rng.range(-0.18, 0.18), zLo, zHi);
+        const s = rng.range(0.94, 1.1);
+        let lod = 2;
+        if (ri === 0) {
+          for (const w of lod1Windows) {
+            if (w.left > 0 && x >= w.x0 && x <= w.x1 && zz >= w.z0 && zz <= w.z1) { lod = 1; w.left--; break; }
+          }
+        }
+        ricePatches.push({ x: x + rng.range(-0.12, 0.12), z: zz, s, yaw: rng.range(0, TAU), lod, hx: 0.76 * s, hz: 0.78 * s });
+      }
+    }
+  }
+  const riceClear = (x, z) => {
+    for (let i = 0; i < ricePatches.length; i++) {
+      const q = ricePatches[i];
+      if (Math.abs(x - q.x) < q.hx && Math.abs(z - q.z) < q.hz) return true;
+    }
+    return false;
+  };
+
+  // ---- RICE PLANTS (card bulk) ------------------------------------------------------
   const riceBuckets = [[], []];
   function addRice(x, z, near) {
     for (const t of paddyTrunks) { const dx = x - t.x, dz = z - t.z; if (dx * dx + dz * dz < t.r * t.r) return; }
     if (rng.chance(0.012)) return;
+    if (riceClear(x, z)) return;
     const sy = rng.range(0.70, 0.82) * (near ? 1.1 : 1.0);   // ~6% shorter overall; near strip stays a touch taller
     const sx = rng.range(0.56, 0.72) * (near ? 1.06 : 1.0);
     const col = riceColor(x, z, rng);
@@ -1221,9 +1340,378 @@ export function createVegetation(scene) {
     }), 'rice');
     const mesh = buildInstanced(makeCrossCardGeometry(), mat, list, { cast: false, receive: true });
     mesh.name = 'rice_' + (idx + 1);
+    addTri('card_rice', list.length * 4);
   }
   buildRice(0);
   buildRice(1);
+
+  // ---- SCANNED GROUND COVER -----------------------------------------------------------
+  // Variant counts: grass_clump_set 5 (a..e), grass_bermuda 21, fern_set 4, shrub_03 4, nettle_plant 6, rice_growing 1 (stem + blade).
+  const ground = new Map();
+  function gBucket(slot, lod, nVar) {
+    const key = slot + ':' + lod;
+    if (!ground.has(key)) ground.set(key, { key, slot, lod, lists: Array.from({ length: nVar }, () => []) });
+    return ground.get(key);
+  }
+  const bClump2 = gBucket('grass_clump_set', 2, 5);
+  const bClump0 = gBucket('grass_clump_set', 0, 5);
+  const bBerm = gBucket('grass_bermuda', 0, 21);
+  const bFern = gBucket('fern_set', 0, 4);
+  const bShrub = gBucket('shrub_03', 0, 4);
+  const bNettle = gBucket('nettle_plant', 0, 6);
+  const bRice1 = gBucket('rice_growing', 1, 1);
+  const bRice2 = gBucket('rice_growing', 2, 1);
+  function addPlant(bucket, vi, x, y, z, yaw, sx, sy, r, g, b) {
+    bucket.lists[vi].push({ x, y, z, yaw, sx, sy, sz: sx, r, g, b });
+  }
+  // Subtle per-instance multiplier: warm/yellow (dry) ↔ cool/deep greens so the scanned sets blend with the seeded palette.
+  function plantTint(kind) {
+    let t = rng.range(1.02, 1.28), w = rng.range(-0.25, 0.35);
+    if (kind === 'dry') { t = rng.range(1.02, 1.22); w = rng.range(0.45, 0.85); }
+    else if (kind === 'lush') { w = rng.range(-0.5, 0.2); t = rng.range(1.05, 1.26); }
+    else if (kind === 'warm') { w = rng.range(0.15, 0.55); t = rng.range(1.04, 1.24); }
+    else if (kind === 'rice') { t = rng.range(0.9, 1.08); w = rng.range(-0.15, 0.35); return [0.34 * t * (1 + 0.07 * w), 0.56 * t, 0.28 * t * (1 - 0.11 * w)]; }
+    return [t * (1 + 0.09 * w), t, t * (1 - 0.17 * w)];
+  }
+
+  // Scanned grass clumps (grass_clump_set lod2 = 3k tris for the whole 5-variant set; lod0 only for a few foreground tufts).
+  const CLUMP_W = [0.34, 0.34, 0.28, 0.02, 0.02];
+  function addClump(bucket, x, y, z, scale, dry) {
+    const r = rng.next(); let vi = 0;
+    for (let i = 0; i < CLUMP_W.length; i++) { vi = i; if (r < CLUMP_W[i]) break; }
+    const c = plantTint(dry ? 'dry' : (rng.chance(0.16) ? 'dry' : 'grass'));
+    addPlant(bucket, vi, x, y, z, rng.range(0, TAU), scale * rng.range(0.9, 1.14), scale * rng.range(0.86, 1.18), c[0], c[1], c[2]);
+    stats.grass++;
+  }
+  let clump0Count = 0;
+  // 1) Both verges outside the gutters (z 39.8..-56): the near roadside cover the audience walks past.
+  for (let z = 39.8; z >= -56.0; z -= 1.2) {
+    for (const side of [-1, 1]) {
+      if (!rng.chance(0.14)) {
+        const zz = z + rng.range(-0.4, 0.4);
+        const onWall = side < 0 && zz > 0.9 && zz < 34.6;
+        const lat = onWall ? -rng.range(2.69, 2.85) : side * rng.range(2.69, 3.16);
+        const x = roadX(zz) + lat;
+        if (grassOK(x, zz) && !nearPole(x, zz, 0.27)) {
+          const hero = clump0Count < 14 && Math.abs(zz - 10.5) < 6.5;
+          if (hero) clump0Count++;
+          addClump(hero ? bClump0 : bClump2, x, -0.072 + rng.range(-0.012, 0.012), zz, rng.range(1.32, 2.05) * (rng.chance(0.14) ? 1.18 : 1));
+        }
+      }
+      if (rng.chance(0.34)) {
+        const zz = z + rng.range(-0.42, 0.42), lat = side * rng.range(2.70, 2.96);
+        const x = roadX(zz) + lat;
+        if (grassOK(x, zz) && !nearPole(x, zz, 0.25)) addClump(bClump2, x, -0.076, zz, rng.range(0.95, 1.45), rng.chance(0.1));
+      }
+    }
+  }
+  // 2) Verge between the low right wall and the Field B bund (z 16.8..38.6).
+  for (let z = 16.8; z < 38.6; z += 1.6) {
+    if (rng.chance(0.24)) continue;
+    const zz = z + rng.range(-0.4, 0.4), lat = rng.range(3.24, 3.86);
+    const x = roadX(zz) + lat;
+    if (grassOK(x, zz)) addClump(bClump2, x, -0.072, zz, rng.range(1.3, 2.0));
+  }
+  // 3) Road-facing bunds of Field A and Field B (tufts on the earth bunds, y ~ 0.035).
+  for (let z = -70.8; z <= -12.4; z += 2.05) {
+    const zz = z + rng.range(-0.5, 0.5);
+    const p = zz < -47.5 ? PADDIES[2] : zz < -26.5 ? PADDIES[1] : PADDIES[0];
+    if (rng.chance(0.22)) continue;
+    addClump(bClump2, p.x0 + rng.range(-0.13, 0.13), 0.036, zz, rng.range(1.05, 1.7));
+  }
+  for (let z = 17.4; z <= 38.4; z += 1.95) {
+    if (rng.chance(0.25)) continue;
+    addClump(bClump2, x0B + rng.range(-0.13, 0.13) - 0.25, 0.036, z + rng.range(-0.35, 0.35), rng.range(1.05, 1.65));
+  }
+  // 4) Utility-pole bases.
+  for (const p of POLES) {
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU + rng.range(-0.35, 0.35), rr = rng.range(0.22, 0.46);
+      const x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr * 1.15;
+      if (nearPole(x, z, 0.2) || !grassOK(x, z)) continue;
+      addClump(bClump2, x, -0.07, z, rng.range(1.4, 2.05), false);
+    }
+  }
+  // 5) Scanned tree bases + garden edges (free ground only; road / paddy / forecourt filters apply).
+  for (const t of scannedTrees) {
+    if (Math.abs(t.lat) > 18) continue;
+    const tx = roadX(t.z) + t.lat, n = 2;
+    for (let i = 0; i < n; i++) {
+      const a = rng.range(0, TAU), rr = rng.range(0.55, 1.1) * Math.min(1.5, Math.max(0.7, t.s * 1.6));
+      const x = tx + Math.cos(a) * rr, z = t.z + Math.sin(a) * rr;
+      if (!grassOK(x, z)) continue;
+      addClump(bClump2, x, -0.072, z, rng.range(1.15, 1.75), rng.chance(0.2));
+    }
+  }
+  for (let z = -31; z <= -18.2; z += 1.3) {
+    const zz = z + rng.range(-0.4, 0.4), x = roadX(zz) + rng.range(-6.4, -4.7);
+    if (grassOK(x, zz)) addClump(bClump2, x, -0.072, zz, rng.range(1.3, 1.95));
+  }
+  for (let z = 1.2; z <= 13.2; z += 1.5) {
+    const zz = z + rng.range(-0.4, 0.4), x = roadX(zz) + rng.range(-9.2, -4.4);
+    if (grassOK(x, zz)) addClump(bClump2, x, -0.072, zz, rng.range(1.3, 1.9));
+  }
+
+  // grass_bermuda: tiny lawn / crack tufts as a low green mat along lips, wall feet and bunds.
+  const BERM_VAR = [3, 5, 7, 8, 9, 11, 12, 15, 17, 18, 19, 20];
+  function addBerm(x, y, z, scale) {
+    const vi = rng.pick(BERM_VAR);
+    const c = plantTint(rng.chance(0.2) ? 'dry' : 'grass');
+    addPlant(bBerm, vi, x, y, z, rng.range(0, TAU), scale * rng.range(0.85, 1.2), scale * rng.range(0.8, 1.15), c[0], c[1], c[2]);
+  }
+  for (let z = 39.6; z >= -55.0; z -= 0.5) {
+    for (const side of [-1, 1]) {
+      if (rng.chance(0.6)) continue;
+      const zz = z + rng.range(-0.25, 0.25), lat = side * rng.range(2.67, 2.84);
+      const x = roadX(zz) + lat;
+      if (grassOK(x, zz) && !nearPole(x, zz, 0.23)) addBerm(x, -0.074, zz, rng.range(2.0, 3.2));
+    }
+  }
+  for (let z = -70.6; z <= -12.2; z += 0.95) {
+    const p = z < -47.5 ? PADDIES[2] : z < -26.5 ? PADDIES[1] : PADDIES[0];
+    if (rng.chance(0.5)) continue;
+    addBerm(p.x0 + rng.range(-0.19, 0.19), 0.04, z + rng.range(-0.3, 0.3), rng.range(1.8, 2.9));
+  }
+  for (let z = 16.8; z <= 38.6; z += 0.8) {
+    if (rng.chance(0.2)) continue;
+    const zz = z + rng.range(-0.3, 0.3);
+    addBerm(x0B + rng.range(-0.19, 0.19), 0.04, zz, rng.range(2.2, 3.5));
+    if (rng.chance(0.6)) addBerm(x0B + rng.range(4.2, 9.0), 0.04, zz, rng.range(2.2, 3.4));
+  }
+
+  // Scanned shrub clusters: fern_set (arching fronds) + shrub_03 (upright leafy stems) + a few nettle_plant accents.
+  function addFern(x, y, z, scale) {
+    const r = rng.next(); const vi = r < 0.1 ? 0 : r < 0.2 ? 1 : r < 0.6 ? 2 : 3;
+    const c = plantTint(rng.chance(0.3) ? 'grass' : 'lush');
+    addPlant(bFern, vi, x, y, z, rng.range(0, TAU), scale * rng.range(0.9, 1.15), scale * rng.range(0.85, 1.12), c[0], c[1], c[2]);
+  }
+  function addShrub(x, y, z, scale) {
+    const vi = rng.int(0, 3);
+    const c = plantTint(rng.chance(0.45) ? 'grass' : 'lush');
+    addPlant(bShrub, vi, x, y, z, rng.range(0, TAU), scale * rng.range(0.9, 1.12), scale * rng.range(0.88, 1.16), c[0], c[1], c[2]);
+  }
+  function addNettle(x, y, z, scale) {
+    const vi = rng.pick([0, 1, 4, 5]);
+    const c = plantTint(rng.chance(0.4) ? 'grass' : 'lush');
+    addPlant(bNettle, vi, x, y, z, rng.range(0, TAU), scale * rng.range(0.9, 1.1), scale * rng.range(0.9, 1.15), c[0], c[1], c[2]);
+  }
+  // Scanned bush cluster: ferns give the leafy mass; shrub_03 / nettle stay near natural size as weeds between the fronds.
+  function addScannedBush(z, lat, size, nF, nS, nN) {
+    const cx = roadX(z) + lat, cz = z, y = -0.055;
+    for (let i = 0; i < nF; i++) {
+      const a = rng.range(0, TAU), r = rng.range(0.04, 0.36) * size;
+      addFern(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r * 0.9, rng.range(1.12, 1.62) * size);
+    }
+    for (let i = 0; i < nS; i++) {
+      const a = rng.range(0, TAU), r = rng.range(0.22, 0.5) * size;
+      addShrub(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r * 0.9, rng.range(1.35, 1.95) * Math.min(1.15, size));
+    }
+    for (let i = 0; i < nN; i++) {
+      const a = rng.range(0, TAU), r = rng.range(0.3, 0.56) * size;
+      addNettle(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r * 0.9, rng.range(1.3, 1.8) * Math.min(1.15, size));
+    }
+    stats.bushes++;
+  }
+
+  // Right low wall strip (z 16.8..35.8, lat 4.55..4.85, between low wall and bund): scanned fern cushions kept far enough
+  // from the 0.91 m wall that no frond crosses the masonry; hydrangea heads peek over the wall cap.
+  for (let z = 16.9; z <= 35.8; z += 2.05) {
+    addScannedBush(z + rng.range(-0.3, 0.3), 4.55 + rng.range(0, 0.3), rng.range(1.02, 1.16), 2, 1, rng.chance(0.22) ? 1 : 0);
+  }
+  // Flower cushions under the hydrangea heads (right wall accents + House B / C garden spots).
+  for (const h of hydrangeaPatches) {
+    addScannedBush(h[0] - 0.06, h[1] + 0.27, 1.16, 2, 1, 0);
+    addScannedBush(h[0] + 0.06, h[1] + 0.5, 1.04, 1, 1, 0);
+  }
+  // Scanned clusters: [z, lat, size, ferns, shrubs, nettles].
+  const shrubClusters = [
+    // gap between block-wall end and House B
+    [-4.3, -4.35, 1.05, 2, 1, 1], [-3.0, -4.95, 1.1, 2, 1, 0], [-1.6, -5.5, 1.05, 1, 1, 0], [0.6, -4.3, 1.0, 2, 1, 0],
+    // House B surroundings
+    [-17.7, -8.0, 1.0, 2, 1, 0], [-22.6, -10.6, 1.05, 1, 1, 1], [-18.4, -13.6, 1.05, 1, 1, 0],
+    // House C surroundings
+    [-31.0, -8.8, 1.0, 2, 1, 0], [-44.0, -9.2, 1.0, 2, 1, 0], [-44.7, -15.2, 1.05, 1, 1, 0], [-31.8, -14.6, 1.05, 1, 1, 1],
+    // left roadside beyond the wall (shrine path gap at z -27 stays open)
+    [-19.6, -5.7, 1.05, 2, 1, 0], [-21.9, -5.5, 1.0, 1, 1, 0], [-24.1, -5.8, 1.0, 2, 1, 0], [-30.4, -5.6, 1.0, 2, 1, 0],
+    // gap between House A and B: near masses scanned (deep understory stays cards)
+    [3.2, -11.6, 1.42, 2, 1, 0], [4.6, -16.4, 1.5, 3, 1, 0], [8.0, -13.4, 1.38, 2, 1, 0], [10.6, -16.2, 1.44, 3, 1, 0],
+    // shop corners
+    [2.72, 7.0, 0.94, 2, 1, 0], [2.64, 11.3, 0.96, 1, 0, 1], [-6.95, 6.95, 0.94, 2, 1, 0], [-6.95, 11.35, 0.96, 2, 1, 0],
+    // right strip beyond the wall / along Field A
+    [36.7, 4.42, 1.0, 2, 1, 0], [39.8, 5.2, 1.0, 2, 1, 0], [-48.4, 5.5, 1.0, 2, 1, 0], [-55.4, 5.7, 1.0, 2, 1, 0],
+  ];
+  for (const c of shrubClusters) addScannedBush(c[0], c[1], c[2], c[3], c[4], c[5]);
+
+  // Scanned crack weeds on the asphalt edge (tiny grass_bermuda singles, root follows the road crown).
+  for (let z = -46; z <= 39; z += 2.35) {
+    if (rng.chance(0.35)) continue;
+    const side = rng.sign(), lat = side * rng.range(1.95, 2.08), zz = z + rng.range(-0.8, 0.8);
+    const crown = 0.035 * (1 - (lat / 2.1) * (lat / 2.1));
+    const c = plantTint('dry');
+    addPlant(bBerm, rng.chance(0.6) ? 13 : 14, roadX(zz) + lat, crown - 0.008, zz, rng.range(0, TAU), rng.range(2.0, 2.9), rng.range(1.8, 2.6), c[0], c[1], c[2]);
+  }
+
+  // Rice_growing patches (instanced; stem + blade primitives share the same matrices).
+  for (const q of ricePatches) {
+    const c = plantTint(rng.chance(0.14) ? 'dry' : 'rice');
+    addPlant(q.lod === 1 ? bRice1 : bRice2, 0, q.x, -0.045 + rng.range(-0.008, 0.008), q.z, q.yaw, q.s * rng.range(0.94, 1.06), q.s * rng.range(0.92, 1.06), c[0], c[1], c[2]);
+    stats.rice++;
+  }
+
+  // ======================= BUILD: SCANNED TREES (instanced LODs) =======================
+  await preload;
+
+  const patchedMats = new WeakSet();
+  function patchTreeMaterial(mat, cfg, avgScale) {
+    if (!mat || patchedMats.has(mat)) return;
+    patchedMats.add(mat);
+    const n = (mat.name || '').toLowerCase();
+    const role = (n.includes('leaves') || n.includes('leaf')) ? 'leaf' : n.includes('branch') ? 'branch' : 'trunk';
+    const H = cfg.height * avgScale;
+    mat.metalness = 0.0;
+    if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = 8; mat.map.needsUpdate = true; }
+    if (role === 'leaf') {
+      // Poly Haven leaves ship as alphaMode BLEND + depthWrite off: convert to alpha-tested cutout foliage.
+      mat.transparent = false;
+      mat.depthWrite = true;
+      mat.alphaTest = 0.30;
+      mat.side = THREE.DoubleSide;
+      mat.roughness = 0.92;
+      mat.envMapIntensity = 0.32;
+      mat.color.setRGB(0.88, 1.0, 0.64);
+      mat.shadowSide = THREE.DoubleSide;
+      attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter, wave: 0, backlight: cfg.backlight });
+    } else {
+      mat.side = THREE.DoubleSide;
+      mat.roughness = 0.94;
+      mat.envMapIntensity = 0.32;
+      attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter * (role === 'branch' ? 0.2 : 0.06), wave: 0, backlight: 0 });
+    }
+    mat.needsUpdate = true;
+  }
+
+  {
+    // Per-tree silhouette variation: subtle height squash + warm/cool leaf tint (instanceColor).
+    for (const t of scannedTrees) {
+      const w = rng.range(-0.55, 0.55), v = rng.range(0.9, 1.05);
+      t.tint = [v * (1 + 0.055 * w), v, v * (0.95 - 0.06 * w)];
+      t.sy = t.sy ?? rng.range(0.95, 1.06);
+      t.tiltX = t.tiltX ?? rng.range(-0.025, 0.025);
+      t.tiltZ = t.tiltZ ?? rng.range(-0.025, 0.025);
+    }
+    const groups = new Map();
+    for (const t of scannedTrees) {
+      let m = null;
+      for (let lod = t.lod; lod <= 2 && !m; lod++) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
+      for (let lod = t.lod - 1; lod >= 0 && !m; lod--) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
+      if (!m) continue;
+      const key = t.slot + ':' + m.lod;
+      if (!groups.has(key)) groups.set(key, { slot: t.slot, lod: m.lod, parts: m.parts, items: [] });
+      groups.get(key).items.push(t);
+    }
+    const col = new THREE.Color();
+    for (const g of groups.values()) {
+      const cfg = TREE_SLOTS[g.slot];
+      const avgS = g.items.reduce((a, t) => a + t.s * (t.sy || 1), 0) / g.items.length;
+      stats.models.scannedTrees += g.items.length;
+      g.parts.forEach((part, pi) => {
+        patchTreeMaterial(part.mat, cfg, avgS);
+        const count = g.items.length;
+        const mesh = new THREE.InstancedMesh(part.geo, part.mat, count);
+        for (let i = 0; i < count; i++) {
+          const t = g.items[i];
+          _e.set(t.tiltX, t.yaw, t.tiltZ, 'YXZ');
+          _q.setFromEuler(_e);
+          _pos.set(roadX(t.z) + t.lat, t.y ?? -0.04, t.z);
+          _scl.set(t.s * (t.sx || 1), t.s * t.sy, t.s * (t.sz || 1));
+          _m4.compose(_pos, _q, _scl);
+          mesh.setMatrixAt(i, _m4);
+          col.setRGB(t.tint[0], t.tint[1], t.tint[2]);
+          mesh.setColorAt(i, col);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        mesh.computeBoundingSphere();
+        mesh.castShadow = g.lod <= 1;
+        mesh.receiveShadow = true;
+        mesh.name = 'scan_' + g.slot + '_lod' + g.lod + '_' + (pi + 1);
+        group.add(mesh);
+        const tris = Math.round((part.geo.index ? part.geo.index.count : part.geo.attributes.position.count) / 3);
+        addTri('tree_' + g.slot + '_l' + g.lod, tris * count);
+      });
+    }
+  }
+
+  // ======================= BUILD: SCANNED GROUND SETS ==================================
+  function patchPlantMaterial(mat, slot, cfg) {
+    if (!mat || patchedMats.has(mat)) return;
+    patchedMats.add(mat);
+    mat.transparent = false;
+    mat.depthWrite = true;
+    mat.alphaTest = Math.max(mat.alphaTest || 0, cfg.cut);
+    mat.side = THREE.DoubleSide;
+    mat.metalness = 0.0;
+    mat.roughness = 0.86;
+    mat.envMapIntensity = 0.55;
+    // gentle self-fill so scanned blades do not crush to black in gutter shade
+    if (mat.emissive) { mat.emissive.setHex(0x16200f); mat.emissiveIntensity = 0.32; }
+    if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = 8; mat.map.needsUpdate = true; }
+    attachScanWind(mat, { height: cfg.height, sway: cfg.sway, flutter: cfg.flutter, wave: cfg.wave || 0, backlight: cfg.backlight });
+    mat.needsUpdate = true;
+  }
+  function recenterGeometry(geo) {
+    geo.computeBoundingBox();
+    const b = geo.boundingBox;
+    geo.translate(-(b.min.x + b.max.x) * 0.5, -b.min.y, -(b.min.z + b.max.z) * 0.5);
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+  }
+  // rice_growing packs stem + blade primitives into one plant node; *_set slots have one plant per node.
+  const PLANT_RICE = new Set(['rice_growing']);
+  const PLANT_CAST = { fern_set: false, shrub_03: false, nettle_plant: false, grass_clump_set: false, grass_bermuda: false, rice_growing: false };
+  const PLANT_STAT = { grass_clump_set: 'grassClumps', grass_bermuda: 'bermuda', fern_set: 'ferns', shrub_03: 'shrubs', nettle_plant: 'nettles', rice_growing: 'ricePatches' };
+  for (const b of ground.values()) {
+    const parts = modelCache.get(b.key);
+    if (!parts || !parts.length) continue;
+    const cfg = PLANT_SLOTS[b.slot];
+    const variants = PLANT_RICE.has(b.slot) ? [parts] : parts.map((p) => [p]);
+    const active = [];
+    for (let vi = 0; vi < variants.length; vi++) {
+      const list = b.lists[vi];
+      if (list && list.length) active.push({ vi, list });
+    }
+    if (!active.length) continue;
+    patchPlantMaterial(parts[0].mat, b.slot, cfg);
+    const col = new THREE.Color();
+    for (const a of active) {
+      stats.models[PLANT_STAT[b.slot]] += a.list.length;
+      let trisPerPlant = 0;
+      for (const part of variants[a.vi]) trisPerPlant += Math.round((part.geo.index ? part.geo.index.count : part.geo.attributes.position.count) / 3);
+      for (const part of variants[a.vi]) {
+        const geo = part.geo.clone();
+        recenterGeometry(geo);
+        const mesh = new THREE.InstancedMesh(geo, part.mat, a.list.length);
+        for (let i = 0; i < a.list.length; i++) {
+          const it = a.list[i];
+          _q.setFromAxisAngle(UP, it.yaw);
+          _pos.set(it.x, it.y, it.z);
+          _scl.set(it.sx, it.sy, it.sz);
+          _m4.compose(_pos, _q, _scl);
+          mesh.setMatrixAt(i, _m4);
+          col.setRGB(it.r, it.g, it.b);
+          mesh.setColorAt(i, col);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        mesh.computeBoundingSphere();
+        mesh.castShadow = !!PLANT_CAST[b.slot];
+        mesh.receiveShadow = true;
+        mesh.name = 'scan_' + b.slot + '_lod' + b.lod + '_v' + a.vi + '_' + (part.matName || 'm');
+        group.add(mesh);
+      }
+      addTri('plant_' + b.slot + '_l' + b.lod, trisPerPlant * a.list.length);
+    }
+  }
 
   // ---- update: shared wind uniforms (deterministic, time-based) --------------------
   function update(time, dt) {

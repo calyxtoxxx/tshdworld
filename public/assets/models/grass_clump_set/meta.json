@@ -1,0 +1,54 @@
+{
+  "slot": "grass_clump_set",
+  "polyhaven_id": "grass_medium_02",
+  "name": "Grass Medium 02",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/grass_medium_02",
+  "authors": [
+    "Rico Cilliers"
+  ],
+  "source_polycount": 1043926,
+  "dimensions_mm": [
+    3579.970385879278,
+    1406.527042388916,
+    1448.2848644256592
+  ],
+  "gltf": "grass_clump_set.gltf",
+  "downloaded_bytes": 792610,
+  "attribution": null,
+  "source_triangles": 7842,
+  "bounds": {
+    "min": [
+      -0.21328848600387573,
+      -0.005509789101779461,
+      -0.1754019558429718
+    ],
+    "max": [
+      0.14228084683418274,
+      0.3998044431209564,
+      0.25784459710121155
+    ]
+  },
+  "lods": [
+    {
+      "file": "grass_clump_set_lod0.glb",
+      "triangles": 7842,
+      "bytes": 183324,
+      "ratio": 1
+    },
+    {
+      "file": "grass_clump_set_lod1.glb",
+      "triangles": 7842,
+      "bytes": 183324,
+      "ratio": 1
+    },
+    {
+      "file": "grass_clump_set_lod2.glb",
+      "triangles": 2998,
+      "bytes": 127508,
+      "ratio": 0.3823
+    }
+  ],
+  "envIntensity": 0.45
+}

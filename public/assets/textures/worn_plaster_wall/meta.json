@@ -1,0 +1,28 @@
+{
+  "id": "worn_plaster_wall",
+  "name": "Worn Plaster Wall",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/worn_plaster_wall",
+  "authors": [
+    "Dimitrios Savva"
+  ],
+  "dimensions_mm": [
+    1800.0000715255737,
+    1800.0000715255737
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 3096042
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 2935964
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1644844
+    }
+  }
+}

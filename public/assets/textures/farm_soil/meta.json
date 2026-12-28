@@ -1,0 +1,28 @@
+{
+  "id": "farm_soil",
+  "name": "Farm Soil",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/farm_soil",
+  "authors": [
+    "Amal Kumar"
+  ],
+  "dimensions_mm": [
+    1999.9992847442627,
+    2000.000238418579
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 2841569
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 5895886
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 3820624
+    }
+  }
+}

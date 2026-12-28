@@ -1,0 +1,28 @@
+{
+  "id": "sparse_grass",
+  "name": "Sparse Grass",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/sparse_grass",
+  "authors": [
+    "Amal Kumar"
+  ],
+  "dimensions_mm": [
+    2000,
+    2000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 955945
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1440314
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 978007
+    }
+  }
+}

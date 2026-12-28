@@ -1,0 +1,29 @@
+{
+  "id": "worn_corrugated_iron",
+  "name": "Worn Corrugated Iron",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/worn_corrugated_iron",
+  "authors": [
+    "Jenelle van Heerden",
+    "Dimitrios Savva"
+  ],
+  "dimensions_mm": [
+    1799.9995946884155,
+    1799.9995946884155
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 3254293
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 4264832
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 2863764
+    }
+  }
+}

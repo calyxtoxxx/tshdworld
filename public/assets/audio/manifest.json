@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "generated": "2026-12-28",
+  "description": "Recorded environmental audio layers for the Scene 01 soundscape (src/audio/soundscape.js). Each entry lists the exact Wikimedia Commons source, author, licence, licence URL, attribution line and the edits applied to produce the shipped loop/one-shot. All files were downloaded from upload.wikimedia.org, licence-checked on their Commons file pages (extmetadata + wikitext), decoded, edited with FFmpeg 6.1.1 (high-pass, trim, equal-power loop crossfade, RMS/peak normalisation) and re-encoded to Ogg Vorbis (primary, gapless loops) and MP3 (fallback for browsers without Vorbis). Runtime gains live in REC_GAINS in src/audio/soundscape.js and are the single tuning point.",
+  "runtime": {
+    "loader": "src/audio/soundscape.js - Soundscape._loadRecorded() (fetch -> decodeAudioData, background load from start(), graceful synth-only fallback)",
+    "format_preference": "ogg (Ogg Vorbis) when HTMLAudioElement.canPlayType('audio/ogg; codecs=\"vorbis\"') is truthy, otherwise mp3; if the first format fails to fetch/decode the other is tried",
+    "manifest_optional": "If this manifest cannot be loaded, soundscape.js falls back to its built-in layer table and the naming convention <file>.<ogg|mp3>",
+    "gains_location": "REC_GAINS, REC_SYNTH_MIX, REC_MEMORY_MIX, REC_BIRD_GAP, REC_BIRD_FIRST in src/audio/soundscape.js"
+  },
+  "totals": {
+    "distributed_bytes": 2990631,
+    "ogg_bytes": 1413827,
+    "mp3_bytes": 1576804,
+    "raw_candidates_downloaded_bytes": 4348327
+  },
+  "files": [
+    {
+      "name": "cicada_chorus_loop",
+      "role": "cicada_chorus",
+      "loop": true,
+      "files": {
+        "ogg": "cicada_chorus_loop.ogg",
+        "mp3": "cicada_chorus_loop.mp3"
+      },
+      "bytes": {
+        "ogg": 629587,
+        "mp3": 705141
+      },
+      "sha256": {
+        "ogg": "C6D52A4F5DE33F91AC60A54485613880B37F5CDEF8301DFE934EE7171079C2BB",
+        "mp3": "0B9A03BB5F3E89EE98634453506C7835551939C6396D71285817ECC2E5A71927"
+      },
+      "duration_s": 44,
+      "channels": 2,
+      "sample_rate_hz": 44100,
+      "measured": {
+        "pcm_pre_encode": {
+          "rms_dbfs": -18.5,
+          "peak_dbfs": -1.84
+        },
+        "decoded_ogg": {
+          "rms_dbfs": -18.72,
+          "peak_dbfs": -2.37,
+          "loop_seam_step_ratio": 0.67
+        },
+        "decoded_mp3": {
+          "rms_dbfs": -18.73,
+          "peak_dbfs": -2.85,
+          "loop_seam_step_ratio": 0.94
+        }
+      },
+      "source": {
+        "title": "Aburazemi 07z7315.ogg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Aburazemi_07z7315.ogg",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Aburazemi_07z7315.ogg",
+        "author": "ISAKA Yoji (cory), Wikimedia Commons user Cory",
+        "licence": "CC BY 2.1 JP",
+        "licence_url": "https://creativecommons.org/licenses/by/2.1/jp/deed.en",
+        "licence_note": "Dual-licensed on Commons as CC BY 2.1 JP / BSD / GFDL; used here under CC BY 2.1 JP.",
+        "recorded": "2007-08-21, Higashitakane Shinrin-koen, Miyamae-ku, Kawasaki, Kanagawa, Japan",
+        "species": "Graptopsaltria nigrofuscata (abura-zemi, large brown cicada)",
+        "original": {
+          "bytes": 880987,
+          "duration_s": 92.88,
+          "channels": 1,
+          "sample_rate_hz": 44100
+        }
+      },
+      "attribution": "\"Aburazemi 07z7315.ogg\" by ISAKA Yoji (cory), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Aburazemi_07z7315.ogg), licensed under CC BY 2.1 JP (https://creativecommons.org/licenses/by/2.1/jp/deed.en). Modified: see edits.",
+      "edits": "High-pass 110 Hz (2-pole); 44.0 s stereo loop assembled from two different passages of the 92.88 s mono recording (L: 0:01.0-0:46.5, R: 0:46.4-1:31.9) so left/right are decorrelated; 1.5 s equal-power loop crossfade on each channel; +1.54 dB gain to RMS -18.5 dBFS (peak -1.84 dBFS); resampled to 44.1 kHz stereo; encoded Ogg Vorbis q3 and MP3 128 kbps."
+    },
+    {
+      "name": "cicada_minmin_loop",
+      "role": "cicada_minmin",
+      "loop": true,
+      "files": {
+        "ogg": "cicada_minmin_loop.ogg",
+        "mp3": "cicada_minmin_loop.mp3"
+      },
+      "bytes": {
+        "ogg": 81411,
+        "mp3": 128566
+      },
+      "sha256": {
+        "ogg": "9E5B7DBD0996D349DCCEA782E5D4AC5C55648A411105F64B1B14AD706F7758AB",
+        "mp3": "E2C3274BD8021C1B81FA5943402504FC9CB98292B977576D6BD3E484C0C07157"
+      },
+      "duration_s": 16,
+      "channels": 1,
+      "sample_rate_hz": 44100,
+      "measured": {
+        "pcm_pre_encode": {
+          "rms_dbfs": -18,
+          "peak_dbfs": -5.16
+        },
+        "decoded_ogg": {
+          "rms_dbfs": -18.21,
+          "peak_dbfs": -4.74,
+          "loop_seam_step_ratio": 0.27
+        },
+        "decoded_mp3": {
+          "rms_dbfs": -18.45,
+          "peak_dbfs": -5.56,
+          "loop_seam_step_ratio": 0.2
+        }
+      },
+      "source": {
+        "title": "Singing cicada audio.ogg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Singing_cicada_audio.ogg",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Singing_cicada_audio.ogg",
+        "author": "Vitalie Ciubotaru",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "licence_note": "ShareAlike: the adapted loop in this folder is a derivative and is distributed under CC BY-SA 4.0.",
+        "recorded": "2014-08-16, Shiki, Saitama prefecture, Japan",
+        "species": "Oncotympana maculaticollis (minmin-zemi); Commons page title says 'Singing cicada audio'",
+        "original": {
+          "bytes": 153601,
+          "duration_s": 35.88,
+          "channels": 1,
+          "sample_rate_hz": 11025
+        }
+      },
+      "attribution": "\"Singing cicada audio.ogg\" by Vitalie Ciubotaru, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Singing_cicada_audio.ogg), licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Modified: see edits. Adapted loop shared under CC BY-SA 4.0.",
+      "edits": "Resampled 11.025 kHz -> 44.1 kHz; high-pass 1500 Hz (2-pole); 16.0 s mono loop built from source 0:04.0-0:21.2 with 1.2 s equal-power loop crossfade; +5.51 dB gain to RMS -18.0 dBFS (peak -5.16 dBFS); encoded Ogg Vorbis q3 and MP3 64 kbps."
+    },
+    {
+      "name": "wind_leaves_loop",
+      "role": "wind_leaves",
+      "loop": true,
+      "files": {
+        "ogg": "wind_leaves_loop.ogg",
+        "mp3": "wind_leaves_loop.mp3"
+      },
+      "bytes": {
+        "ogg": 493742,
+        "mp3": 512044
+      },
+      "sha256": {
+        "ogg": "4A2CE49C2E259AAF9509CD877F4EC48B8031A20AC84EEA3F870F418CD7503F4D",
+        "mp3": "80BA1FF77EFAAE5877141DDF53756850EBF691C883CE1538C195B6DFA81240D2"
+      },
+      "duration_s": 36.5,
+      "channels": 2,
+      "sample_rate_hz": 44100,
+      "measured": {
+        "pcm_pre_encode": {
+          "rms_dbfs": -24,
+          "peak_dbfs": -6.29
+        },
+        "decoded_ogg": {
+          "rms_dbfs": -24.21,
+          "peak_dbfs": -5.98,
+          "loop_seam_step_ratio": 1.35
+        },
+        "decoded_mp3": {
+          "rms_dbfs": -24.27,
+          "peak_dbfs": -6.07,
+          "loop_seam_step_ratio": 1.57
+        }
+      },
+      "source": {
+        "title": "Bourne woods Birdsong breezy day 2020-06-28 0811 01.mp3",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Bourne_woods_Birdsong_breezy_day_2020-06-28_0811_01.mp3",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Bourne_woods_Birdsong_breezy_day_2020-06-28_0811_01.mp3",
+        "author": "Robert EA Harvey",
+        "licence": "CC BY-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "licence_note": "ShareAlike: the adapted loop in this folder is a derivative and is distributed under CC BY-SA 4.0. Recorded with a handheld Roland R-07.",
+        "recorded": "2020-06-28, Bourne Woods, Lincolnshire, England (steady breeze rustling leaves with woodland birdsong)",
+        "original": {
+          "bytes": 2243904,
+          "duration_s": 82.3,
+          "channels": 2,
+          "sample_rate_hz": 48000,
+          "bitrate_bps": 218000
+        }
+      },
+      "attribution": "\"Bourne woods Birdsong breezy day 2020-06-28 0811 01.mp3\" by Robert EA Harvey, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Bourne_woods_Birdsong_breezy_day_2020-06-28_0811_01.mp3), licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Modified: see edits. Adapted loop shared under CC BY-SA 4.0.",
+      "edits": "Resampled 48 kHz -> 44.1 kHz; high-pass 120 Hz (2-pole); 36.5 s stereo loop built from source 0:42.0-1:20.0 (steady breeze section, avoids the clipped opening seconds) with 1.5 s equal-power loop crossfade per channel; +5.85 dB gain to RMS -24.0 dBFS (peak -6.29 dBFS); encoded Ogg Vorbis q3 and MP3 112 kbps."
+    },
+    {
+      "name": "breeze_birds_loop",
+      "role": "breeze_birds",
+      "loop": true,
+      "files": {
+        "ogg": "breeze_birds_loop.ogg",
+        "mp3": "breeze_birds_loop.mp3"
+      },
+      "bytes": {
+        "ogg": 170279,
+        "mp3": 168481
+      },
+      "sha256": {
+        "ogg": "411037E663655ED2736E6B2AF083049CD754904F8C8C898EE1E818E99E3C2363",
+        "mp3": "87A3F82B0A6DE93E5D3C2D370689C7DD716E428E685C9EE814DB05F774125996"
+      },
+      "duration_s": 21,
+      "channels": 1,
+      "sample_rate_hz": 44100,
+      "measured": {
+        "pcm_pre_encode": {
+          "rms_dbfs": -28.94,
+          "peak_dbfs": -2
+        },
+        "decoded_ogg": {
+          "rms_dbfs": -29.04,
+          "peak_dbfs": -2.17,
+          "loop_seam_step_ratio": 1.13
+        },
+        "decoded_mp3": {
+          "rms_dbfs": -29.34,
+          "peak_dbfs": -2.22,
+          "loop_seam_step_ratio": 2.29
+        }
+      },
+      "source": {
+        "title": "Gentle breeze and birds singing.ogg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Gentle_breeze_and_birds_singing.ogg",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Gentle_breeze_and_birds_singing.ogg",
+        "author": "ezwa (PDSounds record 129; transferred to Commons by Fa)",
+        "licence": "Public domain (PD-author / PDSounds)",
+        "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "licence_note": "Released into the public domain by the author via PDSounds.org; attribution not legally required, credited as a courtesy.",
+        "recorded": "2007-04-18, garden, sunny afternoon with gentle breeze; blackcap (Sylvia atricapilla) and chaffinch (Fringilla coelebs)",
+        "original": {
+          "bytes": 422735,
+          "duration_s": 32.55,
+          "channels": 1,
+          "sample_rate_hz": 44100
+        }
+      },
+      "attribution": "\"Gentle breeze and birds singing.ogg\" by ezwa (PDSounds.org #129), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Gentle_breeze_and_birds_singing.ogg), public domain. Modified: see edits.",
+      "edits": "High-pass 160 Hz (2-pole, the source is dominated by wind rumble below 120 Hz) + low-pass 11 kHz (1-pole); 21.0 s mono loop built from source 0:00.8-0:23.6 with 1.8 s equal-power loop crossfade; +25.1 dB gain, peak-normalised to -2.0 dBFS (RMS -28.94 dBFS); encoded Ogg Vorbis q2 and MP3 64 kbps."
+    },
+    {
+      "name": "bird_hototogisu",
+      "role": "bird_hototogisu",
+      "loop": false,
+      "files": {
+        "ogg": "bird_hototogisu.ogg",
+        "mp3": "bird_hototogisu.mp3"
+      },
+      "bytes": {
+        "ogg": 28379,
+        "mp3": 50826
+      },
+      "sha256": {
+        "ogg": "051065B9058C35F484E8E6FA9DC2839DCE3811BE676C2FC1ED0A6627DAFD6179",
+        "mp3": "8ACF2C27FD7A3DAD1078768533D5403CD5EA2886733E355E2D4EA14E605CCBAC"
+      },
+      "duration_s": 6.27,
+      "channels": 1,
+      "sample_rate_hz": 44100,
+      "measured": {
+        "pcm_pre_encode": {
+          "rms_dbfs": -19.85,
+          "peak_dbfs": -3
+        },
+        "decoded_ogg": {
+          "rms_dbfs": -20.17,
+          "peak_dbfs": -3.19
+        },
+        "decoded_mp3": {
+          "rms_dbfs": -20.29,
+          "peak_dbfs": -3.44
+        }
+      },
+      "source": {
+        "title": "Hototogisu 07b8051.ogg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Hototogisu_07b8051.ogg",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Hototogisu_07b8051.ogg",
+        "author": "ISAKA Yoji (cory), Wikimedia Commons user Cory",
+        "licence": "CC BY 2.1 JP",
+        "licence_url": "https://creativecommons.org/licenses/by/2.1/jp/deed.en",
+        "licence_note": "Dual-licensed on Commons as CC BY 2.1 JP / BSD / GFDL; used here under CC BY 2.1 JP.",
+        "recorded": "2007-06-02, Higashitakane Shinrin-koen, Miyamae-ku, Kawasaki, Kanagawa, Japan",
+        "species": "Cuculus poliocephalus (hototogisu, lesser cuckoo) - male song, three refrains",
+        "original": {
+          "bytes": 22090,
+          "duration_s": 6.69,
+          "channels": 1,
+          "sample_rate_hz": 7812
+        }
+      },
+      "attribution": "\"Hototogisu 07b8051.ogg\" by ISAKA Yoji (cory), via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Hototogisu_07b8051.ogg), licensed under CC BY 2.1 JP (https://creativecommons.org/licenses/by/2.1/jp/deed.en). Modified: see edits.",
+      "edits": "Resampled 7812 Hz -> 44.1 kHz; high-pass 420 Hz + low-pass 3700 Hz (2-/1-pole); trimmed to 0:00.28-0:06.55 (three refrains); 15 ms fade-in, 80 ms fade-out; peak-normalised to -3.0 dBFS; encoded Ogg Vorbis q3 and MP3 64 kbps."
+    },
+    {
+      "name": "bird_uguisu",
+      "role": "bird_uguisu",
+      "loop": false,
+      "files": {
+        "ogg": "bird_uguisu.ogg",
+        "mp3": "bird_uguisu.mp3"
+      },
+      "bytes": {
+        "ogg": 10429,
+        "mp3": 11746
+      },
+      "sha256": {
+        "ogg": "77BCC1F0220B462A62C20548E6518E2F840395594C7C7F4BF0BD928477A38A6A",
+        "mp3": "147A5561C6413CAED22B254C7B76A1936E6084D7D4B7A9E40C4DA152A0BC8160"
+      },
+      "duration_s": 1.4,
+      "channels": 1,
+      "sample_rate_hz": 44100,
+      "measured": {
+        "pcm_pre_encode": {
+          "rms_dbfs": -22.33,
+          "peak_dbfs": -2
+        },
+        "decoded_ogg": {
+          "rms_dbfs": -22.54,
+          "peak_dbfs": -2.67
+        },
+        "decoded_mp3": {
+          "rms_dbfs": -22.78,
+          "peak_dbfs": -2.43
+        }
+      },
+      "source": {
+        "title": "Uguisu5740 cu.ogg",
+        "page_url": "https://commons.wikimedia.org/wiki/File:Uguisu5740_cu.ogg",
+        "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Uguisu5740_cu.ogg",
+        "author": "Jnn, Wikimedia Commons user Jnn",
+        "licence": "CC BY 2.1 JP",
+        "licence_url": "https://creativecommons.org/licenses/by/2.1/jp/deed.en",
+        "licence_note": "Licence confirmed from the Commons file page template (User:Jnn/C, CC BY 2.1 JP).",
+        "recorded": "2006, Kegon-ji, Tanigumi-yama, Gifu prefecture, Japan",
+        "species": "Horornis diphone (uguisu, Japanese bush warbler) - single 'hoo-hokekyo' phrase",
+        "original": {
+          "bytes": 27804,
+          "duration_s": 4.02,
+          "channels": 1,
+          "sample_rate_hz": 11025
+        }
+      },
+      "attribution": "\"Uguisu5740 cu.ogg\" by Jnn, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Uguisu5740_cu.ogg), licensed under CC BY 2.1 JP (https://creativecommons.org/licenses/by/2.1/jp/deed.en). Modified: see edits.",
+      "edits": "Resampled 11.025 kHz -> 44.1 kHz; high-pass 900 Hz (2-pole, removes camera/rumble below the song); trimmed to the single phrase at 0:01.45-0:02.85; 50 ms fade-in, 150 ms fade-out; +11.64 dB gain, peak-normalised to -2.0 dBFS; encoded Ogg Vorbis q3 and MP3 64 kbps."
+    }
+  ],
+  "layers": [
+    {
+      "id": "cicada_chorus",
+      "file": "cicada_chorus_loop",
+      "kind": "cicada-bed",
+      "loop": true,
+      "role": "Main recorded abura-zemi chorus bed (stereo, decorrelated L/R passages), layered with the reduced synthesised abura-zemi layers for texture.",
+      "routing": "source -> gain (REC_GAINS.cicada_chorus_loop = 0.95) -> duck -> cicadaLP -> ambienceBus",
+      "synth_reduction": {
+        "cicada": 0.42
+      },
+      "memory": "follows the cicada bus: ducked -7.2 dB and low-passed at 3 kHz, restored on exitMemory()"
+    },
+    {
+      "id": "cicada_minmin",
+      "file": "cicada_minmin_loop",
+      "kind": "cicada-texture",
+      "loop": true,
+      "role": "Recorded minmin-zemi texture with slow swell (0.45..1.0) and drifting stereo pan; complements the synthesised minmin phrases.",
+      "routing": "source -> gain (0.26 * swell) -> StereoPanner (-0.3 +/- 0.42 LFO) -> duck -> cicadaLP -> ambienceBus",
+      "synth_reduction": {
+        "minmin": 0.5,
+        "kana": 0.55
+      },
+      "memory": "follows the cicada bus (duck + 3 kHz low-pass)"
+    },
+    {
+      "id": "wind_leaves",
+      "file": "wind_leaves_loop",
+      "kind": "wind-bed",
+      "loop": true,
+      "role": "Stereo breeze through leaves (with distant woodland birds) as the continuous wind/foliage bed.",
+      "routing": "source -> gain (1.32 * gust(0.25..1.0) * (memory ? 0.42 : 1)) -> ambienceBus",
+      "synth_reduction": {
+        "wind": 0.4,
+        "rustle": 0.45
+      },
+      "memory": "gain multiplier 0.42 while in memory"
+    },
+    {
+      "id": "breeze_birds",
+      "file": "breeze_birds_loop",
+      "kind": "bird-bed",
+      "loop": true,
+      "role": "Gentle public-domain breeze + garden birds; quiet continuous bed with occasional close chirps, pan drifting right/left.",
+      "routing": "source -> gain (0.34 * 0.82..1.0 drift) -> StereoPanner (0.38 +/- 0.32 LFO) -> recBirdBus -> ambienceBus",
+      "synth_reduction": {
+        "birds": 0.5
+      },
+      "memory": "recBirdBus is ducked to 0.30 in memory"
+    },
+    {
+      "id": "bird_hototogisu",
+      "file": "bird_hototogisu",
+      "kind": "bird-oneshot",
+      "loop": false,
+      "role": "Sparse recorded hototogisu (lesser cuckoo) phrases, random pan, random playbackRate 0.975..1.025, every 36-86 s (48-110 s in memory), first after 6-14 s.",
+      "routing": "source -> gain (0.30 * 0.86..1.0) -> StereoPanner (random +/-0.78) -> recBirdBus -> ambienceBus",
+      "synth_reduction": {
+        "birds": 0.5
+      },
+      "memory": "recBirdBus ducked to 0.30; phrases scheduled less often"
+    },
+    {
+      "id": "bird_uguisu",
+      "file": "bird_uguisu",
+      "kind": "bird-oneshot",
+      "loop": false,
+      "role": "Sparse recorded uguisu (Japanese bush warbler) phrase, alternates with hototogisu so the same bird never repeats twice in a row.",
+      "routing": "source -> gain (0.32 * 0.86..1.0) -> StereoPanner (random +/-0.78) -> recBirdBus -> ambienceBus",
+      "synth_reduction": {
+        "birds": 0.5
+      },
+      "memory": "recBirdBus ducked to 0.30; phrases scheduled less often"
+    }
+  ]
+}

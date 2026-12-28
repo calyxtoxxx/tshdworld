@@ -1,0 +1,28 @@
+{
+  "id": "rusty_painted_metal",
+  "name": "Rusty Painted Metal",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rusty_painted_metal",
+  "authors": [
+    "Amal Kumar"
+  ],
+  "dimensions_mm": [
+    2200.000047683716,
+    2200.000047683716
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 471866
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 484158
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 372615
+    }
+  }
+}

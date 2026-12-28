@@ -1,0 +1,709 @@
+[
+  {
+    "id": "asphalt_02",
+    "name": "Asphalt 02",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      3000.000238418579,
+      3000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3075676
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 4943950
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1299186
+      }
+    }
+  },
+  {
+    "id": "asphalt_06",
+    "name": "Asphalt 06",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/asphalt_06",
+    "authors": [
+      "Jan Martens"
+    ],
+    "dimensions_mm": [
+      3000,
+      3000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 789488
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 829479
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 449853
+      }
+    }
+  },
+  {
+    "id": "worn_asphalt",
+    "name": "Worn Asphalt",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/worn_asphalt",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 914719
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1503498
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1184182
+      }
+    }
+  },
+  {
+    "id": "brushed_concrete",
+    "name": "Brushed Concrete ",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/brushed_concrete",
+    "authors": [
+      "Dario Barresi",
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      2500,
+      2500
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3590812
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 3524683
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 3636383
+      }
+    }
+  },
+  {
+    "id": "concrete_floor_worn_001",
+    "name": "Concrete Floor Worn 001",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "dimensions_mm": [
+      3000,
+      3000.000238418579
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 118806
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 110906
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 152919
+      }
+    }
+  },
+  {
+    "id": "concrete_block_wall_03",
+    "name": "Concrete Block Wall 03",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/concrete_block_wall_03",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      1809.999942779541,
+      1809.999942779541
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3102316
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 3364343
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1974196
+      }
+    }
+  },
+  {
+    "id": "white_plaster_rough_01",
+    "name": "White Plaster Rough 01",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/white_plaster_rough_01",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1000,
+      1000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 2771885
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1287677
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1498782
+      }
+    }
+  },
+  {
+    "id": "worn_plaster_wall",
+    "name": "Worn Plaster Wall",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/worn_plaster_wall",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      1800.0000715255737,
+      1800.0000715255737
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3096042
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 2935964
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1644844
+      }
+    }
+  },
+  {
+    "id": "grey_roof_tiles",
+    "name": "Grey Roof Tiles",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/grey_roof_tiles",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      3000,
+      3000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 2039152
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1504796
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 519862
+      }
+    }
+  },
+  {
+    "id": "grey_roof_tiles_02",
+    "name": "Grey Roof Tiles 02",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/grey_roof_tiles_02",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1500,
+      1500
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 402212
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 570336
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 174316
+      }
+    }
+  },
+  {
+    "id": "weathered_plank_siding",
+    "name": "Weathered Plank Siding",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/weathered_plank_siding",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      1570.0000524520874,
+      1570.0000524520874
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 2362951
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 2507695
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1863130
+      }
+    }
+  },
+  {
+    "id": "dark_wooden_planks",
+    "name": "Dark Wooden Planks",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/dark_wooden_planks",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 2884395
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 2930852
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 3171369
+      }
+    }
+  },
+  {
+    "id": "japanese_cedar_planks",
+    "name": "Japanese Cedar Planks",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/japanese_cedar_planks",
+    "authors": [
+      "Charlotte Baglioni",
+      "Rico Cilliers"
+    ],
+    "dimensions_mm": [
+      1130.000114440918,
+      1130.000114440918
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 704030
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 745514
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 692510
+      }
+    }
+  },
+  {
+    "id": "japanese_wooden_wall",
+    "name": "Japanese Wooden Wall",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/japanese_wooden_wall",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      1820.0000524520874,
+      1820.0000524520874
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 393189
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 795024
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 458220
+      }
+    }
+  },
+  {
+    "id": "japanese_zelkova_bark",
+    "name": "Japanese Zelkova Bark",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/japanese_zelkova_bark",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      1799.999713897705,
+      1799.999713897705
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 1011629
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1086049
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 630848
+      }
+    }
+  },
+  {
+    "id": "sakura_bark",
+    "name": "Sakura Bark",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/sakura_bark",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      1599.9999046325684,
+      1599.9999046325684
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 959561
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1137033
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 974157
+      }
+    }
+  },
+  {
+    "id": "farm_soil",
+    "name": "Farm Soil",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/farm_soil",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "dimensions_mm": [
+      1999.9992847442627,
+      2000.000238418579
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 2841569
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 5895886
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 3820624
+      }
+    }
+  },
+  {
+    "id": "grass_ground",
+    "name": "Grass Ground",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/grass_ground",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      2509.999990463257,
+      2509.999990463257
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3787330
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 5968024
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 3850286
+      }
+    }
+  },
+  {
+    "id": "sparse_grass",
+    "name": "Sparse Grass",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/sparse_grass",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 955945
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1440314
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 978007
+      }
+    }
+  },
+  {
+    "id": "leafy_grass",
+    "name": "Leafy Grass",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/leafy_grass",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 1195394
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1466049
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1010081
+      }
+    }
+  },
+  {
+    "id": "gravel_road",
+    "name": "Gravel Road",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/gravel_road",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 684038
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 983723
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 358309
+      }
+    }
+  },
+  {
+    "id": "worn_corrugated_iron",
+    "name": "Worn Corrugated Iron",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/worn_corrugated_iron",
+    "authors": [
+      "Jenelle van Heerden",
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      1799.9995946884155,
+      1799.9995946884155
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3254293
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 4264832
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 2863764
+      }
+    }
+  },
+  {
+    "id": "rusty_painted_metal",
+    "name": "Rusty Painted Metal",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/rusty_painted_metal",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "dimensions_mm": [
+      2200.000047683716,
+      2200.000047683716
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 471866
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 484158
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 372615
+      }
+    }
+  },
+  {
+    "id": "painted_metal_shutter",
+    "name": "Painted Metal Shutter",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/painted_metal_shutter",
+    "authors": [
+      "Dario Barresi",
+      "Rico Cilliers",
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 627333
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 730726
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 606809
+      }
+    }
+  },
+  {
+    "id": "rough_linen",
+    "name": "Rough Linen",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/rough_linen",
+    "authors": [
+      "colormass",
+      "Rico Cilliers"
+    ],
+    "dimensions_mm": [
+      270.7081392676629,
+      271.29998803138733
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 835801
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 916843
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1191393
+      }
+    }
+  }
+]

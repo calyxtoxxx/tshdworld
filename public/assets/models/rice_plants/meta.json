@@ -1,0 +1,40 @@
+{
+  "slot": "rice_plants",
+  "polyhaven_id": null,
+  "name": "rice_plants",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/rice_plants",
+  "attribution": "\"Asia 3D Assets\" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); converted to optimized GLB (no visual changes).",
+  "gltf": "rice_plants.glb",
+  "downloaded_bytes": 1763308,
+  "authors": [],
+  "source_polycount": 256752,
+  "source_triangles": 256752,
+  "bounds": {
+    "min": [
+      -0.8081257939338684,
+      -0.0007697804248891771,
+      -0.7492981553077698
+    ],
+    "max": [
+      0.7507001757621765,
+      1.0854554176330566,
+      0.7777490019798279
+    ]
+  },
+  "lods": [
+    {
+      "file": "rice_plants_lod0.glb",
+      "triangles": 198836,
+      "bytes": 4634912,
+      "ratio": 0.7744
+    },
+    {
+      "file": "rice_plants_lod1.glb",
+      "triangles": 49667,
+      "bytes": 2282220,
+      "ratio": 0.1934
+    }
+  ],
+  "envIntensity": 0.45
+}

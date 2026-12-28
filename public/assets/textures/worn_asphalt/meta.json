@@ -1,0 +1,28 @@
+{
+  "id": "worn_asphalt",
+  "name": "Worn Asphalt",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/worn_asphalt",
+  "authors": [
+    "Amal Kumar"
+  ],
+  "dimensions_mm": [
+    2000,
+    2000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 914719
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1503498
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1184182
+    }
+  }
+}

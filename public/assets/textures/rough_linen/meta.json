@@ -1,0 +1,29 @@
+{
+  "id": "rough_linen",
+  "name": "Rough Linen",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rough_linen",
+  "authors": [
+    "colormass",
+    "Rico Cilliers"
+  ],
+  "dimensions_mm": [
+    270.7081392676629,
+    271.29998803138733
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 835801
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 916843
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1191393
+    }
+  }
+}

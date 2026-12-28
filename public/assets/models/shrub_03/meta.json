@@ -1,0 +1,42 @@
+{
+  "slot": "shrub_03",
+  "polyhaven_id": "shrub_03",
+  "name": "Shrub 03",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/shrub_03",
+  "authors": [
+    "Rico Cilliers"
+  ],
+  "source_polycount": 16955,
+  "dimensions_mm": [
+    1366.9319450855255,
+    151.20302885770798,
+    402.78380597010255
+  ],
+  "gltf": "shrub_03.gltf",
+  "downloaded_bytes": 1621497,
+  "attribution": null,
+  "source_triangles": 8287,
+  "bounds": {
+    "min": [
+      -0.09265579283237457,
+      -0.0018257149495184422,
+      -0.07270558923482895
+    ],
+    "max": [
+      0.1270800232887268,
+      0.4009580910205841,
+      0.07849743962287903
+    ]
+  },
+  "lods": [
+    {
+      "file": "shrub_03_lod0.glb",
+      "triangles": 8287,
+      "bytes": 284460,
+      "ratio": 1
+    }
+  ],
+  "envIntensity": 0.45
+}

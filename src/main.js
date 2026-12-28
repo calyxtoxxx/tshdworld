@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { roadX, roadYaw, LANDMARKS, BIKE_POS } from './core/layout.js';
 import { setMaxAnisotropy } from './core/textures.js';
+import { Materials } from './library/materials.js';
+import { Models } from './library/models.js';
 import { createSky } from './core/sky.js';
 import { createPostFX } from './core/postfx.js';
 import { createTerrain } from './world/terrain.js';
@@ -42,6 +44,8 @@ let flash = 0;           // memory entry warm flash
 let lastSubtitle = null;
 let labelTimer = 0, toastTimer = 0;
 let audioStarted = false, soundMuted = false;
+let freeCam = null;        // {x,y,z,tx,ty,tz} overrides player camera for QA/close-up inspection
+let postEnabled = true;    // debug: false renders the raw scene without post-processing
 let attractPose = { z: 34.5, t: 0 };
 
 // ---------------------------------------------------------------------------
@@ -65,6 +69,13 @@ async function boot() {
   renderer.info.autoReset = false;
   setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 
+  // scanned PBR material library + optimised model library
+  dom.btnStart.textContent = 'Loading — scanned materials & models…';
+  await nextFrame();
+  try { await Materials.load({ anisotropy: renderer.capabilities.getMaxAnisotropy() }); } catch (e) { console.warn('materials library unavailable, using procedural fallbacks', e); }
+  try { await Models.load(); } catch (e) { console.warn('model library unavailable', e); }
+  dom.loadbar.style.width = '8%';
+
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 1400);
   camera.rotation.order = 'YXZ';
@@ -85,7 +96,7 @@ async function boot() {
       bike.group.rotation.y = roadYaw(LANDMARKS.bicycle.z) + 0.05;
       scene.add(bike.group);
     }],
-    ['Growing the summer', () => { vegetation = createVegetation(scene); }],
+    ['Growing the summer', async () => { vegetation = await createVegetation(scene); }],
     ['Threading the memory', () => { memory = createBicycleMemory({ scene, camera, audio: null }); }],
     ['Tuning the silence', () => { audio = new Soundscape(); }],
   ];
@@ -94,7 +105,7 @@ async function boot() {
     dom.btnStart.textContent = 'Loading — ' + stages[i][0] + '…';
     dom.loadbar.style.width = Math.round((i / stages.length) * 100) + '%';
     await nextFrame(); await sleep(0);
-    stages[i][1]();
+    await stages[i][1]();
     await nextFrame();
   }
   dom.loadbar.style.width = '100%';
@@ -448,6 +459,12 @@ function step(dt, t) {
     controller.applyCamera(t);
   }
 
+  if (freeCam) {
+    camera.position.set(freeCam.x, freeCam.y, freeCam.z);
+    camera.rotation.order = 'YXZ';
+    camera.lookAt(freeCam.tx, freeCam.ty, freeCam.tz);
+  }
+
   // world animation
   if (sky) sky.update(camera, t, dt);
   if (terrain && terrain.update) terrain.update(t, dt);
@@ -480,7 +497,7 @@ function step(dt, t) {
   }
 
   renderer.info.reset();
-  if (postfx) {
+  if (postfx && postEnabled) {
     postfx.render(t, dt, { memory: memBlend, flash: flashNow, heat: state === 'memory' ? 0.75 : 1.0 });
   } else {
     renderer.render(scene, camera);
@@ -535,6 +552,10 @@ window.__TSHD__ = {
   pause: pauseGame,
   resume: () => { resumeFromPause(); },
   setTimeScale(s) { timeScale = s; },
+  freeCam(x, y, z, tx, ty, tz) { freeCam = { x, y, z, tx, ty, tz }; },
+  releaseCam() { freeCam = null; },
+  setPost(on) { postEnabled = !!on; },
+  get postEnabled() { return postEnabled; },
   hideUI() { dom.hud.classList.add('hidden'); dom.cinema.classList.add('hidden'); dom.resumeHint.classList.add('hidden'); dom.pauseScreen.classList.add('hidden'); },
   hideTransient() { dom.placeLabel.classList.remove('show'); dom.toast.classList.add('hidden'); dom.toast.classList.remove('show'); dom.hud.classList.remove('hidden'); },
   info() {
@@ -543,9 +564,16 @@ window.__TSHD__ = {
       calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0,
       memoryActive: memory ? memory.active : false, memoryBlend: sky ? sky.blend : 0,
       colliders: colliders.length,
+      geometries: renderer ? renderer.info.memory.geometries : 0,
+      textures: renderer ? renderer.info.memory.textures : 0,
+      programs: renderer && renderer.info.programs ? renderer.info.programs.length : 0,
+      pixelRatio: renderer ? renderer.getPixelRatio() : 1,
+      size: [window.innerWidth, window.innerHeight],
+      library: { textures: Materials.stats.textures, textureMB: +(Materials.stats.bytes / 1048576).toFixed(1) },
     };
   },
   get camera() { return camera; },
   get modules() { return { sky, terrain, buildings, props, vegetation, bike, memory, controller, postfx, audio }; },
   setFade(opacity, color) { dom.fade.style.transitionDuration = '0ms'; if (color) dom.fade.style.background = color; dom.fade.style.opacity = String(opacity); },
+  get library() { return { materials: Materials, models: Models }; },
 };

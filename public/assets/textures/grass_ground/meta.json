@@ -1,0 +1,28 @@
+{
+  "id": "grass_ground",
+  "name": "Grass Ground",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/grass_ground",
+  "authors": [
+    "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+    2509.999990463257,
+    2509.999990463257
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 3787330
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 5968024
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 3850286
+    }
+  }
+}

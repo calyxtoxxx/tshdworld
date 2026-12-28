@@ -1,0 +1,29 @@
+{
+  "id": "japanese_cedar_planks",
+  "name": "Japanese Cedar Planks",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/japanese_cedar_planks",
+  "authors": [
+    "Charlotte Baglioni",
+    "Rico Cilliers"
+  ],
+  "dimensions_mm": [
+    1130.000114440918,
+    1130.000114440918
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 704030
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 745514
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 692510
+    }
+  }
+}

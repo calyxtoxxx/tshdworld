@@ -1,0 +1,28 @@
+{
+  "id": "concrete_block_wall_03",
+  "name": "Concrete Block Wall 03",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/concrete_block_wall_03",
+  "authors": [
+    "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+    1809.999942779541,
+    1809.999942779541
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 3102316
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 3364343
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1974196
+    }
+  }
+}

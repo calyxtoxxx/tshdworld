@@ -72,20 +72,8 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-export const PALETTES = {
-  present: {
-    sunDir: [-0.62, 0.74, 0.30], sunColor: [1.0, 0.94, 0.83],
-    zenith: [0.055, 0.185, 0.52], horizon: [0.42, 0.63, 0.88], haze: [0.62, 0.76, 0.89], ground: [0.30, 0.33, 0.27],
-    sunInt: 4.4, hemiInt: 0.72, envInt: 0.9, exposure: 1.06, cloudAmt: 0.42,
-    fog: [0.62, 0.75, 0.88], fogDensity: 0.0024, hemiSky: 0xa6c9f5, hemiGround: 0x8f876a,
-  },
-  memory: {
-    sunDir: [-0.82, 0.33, 0.47], sunColor: [1.0, 0.54, 0.25],
-    zenith: [0.075, 0.12, 0.34], horizon: [0.95, 0.46, 0.22], haze: [0.92, 0.55, 0.31], ground: [0.22, 0.16, 0.115],
-    sunInt: 3.7, hemiInt: 0.42, envInt: 0.58, exposure: 1.04, cloudAmt: 0.6,
-    fog: [0.86, 0.54, 0.33], fogDensity: 0.0040, hemiSky: 0xf0a56e, hemiGround: 0x5e4834,
-  },
-};
+import { LIGHTING_PRESETS } from '../library/environment.js';
+export const PALETTES = LIGHTING_PRESETS;
 
 const lerp = (a, b, t) => a + (b - a) * t;
 function lerpRGB(out, a, b, t) { out[0] = lerp(a[0], b[0], t); out[1] = lerp(a[1], b[1], t); out[2] = lerp(a[2], b[2], t); return out; }
@@ -158,9 +146,10 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
   const tmpA = new THREE.Color(), tmpB = new THREE.Color();
   let blend = 0;
   let targetBlend = 0;
+  let presetA = LIGHTING_PRESETS.present, presetB = LIGHTING_PRESETS.memory;
 
   function applyBlend(m) {
-    const a = PALETTES.present, b = PALETTES.memory;
+    const a = presetA, b = presetB;
     toVec3(cur.sunDir, a.sunDir); tmpA.setRGB(...b.sunDir); tmpB.copy(cur.sunDir);
     cur.sunDir.lerp(new THREE.Vector3(...b.sunDir), m).normalize();
     lerpRGB([0], [0], [0], 0);
@@ -198,8 +187,20 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
   return {
     mesh, sun, hemi, fog, uniforms, sunDir: cur.sunDir,
     get blend() { return blend; },
-    setMemoryTarget(v) { targetBlend = v; },
-    snapMemory(v) { blend = targetBlend = v; applyBlend(v); refreshEnv(); },
+    setMemoryTarget(v) { presetA = LIGHTING_PRESETS.present; presetB = LIGHTING_PRESETS.memory; targetBlend = v; },
+    snapMemory(v) { presetA = LIGHTING_PRESETS.present; presetB = LIGHTING_PRESETS.memory; blend = targetBlend = v; applyBlend(v); refreshEnv(); },
+    // Generic preset API for later scenes: blend from one named preset to another.
+    setPresets(fromName, toName, { blend: b0 = 0, snap = false, target = null } = {}) {
+      presetA = LIGHTING_PRESETS[fromName] || LIGHTING_PRESETS.present;
+      presetB = LIGHTING_PRESETS[toName] || LIGHTING_PRESETS.memory;
+      blend = b0; targetBlend = target == null ? 0 : target;
+      applyBlend(blend); refreshEnv();
+    },
+    snapPreset(name) {
+      const p = LIGHTING_PRESETS[name] || LIGHTING_PRESETS.present;
+      presetA = presetB = p; blend = targetBlend = 0; applyBlend(0); refreshEnv();
+    },
+    get currentPresets() { return { from: presetA, to: presetB }; },
     update(camera, time, dt) {
       uniforms.uTime.value = time;
       mesh.position.copy(camera.position);

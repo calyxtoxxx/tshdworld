@@ -1,0 +1,55 @@
+{
+  "slot": "tree_jacaranda",
+  "polyhaven_id": "jacaranda_tree",
+  "name": "Jacaranda Tree",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/jacaranda_tree",
+  "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+  ],
+  "source_polycount": 312356,
+  "dimensions_mm": [
+    24169.849395751953,
+    18028.766632080078,
+    19829.095542430878
+  ],
+  "gltf": "tree_jacaranda.gltf",
+  "downloaded_bytes": 214599773,
+  "attribution": null,
+  "source_triangles": 3863832,
+  "bounds": {
+    "min": [
+      -12.92025089263916,
+      -0.146615132689476,
+      -9.953813552856445
+    ],
+    "max": [
+      11.496798515319824,
+      19.3222599029541,
+      9.200760841369629
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_jacaranda_lod0.glb",
+      "triangles": 218829,
+      "bytes": 7489504,
+      "ratio": 0.0566
+    },
+    {
+      "file": "tree_jacaranda_lod1.glb",
+      "triangles": 79088,
+      "bytes": 3559840,
+      "ratio": 0.0205
+    },
+    {
+      "file": "tree_jacaranda_lod2.glb",
+      "triangles": 37397,
+      "bytes": 2120248,
+      "ratio": 0.0097
+    }
+  ],
+  "envIntensity": 0.45
+}

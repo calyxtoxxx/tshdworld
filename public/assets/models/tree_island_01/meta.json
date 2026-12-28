@@ -1,0 +1,55 @@
+{
+  "slot": "tree_island_01",
+  "polyhaven_id": "island_tree_01",
+  "name": "Island Tree 01",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/island_tree_01",
+  "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+  ],
+  "source_polycount": 3729692,
+  "dimensions_mm": [
+    12464.419603347778,
+    4818.506717681885,
+    5027.44660153985
+  ],
+  "gltf": "tree_island_01.gltf",
+  "downloaded_bytes": 66328692,
+  "attribution": null,
+  "source_triangles": 1599403,
+  "bounds": {
+    "min": [
+      -2.3444457054138184,
+      -0.020327899605035782,
+      -2.583538055419922
+    ],
+    "max": [
+      2.4107038974761963,
+      5.0071187019348145,
+      2.2341415882110596
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_island_01_lod0.glb",
+      "triangles": 215034,
+      "bytes": 5356628,
+      "ratio": 0.1344
+    },
+    {
+      "file": "tree_island_01_lod1.glb",
+      "triangles": 69381,
+      "bytes": 3045212,
+      "ratio": 0.0434
+    },
+    {
+      "file": "tree_island_01_lod2.glb",
+      "triangles": 17875,
+      "bytes": 1618680,
+      "ratio": 0.0112
+    }
+  ],
+  "envIntensity": 0.45
+}

@@ -1,0 +1,28 @@
+{
+  "id": "white_plaster_rough_01",
+  "name": "White Plaster Rough 01",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/white_plaster_rough_01",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    1000,
+    1000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 2771885
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1287677
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1498782
+    }
+  }
+}

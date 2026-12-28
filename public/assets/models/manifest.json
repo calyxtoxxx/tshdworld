@@ -1,0 +1,632 @@
+{
+  "generated": "2026-12-28T17:33:11.440Z",
+  "models": [
+    {
+      "slot": "tree_jacaranda",
+      "name": "Jacaranda Tree",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/jacaranda_tree",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 312356,
+      "source_triangles": 3863832,
+      "bounds": {
+        "min": [
+          -12.92025089263916,
+          -0.146615132689476,
+          -9.953813552856445
+        ],
+        "max": [
+          11.496798515319824,
+          19.3222599029541,
+          9.200760841369629
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_jacaranda_lod0.glb",
+          "triangles": 218829,
+          "bytes": 7489504,
+          "ratio": 0.0566
+        },
+        {
+          "file": "tree_jacaranda_lod1.glb",
+          "triangles": 79088,
+          "bytes": 3559840,
+          "ratio": 0.0205
+        },
+        {
+          "file": "tree_jacaranda_lod2.glb",
+          "triangles": 37397,
+          "bytes": 2120248,
+          "ratio": 0.0097
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "tree_island_01",
+      "name": "Island Tree 01",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/island_tree_01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 3729692,
+      "source_triangles": 1599403,
+      "bounds": {
+        "min": [
+          -2.3444457054138184,
+          -0.020327899605035782,
+          -2.583538055419922
+        ],
+        "max": [
+          2.4107038974761963,
+          5.0071187019348145,
+          2.2341415882110596
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_island_01_lod0.glb",
+          "triangles": 215034,
+          "bytes": 5356628,
+          "ratio": 0.1344
+        },
+        {
+          "file": "tree_island_01_lod1.glb",
+          "triangles": 69381,
+          "bytes": 3045212,
+          "ratio": 0.0434
+        },
+        {
+          "file": "tree_island_01_lod2.glb",
+          "triangles": 17875,
+          "bytes": 1618680,
+          "ratio": 0.0112
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "tree_island_02",
+      "name": "Island Tree 02",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/island_tree_02",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 1762064,
+      "source_triangles": 1072213,
+      "bounds": {
+        "min": [
+          -2.052337884902954,
+          -0.017011718824505806,
+          -1.1141542196273804
+        ],
+        "max": [
+          2.155407428741455,
+          3.389594078063965,
+          2.956543207168579
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_island_02_lod0.glb",
+          "triangles": 157877,
+          "bytes": 4058896,
+          "ratio": 0.1472
+        },
+        {
+          "file": "tree_island_02_lod1.glb",
+          "triangles": 48674,
+          "bytes": 2434476,
+          "ratio": 0.0454
+        },
+        {
+          "file": "tree_island_02_lod2.glb",
+          "triangles": 11760,
+          "bytes": 1359324,
+          "ratio": 0.011
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "tree_small_02",
+      "name": "Tree Small 02",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 4652585,
+      "source_triangles": 2062487,
+      "bounds": {
+        "min": [
+          -1.3089934587478638,
+          -0.02410384640097618,
+          -1.3826267719268799
+        ],
+        "max": [
+          1.6077065467834473,
+          4.532637119293213,
+          2.9098503589630127
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_small_02_lod0.glb",
+          "triangles": 179383,
+          "bytes": 4252772,
+          "ratio": 0.087
+        },
+        {
+          "file": "tree_small_02_lod1.glb",
+          "triangles": 54740,
+          "bytes": 2107672,
+          "ratio": 0.0265
+        },
+        {
+          "file": "tree_small_02_lod2.glb",
+          "triangles": 14118,
+          "bytes": 1319872,
+          "ratio": 0.0068
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "grass_clump_set",
+      "name": "Grass Medium 02",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/grass_medium_02",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 1043926,
+      "source_triangles": 7842,
+      "bounds": {
+        "min": [
+          -0.21328848600387573,
+          -0.005509789101779461,
+          -0.1754019558429718
+        ],
+        "max": [
+          0.14228084683418274,
+          0.3998044431209564,
+          0.25784459710121155
+        ]
+      },
+      "lods": [
+        {
+          "file": "grass_clump_set_lod0.glb",
+          "triangles": 7842,
+          "bytes": 183324,
+          "ratio": 1
+        },
+        {
+          "file": "grass_clump_set_lod1.glb",
+          "triangles": 7842,
+          "bytes": 183324,
+          "ratio": 1
+        },
+        {
+          "file": "grass_clump_set_lod2.glb",
+          "triangles": 2998,
+          "bytes": 127508,
+          "ratio": 0.3823
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "fern_set",
+      "name": "Fern 02",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/fern_02",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 6232,
+      "source_triangles": 6232,
+      "bounds": {
+        "min": [
+          -0.5281425714492798,
+          -0.030510280281305313,
+          -0.421874463558197
+        ],
+        "max": [
+          0.4616048336029053,
+          0.39718443155288696,
+          0.4718152582645416
+        ]
+      },
+      "lods": [
+        {
+          "file": "fern_set_lod0.glb",
+          "triangles": 6232,
+          "bytes": 205784,
+          "ratio": 1
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "potted_plant_01",
+      "name": "Potted Plant 01",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/potted_plant_01",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 96030,
+      "source_triangles": 176226,
+      "bounds": {
+        "min": [
+          -0.33836793899536133,
+          0,
+          -0.36367878317832947
+        ],
+        "max": [
+          0.24901919066905975,
+          1.336457371711731,
+          0.2698860168457031
+        ]
+      },
+      "lods": [
+        {
+          "file": "potted_plant_01_lod0.glb",
+          "triangles": 61008,
+          "bytes": 1232944,
+          "ratio": 0.3462
+        },
+        {
+          "file": "potted_plant_01_lod1.glb",
+          "triangles": 14865,
+          "bytes": 739016,
+          "ratio": 0.0844
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "potted_plant_02",
+      "name": "Potted Plant 02",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/potted_plant_02",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 69806,
+      "source_triangles": 69806,
+      "bounds": {
+        "min": [
+          -0.3937562108039856,
+          -0.09663186967372894,
+          -0.4209985136985779
+        ],
+        "max": [
+          0.3351912200450897,
+          0.535942018032074,
+          0.33649539947509766
+        ]
+      },
+      "lods": [
+        {
+          "file": "potted_plant_02_lod0.glb",
+          "triangles": 44683,
+          "bytes": 852792,
+          "ratio": 0.6401
+        },
+        {
+          "file": "potted_plant_02_lod1.glb",
+          "triangles": 10487,
+          "bytes": 531324,
+          "ratio": 0.1502
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "shrub_03",
+      "name": "Shrub 03",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/shrub_03",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 16955,
+      "source_triangles": 8287,
+      "bounds": {
+        "min": [
+          -0.09265579283237457,
+          -0.0018257149495184422,
+          -0.07270558923482895
+        ],
+        "max": [
+          0.1270800232887268,
+          0.4009580910205841,
+          0.07849743962287903
+        ]
+      },
+      "lods": [
+        {
+          "file": "shrub_03_lod0.glb",
+          "triangles": 8287,
+          "bytes": 284460,
+          "ratio": 1
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "shrub_04",
+      "name": "Shrub 04",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/shrub_04",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 47813,
+      "source_triangles": 27327,
+      "bounds": {
+        "min": [
+          -0.5347539782524109,
+          -0.005937241483479738,
+          -0.07500956952571869
+        ],
+        "max": [
+          0.048936210572719574,
+          0.2132624387741089,
+          0.07108771800994873
+        ]
+      },
+      "lods": [
+        {
+          "file": "shrub_04_lod0.glb",
+          "triangles": 24999,
+          "bytes": 402412,
+          "ratio": 0.9148
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "nettle_plant",
+      "name": "Nettle Plant",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/nettle_plant",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 46195,
+      "source_triangles": 31304,
+      "bounds": {
+        "min": [
+          -0.05262836813926697,
+          -0.0055817291140556335,
+          -0.04856731742620468
+        ],
+        "max": [
+          0.05096288397908211,
+          0.21283993124961853,
+          0.04611610248684883
+        ]
+      },
+      "lods": [
+        {
+          "file": "nettle_plant_lod0.glb",
+          "triangles": 19991,
+          "bytes": 490768,
+          "ratio": 0.6386
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "grass_bermuda",
+      "name": "Grass Bermuda 01",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/grass_bermuda_01",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 223596,
+      "source_triangles": 941,
+      "bounds": {
+        "min": [
+          -0.04856491461396217,
+          -0.008790871128439903,
+          -0.06629224121570587
+        ],
+        "max": [
+          0.0563385970890522,
+          0.1500704288482666,
+          0.06886784732341766
+        ]
+      },
+      "lods": [
+        {
+          "file": "grass_bermuda_lod0.glb",
+          "triangles": 941,
+          "bytes": 254200,
+          "ratio": 1
+        },
+        {
+          "file": "grass_bermuda_lod1.glb",
+          "triangles": 941,
+          "bytes": 254200,
+          "ratio": 1
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "rice_growing",
+      "name": "rice_growing",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/rice_growing",
+      "authors": [],
+      "attribution": "\"Asia 3D Assets\" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); converted to optimized GLB (no visual changes).",
+      "source_polycount": 127834,
+      "source_triangles": 127834,
+      "bounds": {
+        "min": [
+          -0.7762985229492188,
+          -0.062392644584178925,
+          -0.8357191681861877
+        ],
+        "max": [
+          0.7963991165161133,
+          0.7809715867042542,
+          0.8153840899467468
+        ]
+      },
+      "lods": [
+        {
+          "file": "rice_growing_lod0.glb",
+          "triangles": 127834,
+          "bytes": 2552976,
+          "ratio": 1
+        },
+        {
+          "file": "rice_growing_lod1.glb",
+          "triangles": 18635,
+          "bytes": 843608,
+          "ratio": 0.1458
+        },
+        {
+          "file": "rice_growing_lod2.glb",
+          "triangles": 3853,
+          "bytes": 426172,
+          "ratio": 0.0301
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "rice_plants",
+      "name": "rice_plants",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/rice_plants",
+      "authors": [],
+      "attribution": "\"Asia 3D Assets\" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); converted to optimized GLB (no visual changes).",
+      "source_polycount": 256752,
+      "source_triangles": 256752,
+      "bounds": {
+        "min": [
+          -0.8081257939338684,
+          -0.0007697804248891771,
+          -0.7492981553077698
+        ],
+        "max": [
+          0.7507001757621765,
+          1.0854554176330566,
+          0.7777490019798279
+        ]
+      },
+      "lods": [
+        {
+          "file": "rice_plants_lod0.glb",
+          "triangles": 198836,
+          "bytes": 4634912,
+          "ratio": 0.7744
+        },
+        {
+          "file": "rice_plants_lod1.glb",
+          "triangles": 49667,
+          "bytes": 2282220,
+          "ratio": 0.1934
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "bamboo_clump",
+      "name": "bamboo_clump",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/bamboo_clump",
+      "authors": [],
+      "attribution": "\"Asia 3D Assets\" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); converted to optimized GLB (no visual changes).",
+      "source_polycount": 55664,
+      "source_triangles": 55664,
+      "bounds": {
+        "min": [
+          -3.4836995601654053,
+          -0.020880622789263725,
+          -3.1575472354888916
+        ],
+        "max": [
+          3.2229883670806885,
+          8.391082763671875,
+          3.063345193862915
+        ]
+      },
+      "lods": [
+        {
+          "file": "bamboo_clump_lod0.glb",
+          "triangles": 55664,
+          "bytes": 1346328,
+          "ratio": 1
+        },
+        {
+          "file": "bamboo_clump_lod1.glb",
+          "triangles": 37820,
+          "bytes": 1169476,
+          "ratio": 0.6794
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "plastic_stool",
+      "name": "plastic_stool",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/furniture/plastic_stool",
+      "authors": [],
+      "attribution": "\"Asia 3D Assets\" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); converted to optimized GLB (no visual changes).",
+      "source_polycount": 18598,
+      "source_triangles": 18598,
+      "bounds": {
+        "min": [
+          -0.1850000023841858,
+          -0.0006846528267487884,
+          -0.1850000023841858
+        ],
+        "max": [
+          0.1850014626979828,
+          0.46000000834465027,
+          0.1850014626979828
+        ]
+      },
+      "lods": [
+        {
+          "file": "plastic_stool_lod0.glb",
+          "triangles": 18598,
+          "bytes": 434184,
+          "ratio": 1
+        }
+      ],
+      "envIntensity": 0.45
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "sakura_bark",
+  "name": "Sakura Bark",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/sakura_bark",
+  "authors": [
+    "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+    1599.9999046325684,
+    1599.9999046325684
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 959561
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1137033
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 974157
+    }
+  }
+}

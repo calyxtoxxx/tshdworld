@@ -1,0 +1,28 @@
+{
+  "id": "japanese_zelkova_bark",
+  "name": "Japanese Zelkova Bark",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/japanese_zelkova_bark",
+  "authors": [
+    "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+    1799.999713897705,
+    1799.999713897705
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 1011629
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1086049
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 630848
+    }
+  }
+}

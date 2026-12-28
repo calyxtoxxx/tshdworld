@@ -1,0 +1,29 @@
+{
+  "id": "concrete_floor_worn_001",
+  "name": "Concrete Floor Worn 001",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+  ],
+  "dimensions_mm": [
+    3000,
+    3000.000238418579
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 118806
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 110906
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 152919
+    }
+  }
+}

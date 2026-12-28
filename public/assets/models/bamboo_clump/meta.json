@@ -1,0 +1,40 @@
+{
+  "slot": "bamboo_clump",
+  "polyhaven_id": null,
+  "name": "bamboo_clump",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/bamboo_clump",
+  "attribution": "\"Asia 3D Assets\" by PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); converted to optimized GLB (no visual changes).",
+  "gltf": "bamboo_clump.glb",
+  "downloaded_bytes": 625660,
+  "authors": [],
+  "source_polycount": 55664,
+  "source_triangles": 55664,
+  "bounds": {
+    "min": [
+      -3.4836995601654053,
+      -0.020880622789263725,
+      -3.1575472354888916
+    ],
+    "max": [
+      3.2229883670806885,
+      8.391082763671875,
+      3.063345193862915
+    ]
+  },
+  "lods": [
+    {
+      "file": "bamboo_clump_lod0.glb",
+      "triangles": 55664,
+      "bytes": 1346328,
+      "ratio": 1
+    },
+    {
+      "file": "bamboo_clump_lod1.glb",
+      "triangles": 37820,
+      "bytes": 1169476,
+      "ratio": 0.6794
+    }
+  ],
+  "envIntensity": 0.45
+}
