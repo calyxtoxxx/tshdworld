@@ -758,11 +758,11 @@ export class Soundscape {
   // ---- memory buses ---------------------------------------------------------
   _buildMemory() {
     this._memPadLP = this._filter('lowpass', 1400, 0.5);
-    this._memPad = this._gain(0.055);
+    this._memPad = this._gain(0.098);   // calibrated in a headed browser: memory RMS about -23.5 dBFS vs ambient -19.8 dBFS
     this._memPad.connect(this._memPadLP); this._memPadLP.connect(this.memSend);
 
-    this._memBell = this._gain(0.10); this._memBell.connect(this.memSend);
-    this._memTick = this._gain(0.16); this._memTick.connect(this.memSend);
+    this._memBell = this._gain(0.13); this._memBell.connect(this.memSend);
+    this._memTick = this._gain(0.18); this._memTick.connect(this.memSend);
     this._memNodes = [];
   }
 
@@ -995,8 +995,8 @@ export class Soundscape {
     const ctx = this.ctx;
     const now = ctx.currentTime;
     try {
-      this._smooth(this.duck.gain, dbToLin(-7.2), 0.6);       // cicadas duck ~-7 dB
-      this._smooth(this.cicadaLP.frequency, 3000, 0.6);       // and lose some air
+      this._smooth(this.duck.gain, dbToLin(-5.8), 0.6);       // cicadas duck ~-5.8 dB (calibrated in headed browser)
+      this._smooth(this.cicadaLP.frequency, 4200, 0.6);       // and lose a little air
       this._smooth(this.birdBus.gain, BIRD_LEVEL * this._synthMix.birds * 0.3, 0.8);
       if (this._recBirdBus) this._smooth(this._recBirdBus.gain, REC_MEMORY_MIX.birds, 0.8);
       this._smooth(this.memSend.gain, 1.0, 0.5);              // pad/ticks/bell in
@@ -1233,6 +1233,24 @@ export class Soundscape {
   setMuted(b) {
     this.muted = !!b;
     if (this._canAudio() && this.master) this._smooth(this.master.gain, this._masterTarget(), 0.06);
+  }
+
+  // ---- QA / diagnostics helpers (tools/qa.mjs, tools/audio_capture.mjs) ---------------
+  // Snapshot of the recorded-layer loader: { state:'idle'|'loading'|'ready'|'failed', loaded, failed, layers:[names] }
+  get recordedState() {
+    const r = this._rec;
+    if (!r) return null;
+    return { state: r.state, loaded: r.loaded || 0, failed: r.failed || 0, layers: Object.keys(r.layers || {}), synthMix: r.synthMix ? { ...r.synthMix } : null };
+  }
+
+  // Post-compressor MediaStream (audio only) for recording the real output in a browser.
+  getOutputTap() {
+    if (!this.ctx || !this.comp) return null;
+    if (!this._tapDest) {
+      this._tapDest = this.ctx.createMediaStreamDestination();
+      this.comp.connect(this._tapDest);
+    }
+    return this._tapDest.stream;
   }
 }
 

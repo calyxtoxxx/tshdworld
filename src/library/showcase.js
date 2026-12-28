@@ -605,6 +605,7 @@ const KIT_CAMS = {
 const KIT_COMP_CAM = {
   buildBlockWall: 'wall', buildKawaraRoof: 'roof', buildSlidingWindow: 'window', buildSlidingDoor: 'door',
   buildEngawa: 'engawa', buildRainGutter: 'gutter', buildCorrugatedAwning: 'awning', buildEaveRafters: 'roof',
+  buildPlasterWall: 'facade', buildGableWall: 'roof',
 };
 
 function projectUVByNormal(geo) {
@@ -1093,7 +1094,7 @@ async function boot() {
     buildPresetButtons();
     applyPreset('present');
     setLoad(0.05, 'Loading scanned CC0 materials — 25 sets, diffuse + normal + ARM…');
-    await Materials.load({ anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) });
+    await Materials.load({ anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), preload: 'all' });
     setLoad(0.42, 'Reading the model manifest…');
     await Models.load();
     state.dracoPath = await attachDracoDecoder();

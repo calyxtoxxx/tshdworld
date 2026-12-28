@@ -311,3 +311,32 @@ All rows below were fetched as full guide JSON on 2026-12-28 from `https://bluep
 | `https://fonts.googleapis.com/css2?family=Cormorant+Garamond...&family=Inter...` and both Google Fonts licence pages | 200 |
 | `node_modules` licence fields | three 0.188.0 MIT; vite 7.3.8 MIT; playwright-core 1.66.1 Apache-2.0; @gltf-transform/cli 4.5.1 MIT |
 | `creativecommons.org/licenses/by/4.0/legalcode.txt`, `.../zero/1.0/legalcode.txt` | 200; saved to `docs/licenses/CC-BY-4.0.txt`, `docs/licenses/CC0-1.0.txt` |
+
+---
+
+## Addendum — Revision 2 (2026-12-29)
+
+This revision adds native Japanese vegetation species, production-tests the architecture kit and refines hero assets. Provenance updates:
+
+### New Poly Haven models selected (CC0, 1K textures, optimised with the same pipeline)
+
+| Slot | Poly Haven id | Source tris | Shipped LOD tris | Role |
+|---|---|---:|---|---|
+| `tree_fir_01` | `fir_tree_01` | 6,982,937 | 248,581 / 83,953 / 21,962 | Tall conifer (18.9 m) — Japanese cedar/sugi-like sentinels and backdrop; split into three sub-trees (fir_a/b/c) |
+| `tree_pine_sapling` | `pine_sapling_small` | 398,144 | 130,114 / 41,850 / 10,642 | Young pine scaled 3.9–4.2× into 4.1–5.1 m Japanese red pine (matsu) accents |
+
+Source files: https://polyhaven.com/a/fir_tree_01 and https://polyhaven.com/a/pine_sapling_small (downloaded by `tools/assets/fetch_assets.mjs`, converted by `tools/assets/optimize_models.mjs`). Together with the original selection the library now ships **25 scanned PBR texture sets** and **18 model slots** (14 Poly Haven + 4 Asia 3D Assets).
+
+### Additional source investigated: floraZia / ffish.asia (CC0 Japanese botanical models)
+
+A web search for CC0 scanned Japanese trees surfaced the floraZia.com / ffish.asia collection on Sketchfab (CC0 models of ケヤキ *Zelkova serrata*, クスノキ *Cinnamomum camphora*, ソメイヨシノ / ヤマザクラ cherry, etc., e.g. https://sketchfab.com/ffishAsia-and-floraZia). The models are CC0, but Sketchfab downloads require an authenticated Sketchfab account (no anonymous direct download); florazia.com itself exposes specimen/DNA records, not downloadable glTF files. **Verdict:** not integrated automatically; recorded as the preferred manual source if the team later wants species-accurate keyaki/camphora/sakura hero trees. Current tree diversity is achieved with Poly Haven broadleaf scans plus the two new conifer species and densified leaf-copy canopies.
+
+### Rejected candidates in this pass
+
+- `pine_tree_01` (Poly Haven, 17.4 M tris, ~905 MB source bin) — too heavy to download/optimise for the marginal gain over `fir_tree_01` + scaled `pine_sapling_small`.
+- `searsia_burchellii/lucida`, `quiver_tree_*` (dry South-African species) — not appropriate for a humid Japanese summer.
+- `pachira_aquatica_01`, `anthurium_botany_01` (tropical houseplants) — not roadside/garden species.
+
+### Audio (already shipped in the first upgrade pass, re-verified in revision 2)
+
+The six Wikimedia Commons recordings listed in `docs/licenses/AUDIO_ATTRIBUTION.md` are shipped in `public/assets/audio/` and were re-captured in a visible Chromium window with the system audio output (`tools/audio_capture.mjs`, `docs/audio/scene01_soundscape.webm`, `docs/audio/audio_capture.json`). See `docs/08-upgrade-report.md` §Second pass for the measured levels.

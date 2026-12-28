@@ -40,6 +40,8 @@ const CONFIG = [
   { slot: 'shrub_04', src: 'models_src/shrub_04/shrub_04.gltf', lods: [{ t: 25000, e: 0.002 }], tex: 1024 },
   { slot: 'nettle_plant', src: 'models_src/nettle_plant/nettle_plant.gltf', lods: [{ t: 20000, e: 0.002 }], tex: 1024 },
   { slot: 'grass_bermuda', src: 'models_src/grass_bermuda/grass_bermuda.gltf', lods: [{ t: 25000, e: 0.003 }, { t: 6000, e: 0.01 }], tex: 1024 },
+  { slot: 'tree_fir_01', src: 'models_src/tree_fir_01/tree_fir_01.gltf', lods: [{ t: 260000, e: 0.003 }, { t: 90000, e: 0.008 }, { t: 24000, e: 0.02 }], tex: 2048 },
+  { slot: 'tree_pine_sapling', src: 'models_src/tree_pine_sapling/tree_pine_sapling.gltf', lods: [{ t: 130000, e: 0.003 }, { t: 42000, e: 0.008 }, { t: 11000, e: 0.02 }], tex: 1024 },
   // Asia 3D Assets (CC BY 4.0) hero "web" GLBs
   { slot: 'rice_growing', src: 'models_src/rice_growing/rice_growing.glb', lods: [{ t: 0, e: 0 }, { t: 14000, e: 0.004 }, { t: 4000, e: 0.02 }], tex: null },
   { slot: 'rice_plants', src: 'models_src/rice_plants/rice_plants.glb', lods: [{ t: 200000, e: 0.004 }, { t: 50000, e: 0.012 }], tex: null },

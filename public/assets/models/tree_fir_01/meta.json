@@ -1,0 +1,55 @@
+{
+  "slot": "tree_fir_01",
+  "polyhaven_id": "fir_tree_01",
+  "name": "Fir Tree 01",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/fir_tree_01",
+  "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+  ],
+  "source_polycount": 7853731,
+  "dimensions_mm": [
+    26732.96093940735,
+    6541.954040527344,
+    19267.957717180252
+  ],
+  "gltf": "tree_fir_01.gltf",
+  "downloaded_bytes": 487328554,
+  "attribution": null,
+  "source_triangles": 6982937,
+  "bounds": {
+    "min": [
+      -3.2191364765167236,
+      -0.09382282942533493,
+      -3.540762424468994
+    ],
+    "max": [
+      3.558908462524414,
+      18.84490394592285,
+      2.9699645042419434
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_fir_01_lod0.glb",
+      "triangles": 248581,
+      "bytes": 9536592,
+      "ratio": 0.0356
+    },
+    {
+      "file": "tree_fir_01_lod1.glb",
+      "triangles": 83953,
+      "bytes": 4807708,
+      "ratio": 0.012
+    },
+    {
+      "file": "tree_fir_01_lod2.glb",
+      "triangles": 21962,
+      "bytes": 2310900,
+      "ratio": 0.0031
+    }
+  ],
+  "envIntensity": 0.45
+}

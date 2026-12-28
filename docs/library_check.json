@@ -1,0 +1,88 @@
+{
+  "catalogue": {
+    "textureSets": 25,
+    "modelSlots": 18,
+    "textureSetsLoadedAtBoot": 20,
+    "gpuEstimateMB": 847.8,
+    "sourceMB": 108.5,
+    "lazySets": [
+      "worn_asphalt",
+      "japanese_zelkova_bark",
+      "sakura_bark",
+      "sparse_grass",
+      "leafy_grass"
+    ]
+  },
+  "lazyLoadAndDispose": {
+    "before": {
+      "loaded": 20,
+      "base": 60
+    },
+    "afterLoad": {
+      "loaded": 21,
+      "base": 63,
+      "hasMap": true
+    },
+    "afterDispose": {
+      "loaded": 20,
+      "base": 60,
+      "isLoaded": false
+    }
+  },
+  "textureSharing": {
+    "cachedMaterialSameObject": true,
+    "baseTextureSharedByDefaultTransform": true
+  },
+  "variantCache": {
+    "variantsBefore": 138,
+    "variantsAfter": 141,
+    "delta": 3,
+    "variantMaterialCached": true,
+    "variantTextureShared": true,
+    "variantTextureIsClone": true,
+    "cpuTextureObjects": 201
+  },
+  "releaseUnused": {
+    "kept": 20,
+    "sakuraBarkLoadedAfter": false
+  },
+  "safeVariants": {
+    "variants": 1,
+    "variantIsClone": true,
+    "originalUntouched": true,
+    "variantTouched": true
+  },
+  "instancing": {
+    "count": 3,
+    "meshes": 3,
+    "triangles": 42354,
+    "allInstancedMesh": true,
+    "usesVariantMaterial": true
+  },
+  "disposal": {
+    "loadedModelsBefore": 27,
+    "loadedModelsAfter": 26,
+    "variantsAfter": 0,
+    "cacheStillHasSlotLod2": false
+  },
+  "finalStats": {
+    "materials": {
+      "setsLoaded": 20,
+      "setsTotal": 25,
+      "textures": 201,
+      "baseMaps": 60,
+      "variantTextures": 141,
+      "bytes": 113727965,
+      "variants": 141,
+      "gpuEstimateMB": 847.8,
+      "cpuTextureObjects": 201
+    },
+    "models": {
+      "loadedModels": 26,
+      "cachedTriangles": 1264633,
+      "variants": 0,
+      "instances": 6
+    }
+  },
+  "issues": []
+}

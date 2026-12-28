@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T17:33:11.440Z",
+  "generated": "2026-12-28T20:37:52.757Z",
   "models": [
     {
       "slot": "tree_jacaranda",
@@ -624,6 +624,98 @@
           "triangles": 18598,
           "bytes": 434184,
           "ratio": 1
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "tree_fir_01",
+      "name": "Fir Tree 01",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 7853731,
+      "source_triangles": 6982937,
+      "bounds": {
+        "min": [
+          -3.2191364765167236,
+          -0.09382282942533493,
+          -3.540762424468994
+        ],
+        "max": [
+          3.558908462524414,
+          18.84490394592285,
+          2.9699645042419434
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_fir_01_lod0.glb",
+          "triangles": 248581,
+          "bytes": 9536592,
+          "ratio": 0.0356
+        },
+        {
+          "file": "tree_fir_01_lod1.glb",
+          "triangles": 83953,
+          "bytes": 4807708,
+          "ratio": 0.012
+        },
+        {
+          "file": "tree_fir_01_lod2.glb",
+          "triangles": 21962,
+          "bytes": 2310900,
+          "ratio": 0.0031
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "tree_pine_sapling",
+      "name": "Pine Sapling Small",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/pine_sapling_small",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 398144,
+      "source_triangles": 398144,
+      "bounds": {
+        "min": [
+          -0.36030644178390503,
+          -0.015484155155718327,
+          -0.3713758885860443
+        ],
+        "max": [
+          0.4273671805858612,
+          1.283473253250122,
+          0.39897364377975464
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_pine_sapling_lod0.glb",
+          "triangles": 130114,
+          "bytes": 3217136,
+          "ratio": 0.3268
+        },
+        {
+          "file": "tree_pine_sapling_lod1.glb",
+          "triangles": 41850,
+          "bytes": 1795812,
+          "ratio": 0.1051
+        },
+        {
+          "file": "tree_pine_sapling_lod2.glb",
+          "triangles": 10642,
+          "bytes": 1049708,
+          "ratio": 0.0267
         }
       ],
       "envIntensity": 0.45

@@ -11,6 +11,7 @@ import { Models } from '../library/models.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { buildBlockWall, buildKawaraRoof, buildSlidingWindow, buildSlidingDoor, buildRainGutter, buildPlasterWall, buildGableWall, wallCollider } from '../library/architecture.js';
 
 const PI = Math.PI;
 // concrete_block_wall_03 scan = 5 blocks x 7 courses in 1.81 m -> retile to real CB 390x190 mm (0.39 x 0.19 m)
@@ -153,6 +154,42 @@ class Bin {
     parent.add(grp);
     return grp;
   }
+}
+// Merges architecture-kit component groups (all in the same coordinate space) into one mesh
+// per material. Geometry still comes from the exported kit builders; this only collapses the
+// extra draw calls the per-component groups would otherwise add.
+function mergeKitGroups(groups, name = 'kit') {
+  const parent = new THREE.Group();
+  parent.name = name;
+  const buckets = new Map();
+  const collect = (o, pM) => {
+    o.updateMatrix();
+    const M = new THREE.Matrix4().multiplyMatrices(pM, o.matrix);
+    if (o.isMesh && o.geometry && o.material) {
+      const g = o.geometry.clone();
+      g.applyMatrix4(M);
+      let b = buckets.get(o.material.uuid);
+      if (!b) {
+        b = { mat: o.material, geoms: [], castShadow: o.castShadow, receiveShadow: o.receiveShadow, renderOrder: o.renderOrder || 0 };
+        buckets.set(o.material.uuid, b);
+      }
+      b.geoms.push(g);
+    }
+    for (const c of o.children) collect(c, M);
+  };
+  for (const grp of groups) { grp.updateMatrix(); collect(grp, new THREE.Matrix4()); }
+  for (const grp of groups) grp.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+  for (const b of buckets.values()) {
+    const mesh = new THREE.Mesh(mergeGeoms(b.geoms), b.mat);
+    mesh.castShadow = b.castShadow;
+    mesh.receiveShadow = b.receiveShadow;
+    if (b.renderOrder) mesh.renderOrder = b.renderOrder;
+    mesh.name = b.mat.name || 'kit';
+    for (const g of b.geoms) g.dispose();
+    parent.add(mesh);
+  }
+  parent.userData.kitSources = groups.map((g) => g.name);
+  return parent;
 }
 function localAABB(px, pz, ry, x0, x1, z0, z1, pad = 0) {
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -1088,105 +1125,52 @@ function addMailbox(bin, x, y, z, ry = 0) {
   const pl = gBox(0.15, 0.06, 0.012); pl.translate(0, 0.965, 0.162); bin.add('acBody', pl, P);
 }
 
-// ---------------------------------------------------------------- curved block walls (world space)
-function wallCollider(zMin, zMax, lateral, pad, label) {
-  let minX = Infinity, maxX = -Infinity;
-  for (let z = zMin; z <= zMax + 1e-6; z += 0.4) { const x = roadX(z) + lateral; minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
-  return { minX: minX - pad, maxX: maxX + pad, minZ: zMin, maxZ: zMax, label };
-}
-function buildCurvedWall(bin, colliders, o) {
-  const { zMin, zMax, lateral, height, thick = 0.15, capH = 0.06, segLen = 1.5, blockMats = ['blockA', 'blockB', 'blockC'],
-    pilasterEvery = 3.2, mossSide = 0, label = 'block wall', seed = 71, footing = true, patches = 0, pilasters = true, pilasterAtStart = true } = o;
-  const rng = new RNG(seed); const rnd = () => rng.next();
-  const n = Math.max(1, Math.round((zMax - zMin) / segLen));
-  const dz = (zMax - zMin) / n;
-  let arc = 0;
-  const footTop = footing ? 0.10 : 0;
-  for (let i = 0; i < n; i++) {
-    const za = zMin + i * dz, zb = za + dz, zc = (za + zb) / 2;
-    const xa = roadX(za) + lateral, xb = roadX(zb) + lateral;
-    const dx = xb - xa, len = Math.hypot(dx, dz) + 0.003;
-    const ry = Math.atan2(dx, dz);
-    const P = xf((xa + xb) / 2, 0, zc, ry);
-    const uo = arc;
-    // block body (courses start on top of the footing); u keeps the block bond continuous across segments
-    const bodyH = height - footTop;
-    const body = gBox(thick, bodyH, len, 1, 1, { uo: [uo, uo, 0, 0, 0, 0] });
-    body.translate(0, footTop + bodyH / 2, 0);
-    const mat = blockMats[Math.floor(rnd() * blockMats.length)];
-    bin.add(mat, body, P);
-    // concrete cap stone, proud of the wall
-    const cap = gBox(0.21, capH, len + 0.002); cap.translate(0, height + capH / 2, 0); bin.add('concreteCap', cap, P);
-    // footing strip (exposed aggregate kerb)
-    if (footing) { const f = gBox(0.24, 0.17, len + 0.002); f.translate(0, 0.025, 0); bin.add('concrete', f, P); }
-    // moss / damp band on the chosen face
-    if (mossSide !== 0) {
-      const m = new THREE.PlaneGeometry(len * 0.995, 0.44);
-      const uOff = rnd() * 5; const uv = m.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * (len * 0.995 / 1.2) + uOff);
-      m.rotateY(mossSide * PI / 2);
-      m.translate(mossSide * (thick / 2 + 0.006), 0.30, 0);
-      bin.add('moss', m, P);
-    }
-    arc += len;
-  }
-  // repair mortar patches on the road side
-  if (patches > 0 && mossSide !== 0) {
-    for (let i = 0; i < patches; i++) {
-      const zp = zMin + (zMax - zMin) * (0.14 + 0.72 * rnd());
-      const w = 0.35 + rnd() * 0.35, h = 0.22 + rnd() * 0.22;
-      const xp = roadX(zp) + lateral + mossSide * (thick / 2 + 0.0075);
-      const ry = roadYaw(zp) + mossSide * PI / 2;
-      const g = gPlane(w, h);
-      bin.add('mortarPatch', g, xf(xp, 0.35 + rnd() * 0.55, zp, ry));
-    }
-  }
-  // expansion-joint pilasters
-  if (pilasters) {
-    const cnt = Math.floor((zMax - zMin) / pilasterEvery + 1e-6);
-    for (let k = pilasterAtStart ? 0 : 1; k <= cnt; k++) {
-      const zp = k === 0 ? zMin + 0.10 : Math.min(zMax - 0.10, zMin + k * pilasterEvery);
-      const xp = roadX(zp) + lateral, ry = roadYaw(zp);
-      const ph = height + capH - 0.004;
-      const g = gBox(0.19, ph, 0.19); g.translate(0, ph / 2, 0);
-      bin.add('concrete', g, xf(xp, 0, zp, ry));
-    }
-  }
-  if (colliders) {
-    const nC = Math.max(1, Math.round((zMax - zMin) / 3.6));
-    const dzc = (zMax - zMin) / nC;
-    for (let i = 0; i < nC; i++) colliders.push(wallCollider(zMin + i * dzc, zMin + (i + 1) * dzc, lateral, thick / 2 + 0.04, label));
-  }
-}
-function buildWalls(bin, colliders) {
+// ---------------------------------------------------------------- curved block walls (kit components, world space)
+function buildWalls(bin, colliders, mats, parent) {
   const L = LANDMARKS;
+  const kitGroups = [];
+  const addTo = (grp, name) => { grp.name = name; kitGroups.push(grp); return grp; };
+  const common = {
+    capMaterial: mats.concreteCap, footingMaterial: mats.concrete, pilasterMaterial: mats.concrete,
+    capThickness: 0.06, capProud: 0.03, footingHeight: 0.10, footingProud: 0.045,
+    moss: false, mossMaterial: mats.moss,
+  };
   // A) left tall block wall along the road curve, z 1.0..34.5, lateral -2.95
-  buildCurvedWall(bin, colliders, { zMin: L.blockWall.zMin, zMax: L.blockWall.zMax, lateral: L.blockWall.lateral,
-    height: 1.35, thick: 0.15, capH: 0.06, segLen: 1.5, pilasterEvery: 3.2, mossSide: 1, seed: 71, patches: 0, label: 'block wall' });
-  // B) right low wall z 15.2..36.0 at lateral 3.05 (road-facing side = local -X)
-  buildCurvedWall(bin, colliders, { zMin: 15.2, zMax: L.rightWall.zMax, lateral: L.rightWall.lateral,
-    height: 0.85, thick: 0.15, capH: 0.06, segLen: 1.6, pilasterEvery: 3.0, mossSide: -1, seed: 91, patches: 0, label: 'right wall', pilasterAtStart: false });
+  const leftCurve = { zMin: L.blockWall.zMin, zMax: L.blockWall.zMax, lateral: L.blockWall.lateral, roadX, segLen: 1.5 };
+  const left = buildBlockWall({ ...common, curve: leftCurve, height: 1.35, thickness: 0.15,
+    pilasterEvery: 3.2, pilasterSize: 0.19, pilasterDepth: 0.19, seed: 71, mossSide: -1, mossBandHeight: 0.44, mossBandY: 0.30 });
+  addTo(left, 'blockWallLeft');
+  colliders.push(...wallCollider({ curve: leftCurve, thickness: 0.15, pad: 0.04, chunk: 3.6, label: 'block wall' }));
+  // B) right low wall z 15.2..36.0 at lateral 3.05
+  const rightCurve = { zMin: 15.2, zMax: L.rightWall.zMax, lateral: L.rightWall.lateral, roadX, segLen: 1.6 };
+  const right = buildBlockWall({ ...common, curve: rightCurve, height: 0.85, thickness: 0.15,
+    pilasterEvery: 3.0, pilasterSize: 0.19, pilasterDepth: 0.19, pilasterAtStart: false, seed: 91, mossSide: 1, mossBandHeight: 0.44, mossBandY: 0.30 });
+  addTo(right, 'blockWallRight');
+  colliders.push(...wallCollider({ curve: rightCurve, thickness: 0.15, pad: 0.04, chunk: 3.6, label: 'right wall' }));
   // return wall at z = 15.2 from lateral 3.05 to 5.2 (height 1.1) + gate pillar
   {
-    const z = 15.2, ry = roadYaw(z);
-    const len = 2.0, latC = 4.24, h = 1.1;
-    const xc = roadX(z) + latC;
-    const P = xf(xc, 0, z, ry);
-    const body = gBox(len, h - 0.1, 0.15, 1, 1, { uo: [0.42, 0.42, 0, 0, 0, 0] }); body.translate(0, 0.1 + (h - 0.1) / 2, 0); bin.add('blockB', body, P);
-    const cap = gBox(len + 0.02, 0.06, 0.21); cap.translate(0, h + 0.03, 0); bin.add('concreteCap', cap, P);
-    const foot = gBox(len + 0.02, 0.15, 0.24); foot.translate(0, 0.02, 0); bin.add('concrete', foot, P);
-    // end pilaster at the field end
-    const pil = gBox(0.19, h - 0.004, 0.22); pil.translate(len / 2 - 0.09, (h - 0.004) / 2, 0); bin.add('concrete', pil, P);
-    // moss on nook-facing (-Z) side
-    const mp = gPlane(len * 0.95, 0.40, 1.4, 0.40); mp.rotateY(PI); mp.translate(0, 0.28, -0.081); bin.add('moss', mp, P);
-    // gate pillar at the road end (lat 3.05), square, capped
-    const pg = gBox(0.36, 1.2, 0.36); pg.translate(-1.19, 0.62, 0); bin.add('concrete', pg, P);
-    const pbase = gBox(0.44, 0.14, 0.44); pbase.translate(-1.19, 0.0, 0); bin.add('concreteDark', pbase, P);
-    const pcap = gBox(0.46, 0.075, 0.46); pcap.translate(-1.19, 1.26, 0); bin.add('concreteCap', pcap, P);
+    const z = 15.2, yaw = roadYaw(z);
+    const xc = roadX(z) + 4.24;
+    const tf = [{ x: xc, z, ry: yaw, length: 2.0 }];
+    const rw = buildBlockWall({ ...common, transforms: tf, height: 1.1, thickness: 0.15,
+      pilasterEvery: 0, endPilaster: true, pilasterSize: 0.19, pilasterDepth: 0.22, seed: 55,
+      mossSide: -1, tints: [0xd2d6dc], mossBandHeight: 0.40, mossBandY: 0.28 });
+    addTo(rw, 'returnWall');
+    const pillar = buildBlockWall({
+      pillar: { width: 0.36, depth: 0.36, height: 1.2, bottom: 0.02,
+        base: { width: 0.44, depth: 0.44, height: 0.14, y: 0 },
+        cap: { width: 0.46, depth: 0.46, height: 0.075, y: 1.26 } },
+      pillarMaterial: mats.concrete, pillarBaseMaterial: mats.concreteDark, pillarCapMaterial: mats.concreteCap,
+      position: [roadX(z) + 3.05, 0, z], ry: yaw,
+    });
+    addTo(pillar, 'gatePillar');
     // address plate on the pillar face toward the vending nook (-Z side)
-    const num = new THREE.PlaneGeometry(0.11, 0.30); num.rotateY(PI); num.translate(-1.19, 0.95, -0.187); bin.add('plateTanaka', num, P);
+    const P = xf(roadX(z) + 3.05, 0, z, yaw);
+    const num = new THREE.PlaneGeometry(0.11, 0.30); num.rotateY(PI); num.translate(0, 0.95, -0.187); bin.add('plateTanaka', num, P);
     colliders.push({ minX: roadX(z) + 3.05 - 0.27, maxX: roadX(z) + 3.05 + 0.27, minZ: z - 0.27, maxZ: z + 0.27, label: 'gate pillar' });
     colliders.push({ minX: roadX(z) + 3.22, maxX: roadX(z) + 5.28, minZ: z - 0.14, maxZ: z + 0.14, label: 'return wall' });
   }
+  parent.add(mergeKitGroups(kitGroups, 'blockWallsKit'));
 }
 // ---------------------------------------------------------------- shop forecourt slab (world space)
 function buildForecourt(bin) {
@@ -1617,61 +1601,105 @@ function buildHouseBVeranda(bin, req) {
 }
 
 // ---------------------------------------------------------------- HOUSE C (smaller sand-plaster house)
-function buildHouseC(bin, req) {
+// Built with the architecture kit: buildPlasterWall shell + plinth, buildGableWall gable ends,
+// buildKawaraRoof (gabled, 25 deg, 0.62 m eave overhang), buildSlidingDoor front entrance,
+// buildSlidingWindow windows, buildRainGutter along the road-side eave with downpipe.
+function buildHouseC(bin, req, mats, kits) {
   const W = 9, D = 7.5, hx = W / 2, hz = D / 2, PL = 0.4, topY = 3.05;
-  const pitch = 25 * PI / 180, tanP = Math.tan(pitch), over = 0.62, run = hz + over;
-  const ridgeY = topY + hz * tanP, roofLen = W + 1.1;
-  { const g = gBox(W + 0.14, PL + 0.15, D + 0.14); g.translate(0, (PL - 0.15) / 2, 0); bin.add('concrete', g); }
-  { const g = gBox(W, topY - PL, D); g.translate(0, (topY + PL) / 2, 0); bin.add('plasterSand', g); }
+  const push = (g) => { kits.push(g); return g; };
+  // brushed-concrete plinth + sand/ochre plaster shell (same recipes as plasterSand / concrete)
+  push(buildPlasterWall({ width: W + 0.14, height: PL + 0.15, thickness: D + 0.14, material: mats.concrete, position: [0, -0.15, 0] }));
+  push(buildPlasterWall({ width: W, height: topY - PL, thickness: D, material: mats.plasterSand, position: [0, PL, 0] }));
   // timber corner posts + horizontal bands
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const p = gBox(0.12, topY - PL + 0.02, 0.12); p.translate(sx * (hx - 0.015), (topY + PL) / 2, sz * (hz - 0.015)); bin.add('woodPost', p);
   }
-  for (const sz of [-1, 1]) { const b = gBox(W + 0.14, 0.11, 0.08); b.translate(0, topY - 0.10, sz * (hz + 0.025)); bin.add('woodDark', b); const c = gBox(W + 0.1, 0.09, 0.06); c.translate(0, PL + 0.62, sz * (hz + 0.02)); bin.add('woodDark', c); }
+  for (const sz of [-1, 1]) {
+    const b = gBox(W + 0.14, 0.11, 0.08); b.translate(0, topY - 0.10, sz * (hz + 0.025)); bin.add('woodDark', b);
+    const c = gBox(W + 0.1, 0.09, 0.06); c.translate(0, PL + 0.62, sz * (hz + 0.02)); bin.add('woodDark', c);
+  }
   for (const sx of [-1, 1]) { const b = gBox(0.08, 0.11, D + 0.14); b.translate(sx * (hx + 0.025), topY - 0.10, 0); bin.add('woodDark', b); }
-  // roof
-  const rm = { mat: 'woodWarm', spacing: 0.46, rw: 0.056, rh: 0.078 };
-  const F = addSlope(bin, { len: roofLen, run, pitch, thick: 0.09, x: 0, y: ridgeY, z: 0, dir: '+z', top: 'roofTile', under: 'soffit', rafters: rm, uo: 0.6 });
-  const B = addSlope(bin, { len: roofLen, run, pitch, thick: 0.09, x: 0, y: ridgeY, z: 0, dir: '-z', top: 'roofTile', under: 'soffit', rafters: rm, uo: 0.0 });
-  addEaveTrim(bin, F, { len: roofLen, fascia: 'woodDark' });
-  addEaveTrim(bin, B, { len: roofLen, fascia: 'woodDark' });
-  addKawaraEave(bin, F, { len: roofLen, col: FW });
-  addKawaraEave(bin, B, { len: roofLen, col: FW });
-  addVerge(bin, F, roofLen); addVerge(bin, B, roofLen);
-  addRidge(bin, { x: 0, y: ridgeY, z: 0, len: roofLen, mat: 'roofCap' });
-  // gable ends
+  // ---------- roof (kit kawara roof; materials from the Scene 01 library recipes)
+  const roof = buildKawaraRoof({
+    width: W + 1.1, depth: D, pitchDeg: 25, overhang: 0.62, type: 'gable', thickness: 0.09,
+    rafters: true, rafterSpacing: 0.46,
+    tileMaterial: mats.roofTile, trimMaterial: mats.roofCap,
+    fasciaMaterial: mats.woodDark, soffitMaterial: mats.soffit, rafterMaterial: mats.woodWarm,
+  });
+  const roofY = topY - roof.userData.rafterUnderAtWallY;
+  roof.position.set(0, roofY, 0);
+  push(roof);
+  // ---------- gable ends (kit gable walls + timber bargeboard / king post / vent)
+  const gableBaseY = 2.92, apexY = roofY + roof.userData.ridgeY - 0.03;
   for (const sx of [-1, 1]) {
-    const yb = 2.92;
-    const g = gTri([[-hz, yb], [hz, yb], [0, ridgeY - 0.03]], [[-hz, yb], [hz, yb], [0, ridgeY - 0.03]]);
-    g.rotateY(sx * PI / 2); g.translate(sx * (hx + 0.007), 0, 0); bin.add('plasterSand', g);
+    push(buildGableWall({
+      width: D, height: apexY - gableBaseY, thickness: 0.10, material: mats.plasterSand,
+      position: [sx * (hx + 0.01), gableBaseY, 0], ry: PI / 2,
+    }));
     const xp = sx * (hx + 0.03);
     const tie = gBox(0.085, 0.12, D + 0.1); tie.translate(xp, 3.03, 0); bin.add('woodDark', tie);
-    const king = gBox(0.08, 1.05, 0.1); king.translate(xp, 3.72, 0); bin.add('woodPost', king);
-    const v = new THREE.PlaneGeometry(0.46, 0.24); v.rotateY(sx * PI / 2); v.translate(sx * (hx + 0.008), 4.0, 0); bin.add('vent', v);
+    const king = gBox(0.08, 1.35, 0.1); king.translate(xp, 3.80, 0); bin.add('woodPost', king);
+    const v = new THREE.PlaneGeometry(0.46, 0.24); v.rotateY(sx * PI / 2); v.translate(sx * (hx + 0.0625), 4.0, 0); bin.add('vent', v);
   }
-  const eaveY = ridgeY - run * tanP;
-  addDownpipe(bin, 4.2, 0.02, eaveY - 0.2, run + 0.065, { phase: 1 });
-  addDecal(bin, 'stain', 4.05, 1.7, hz + 0.012, 0.5, 1.9, 0);
-  addDecal(bin, 'stain', hx + 0.012, 1.5, 3.1, 0.45, 1.6, PI / 2);
-  addDecal(bin, 'moss', -1.5, 0.26, hz + 0.062, 3.2, 0.4, 0);
-  for (const vx of [-4.05, 0.2]) addVentCap(bin, vx, 0.2, hz + 0.07, 0, { r: 0.05 });
-  // ---------- openings
-  addWindow(bin, { x: -1.9, y: 0.42, z: hz, w: 2.5, h: 2.0, cols: 4, frame: 'aluBronze', curtain: 'curtainCream', curtainFrac: 0.48, curtainSide: 1, curtain2: 'curtainBeige', curtain2Frac: 0.34, sill: null, protrude: 0.10, bottomRail: 0.075, seed: 31 });
-  addWindow(bin, { x: 1.35, y: 1.25, z: hz, w: 1.5, h: 1.15, cols: 2, frame: 'aluBronze', glass: 'glassDusty', curtain: 'curtainBeige', curtainFrac: 0.62, curtainSide: 1, protrude: 0.09, seed: 33 });
-  addWindow(bin, { x: 3.42, y: 1.25, z: hz, w: 0.85, h: 1.15, cols: 2, frame: 'aluBronze', glass: 'glassFrosted', sash: false, protrude: 0.085 });
+  // ---------- rain gutter along the road-side eave with downpipe
+  const gutY = roofY - 0.185;
+  push(buildRainGutter({
+    length: W + 1.14, radius: 0.055, bracketEvery: 0.95, material: mats.gutter,
+    downpipe: true, downpipeX: 4.2, downpipeRun: 0.40, downpipeHeight: Math.max(0.5, gutY - 0.07),
+    position: [0, gutY, hz + 0.62 + 0.075],
+  }));
+  // ---------- openings (kit sliding door + sliding windows on solid walls, with interior backing)
+  const WZ = hz + 0.075;
+  push(buildSlidingDoor({
+    width: 2.4, height: 2.0, panels: 3, frosted: false, frame: 'aluBronze', kickPanel: true,
+    curtain: true, curtainColor: 0xefe6d2, curtainWidth: 0.34,
+    curtain2: true, curtain2Color: 0xd9c9aa, curtain2Width: 0.24,
+    backingMaterial: mats.interiorDark, threshold: true, position: [-1.9, 0.40, WZ],
+  }));
+  push(buildSlidingWindow({
+    width: 1.5, height: 1.15, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: 0xd9c9aa, curtainWidth: 0.62,
+    sill: true, backingMaterial: mats.interiorDark, position: [1.35, 1.25, WZ],
+  }));
+  push(buildSlidingWindow({
+    width: 0.85, height: 1.15, panes: 2, frame: 'aluBronze', frosted: true, curtain: false,
+    sill: true, backingMaterial: mats.interiorDark, position: [3.42, 1.25, WZ],
+  }));
   // timber lattice (koshi) over the frosted window
-  for (let i = 0; i < 6; i++) { const sl = gBox(0.032, 1.15, 0.035); sl.translate(3.05 + i * 0.15, 1.825, hz + 0.115); bin.add('woodPost', sl); }
-  for (const yy of [1.23, 2.42]) { const r = gBox(0.95, 0.05, 0.05); r.translate(3.42, yy, hz + 0.115); bin.add('woodDark', r); }
+  for (let i = 0; i < 6; i++) { const sl = gBox(0.032, 1.15, 0.035); sl.translate(3.05 + i * 0.15, 1.825, hz + 0.122); bin.add('woodPost', sl); }
+  for (const yy of [1.23, 2.42]) { const r = gBox(0.95, 0.05, 0.05); r.translate(3.42, yy, hz + 0.122); bin.add('woodDark', r); }
   // side & back windows
-  addWindow(bin, { x: hx, y: 1.30, z: -1.0, w: 1.3, h: 1.05, cols: 2, frame: 'aluBronze', glass: 'glassDim', curtain: 'curtainCream', curtainFrac: 0.8, ry: PI / 2, seed: 35 });
-  addWindow(bin, { x: -hx, y: 1.30, z: 0.5, w: 1.2, h: 1.0, cols: 2, frame: 'aluBronze', glass: 'glassFrosted', ry: -PI / 2 });
-  addWindow(bin, { x: 1.5, y: 1.50, z: -hz, w: 1.2, h: 1.0, cols: 2, frame: 'aluBronze', curtain: 'curtainBeige', curtainFrac: 0.75, ry: PI, seed: 37 });
-  // step / apron, AC, broom, potted plants (library models; queued)
-  const ap = gBox(2.9, 0.27, 0.64); ap.translate(-1.9, 0.0, hz + 0.32); bin.add('concreteCap', ap);
+  push(buildSlidingWindow({
+    width: 1.3, height: 1.05, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: 0xefe6d2, curtainWidth: 0.8,
+    sill: true, backingMaterial: mats.interiorDark, position: [hx + 0.075, 1.30, -1.0], ry: PI / 2,
+  }));
+  push(buildSlidingWindow({
+    width: 1.2, height: 1.0, panes: 2, frame: 'aluBronze', frosted: true, curtain: false,
+    sill: true, backingMaterial: mats.interiorDark, position: [-hx - 0.075, 1.30, 0.5], ry: -PI / 2,
+  }));
+  push(buildSlidingWindow({
+    width: 1.2, height: 1.0, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: 0xd9c9aa, curtainWidth: 0.75,
+    sill: true, backingMaterial: mats.interiorDark, position: [1.5, 1.50, -hz - 0.075], ry: PI,
+  }));
+  // ---------- entrance steps (two concrete treads), AC, broom, pots, nameplate, meter box
+  { const low = gBox(3.0, 0.28, 0.62); low.translate(-1.9, 0.0, hz + 0.38); bin.add('concreteCap', low);
+    const up = gBox(2.52, 0.30, 0.40); up.translate(-1.9, 0.25, hz + 0.27); bin.add('concreteCap', up); }
   addACUnit(bin, 3.95, -0.075, hz + 0.27, 0, { pipeH: 1.1 });
   addBroom(bin, 0.72, -0.08, hz + 0.05, 0, { len: 1.25, base: 0.24 });
   addPlant(bin, req, -3.72, 0.275, hz + 0.36, 0.64, 2, 0.2);
   addPlant(bin, req, 2.52, -0.085, hz + 0.44, 0.66, 1, 0.4);
+  // nameplate on a small timber board between the entrance and the middle window
+  { const nb = gBox(0.17, 0.47, 0.03); nb.translate(-0.08, 1.66, hz + 0.012); bin.add('woodDark', nb);
+    const nm = new THREE.PlaneGeometry(0.125, 0.42); nm.translate(-0.08, 1.66, hz + 0.031); bin.add('plateSuzuki', nm); }
+  // electric meter box + conduit
+  { const mb = gBox(0.28, 0.38, 0.11); mb.translate(-4.02, 2.38, hz + 0.055); bin.add('meterBox', mb);
+    const mf = new THREE.PlaneGeometry(0.25, 0.35); mf.translate(-4.02, 2.38, hz + 0.112); bin.add('meterFace', mf);
+    const mp = gCyl(0.02, 0.02, 0.42, 6, 1, 1); mp.translate(-3.86, 2.72, hz + 0.03); bin.add('gutter', mp); }
+  // stains, moss along the plinth base, vent caps
+  addDecal(bin, 'stain', 4.05, 1.7, hz + 0.012, 0.5, 1.9, 0);
+  addDecal(bin, 'stain', hx + 0.012, 1.5, 3.1, 0.45, 1.6, PI / 2);
+  addDecal(bin, 'moss', -4.10, 0.20, hz + 0.076, 0.75, 0.32, 0);
+  addDecal(bin, 'moss', 1.35, 0.21, hz + 0.076, 1.8, 0.34, 0);
+  for (const vx of [-4.05, 0.2]) addVentCap(bin, vx, 0.2, hz + 0.07, 0, { r: 0.05 });
 }
 
 // ---------------------------------------------------------------- LOCAL SHOP (Murakami Shoten) + forecourt props (local space)
@@ -1849,42 +1877,76 @@ function buildShopProps(bin, req) {
 }
 
 // ---------------------------------------------------------------- distant filler houses & field shed (axis-aligned, low detail)
-function addFarHouse(bin, cx, cz, o) {
-  const { w, d, wallTop, pitch, wall = 'plasterOld', roof = 'roofTile', twoStory = false, battens = false, gableMat = 'plasterWhite' } = o;
-  const hw = w / 2, hd = d / 2, tanP = Math.tan(pitch), ridgeY = wallTop + hd * tanP, over = 0.55, run = hd + over, len = w + 0.9;
+// Rebuilt with the architecture kit roof + windows/door; walls stay simple plastered boxes in the
+// existing far-wall materials so draw calls and the hazy distant look are preserved.
+function addFarHouse(bin, mats, kits, cx, cz, o) {
+  const { w, d, wallTop, pitch, wall = 'plasterOld', twoStory = false, battens = false, gableMat = 'plasterWhite',
+    wins = [], door = null } = o;
+  const hw = w / 2, hd = d / 2, pitchDeg = pitch * 180 / PI, over = 0.55, run = hd + over, len = w + 0.9;
+  // kit kawara roof (timber parts share one material so the roof stays at 3 draw calls)
+  const roof = buildKawaraRoof({
+    width: len, depth: d, pitchDeg, overhang: over, type: 'gable', thickness: 0.09, rafters: true, rafterSpacing: 0.5,
+    tileMaterial: mats.roofTile, trimMaterial: mats.roofCap, woodMaterial: mats.woodDark,
+  });
+  const roofY = wallTop - roof.userData.rafterUnderAtWallY;
+  roof.position.set(cx, roofY, cz);
+  kits.push(roof);
+  const apexY = roofY + roof.userData.ridgeY - 0.03;
+  // base plinth + wall box + gables + simple box gutter (merged into the filler bin)
   const base = gBox(w + 0.12, 0.60, d + 0.12); base.translate(cx, 0.15, cz); bin.add('concreteDark', base);
   const body = gBox(w, wallTop, d); body.translate(cx, wallTop / 2, cz); bin.add(wall, body);
-  const F = addSlope(bin, { len, run, pitch, thick: 0.09, x: cx, y: ridgeY, z: cz, dir: '+z', top: roof, under: 'soffit', uo: 0.0 });
-  const B = addSlope(bin, { len, run, pitch, thick: 0.09, x: cx, y: ridgeY, z: cz, dir: '-z', top: roof, under: 'soffit', uo: 0.3 });
-  addEaveTrim(bin, F, { len, fascia: 'woodDark', gutter: 'gutter', brackets: false });
-  addEaveTrim(bin, B, { len, fascia: 'woodDark', gutter: null, brackets: false });
-  addKawaraEave(bin, F, { len, col: FW, seg: 5, lip: true });
-  addKawaraEave(bin, B, { len, col: FW, seg: 5, lip: true });
-  addVerge(bin, F, len); addVerge(bin, B, len);
-  const rc = gCyl(0.085, 0.085, len + 0.06, 8, 1, 1); rc.rotateZ(PI / 2); rc.translate(cx, ridgeY + 0.085, cz); bin.add('roofCap', rc);
-  for (const s of [-1, 1]) { const rb = gBox(len + 0.02, 0.1, 0.17); rb.translate(cx, ridgeY + 0.035, cz + s * 0.125); bin.add('roofCap', rb); }
+  const gut = gBox(len - 0.06, 0.075, 0.11); gut.translate(cx, roofY - 0.135, cz + run + 0.075); bin.add('gutter', gut);
   for (const sx of [-1, 1]) {
-    const g = gTri([[-hd, wallTop - 0.12], [hd, wallTop - 0.12], [0, ridgeY - 0.03]], [[-hd, wallTop - 0.12], [hd, wallTop - 0.12], [0, ridgeY - 0.03]]);
+    const g = gTri([[-hd, wallTop - 0.12], [hd, wallTop - 0.12], [0, apexY]], [[-hd, wallTop - 0.12], [hd, wallTop - 0.12], [0, apexY]]);
     g.rotateY(sx * PI / 2); g.translate(cx + sx * (hw + 0.002), 0, cz); bin.add(gableMat, g);
   }
-  const wins = twoStory
-    ? [[-hw * 0.45, 1.35, 1.3, 1.2], [hw * 0.42, 1.35, 1.3, 1.2], [-hw * 0.4, wallTop - 1.85, 1.2, 1.05], [hw * 0.42, wallTop - 1.85, 1.2, 1.05]]
-    : [[-hw * 0.42, 1.3, 1.4, 1.15], [hw * 0.35, 1.3, 1.5, 1.2]];
+  // kit windows (solid-wall install with dark backing; no sills/curtains on the distant houses)
+  const winZ = cz + hd + 0.075;
   for (const [wx, wy, ww, wh] of wins) {
-    const g = new THREE.PlaneGeometry(ww, wh); g.translate(cx + wx, wy + wh / 2, cz + hd + 0.02); bin.add('interiorDark', g);
-    const fr = gBox(ww + 0.12, 0.06, 0.05); fr.translate(cx + wx, wy - 0.025, cz + hd + 0.035); bin.add('acBody', fr);
-    const fr2 = gBox(ww + 0.12, 0.05, 0.05); fr2.translate(cx + wx, wy + wh + 0.02, cz + hd + 0.035); bin.add('acBody', fr2);
-    const mv = gBox(0.045, wh, 0.05); mv.translate(cx + wx, wy + wh / 2, cz + hd + 0.035); bin.add('woodPost', mv);
+    const win = buildSlidingWindow({
+      width: ww, height: wh, panes: 2, frame: 'aluBronze', frosted: false, curtain: false, sill: false,
+      backingMaterial: mats.interiorDark, position: [cx + wx, wy, winZ],
+    });
+    kits.push(win);
   }
-  if (battens) for (let i = 0; i < Math.floor(w / 0.55); i++) {
-    const b = gBox(0.032, wallTop - 0.4, 0.035); b.translate(cx - hw + 0.3 + i * 0.55, wallTop / 2 + 0.12, cz + hd + 0.022); bin.add('woodPost', b);
+  // kit sliding door on a concrete step
+  if (door) {
+    const dw = door.w ?? 0.95, dh = door.h ?? 1.95, dx = door.x ?? 0, dy = door.y ?? 0.17;
+    const dg = buildSlidingDoor({
+      width: dw, height: dh, panels: 2, frosted: true, frame: 'aluBronze', kickPanel: true, curtain: false,
+      backingMaterial: mats.interiorDark, threshold: true, position: [cx + dx, dy, cz + hd + 0.135],
+    });
+    kits.push(dg);
+    const st = gBox(dw + 0.28, 0.31, 0.44); st.translate(cx + dx, dy - 0.155, cz + hd + 0.06 + 0.22); bin.add('concrete', st);
+  }
+  // vertical battens on the plaster facade, skipped where openings sit
+  if (battens) {
+    const spans = wins.map(([wx, wy, ww, wh]) => [wx - ww / 2 - 0.07, wx + ww / 2 + 0.07]);
+    if (door) spans.push([(door.x ?? 0) - (door.w ?? 0.95) / 2 - 0.07, (door.x ?? 0) + (door.w ?? 0.95) / 2 + 0.07]);
+    for (let i = 0; i < Math.floor(w / 0.55); i++) {
+      const bx = -hw + 0.3 + i * 0.55;
+      if (spans.some(([x0, x1]) => bx > x0 && bx < x1)) continue;
+      const b = gBox(0.032, wallTop - 0.4, 0.035); b.translate(cx + bx, wallTop / 2 + 0.12, cz + hd + 0.022); bin.add('woodPost', b);
+    }
   }
 }
-function buildFiller(bin) {
-  // far houses beyond the paddies (+X side, partially hazy) - darker scanned tints
-  addFarHouse(bin, 57, -29, { w: 9.2, d: 7.0, wallTop: 3.1, pitch: 24 * PI / 180, wall: 'plasterOld', roof: 'roofTile', battens: true, gableMat: 'plasterOld' });
-  addFarHouse(bin, 63, -55, { w: 8.4, d: 6.8, wallTop: 5.15, pitch: 23 * PI / 180, wall: 'farWall2', roof: 'roofTile', twoStory: true, gableMat: 'farWall2' });
-  addFarHouse(bin, 56.5, -66, { w: 6.4, d: 5.2, wallTop: 2.8, pitch: 22 * PI / 180, wall: 'woodSiding', roof: 'roofTile', gableMat: 'farWall2' });
+function buildFiller(bin, mats, kits) {
+  // far houses beyond the paddies (+X side, partially hazy) - muted scanned wall tints, tiled kit roofs
+  addFarHouse(bin, mats, kits, 57, -29, {
+    w: 9.2, d: 7.0, wallTop: 3.1, pitch: 24 * PI / 180, wall: 'plasterOld', battens: true, gableMat: 'plasterOld',
+    wins: [[-4.6 * 0.42, 1.30, 1.4, 1.15], [4.6 * 0.35, 1.30, 1.5, 1.2]],
+    door: { x: -0.15, w: 0.92, h: 1.95 },
+  });
+  addFarHouse(bin, mats, kits, 63, -55, {
+    w: 8.4, d: 6.8, wallTop: 5.15, pitch: 23 * PI / 180, wall: 'farWall2', twoStory: true, gableMat: 'farWall2',
+    wins: [[-4.2 * 0.40, 5.15 - 1.85, 1.2, 1.05], [4.2 * 0.42, 5.15 - 1.85, 1.2, 1.05], [-3.30, 1.35, 0.85, 1.15], [4.2 * 0.42, 1.35, 1.3, 1.2]],
+    door: { x: -1.75, w: 0.98, h: 2.0 },
+  });
+  addFarHouse(bin, mats, kits, 56.5, -66, {
+    w: 6.4, d: 5.2, wallTop: 2.8, pitch: 22 * PI / 180, wall: 'woodSiding', gableMat: 'farWall2',
+    wins: [[-3.2 * 0.42, 1.30, 1.4, 1.15], [3.2 * 0.35, 1.30, 1.5, 1.2]],
+    door: { x: -2.62, w: 0.86, h: 1.85 },
+  });
   // corrugated storehouse far right near house 2
   {
     const sx = 56.2, sz = -37.2, sw = 5.6, sd = 4.2, sh = 2.6;
@@ -1927,7 +1989,7 @@ export function createBuildings(scene) {
   const place = (bin, name, px, pz, ry, req) => { const g = bin.flush(group, name); g.position.set(px, 0, pz); g.rotation.y = ry; if (req) modelTargets.push({ group: g, req }); return g; };
 
   // A/B) curved concrete block walls, return wall + gate pillar
-  { const bin = new Bin(mats); buildWalls(bin, colliders); bin.flush(group, 'walls'); }
+  { const bin = new Bin(mats); buildWalls(bin, colliders, mats, group); bin.flush(group, 'walls'); }
   // F) shop forecourt slab
   { const bin = new Bin(mats); buildForecourt(bin); bin.flush(group, 'forecourt'); }
 
@@ -1948,8 +2010,9 @@ export function createBuildings(scene) {
   // E) House C (left, smaller sand-plaster house, faces road)
   {
     const L = LANDMARKS.houseC, ry = PI / 2 + roadYaw(L.z), p = roadPos(L.z, L.lateral, 0), req = [];
-    const bin = new Bin(mats); buildHouseC(bin, req);
-    place(bin, 'houseC', p.x, p.z, ry, req);
+    const bin = new Bin(mats); const kits = []; buildHouseC(bin, req, mats, kits);
+    const hc = place(bin, 'houseC', p.x, p.z, ry, req);
+    hc.add(mergeKitGroups(kits, 'houseCKit'));
     colliders.push({ ...localAABB(p.x, p.z, ry, -4.62, 4.62, -3.86, 4.46, 0), label: 'house C' });
   }
   // F) Local shop "Murakami Shoten" (right, faces road toward -X) + forecourt props
@@ -1971,7 +2034,7 @@ export function createBuildings(scene) {
     addC(-3.36, -3.24, 4.56, 4.68, 'shop awning post');
   }
   // G) distant filler houses, storehouse + field shed
-  { const bin = new Bin(mats); buildFiller(bin); bin.flush(group, 'filler'); }
+  { const bin = new Bin(mats); const kits = []; buildFiller(bin, mats, kits); bin.flush(group, 'filler'); group.add(mergeKitGroups(kits, 'fillerKits')); }
 
   // Library models: two plastic stools (lod 0, the only LOD available) and potted plants (lod 1 - visually
   // indistinguishable from lod 0 at close range but ~12k tris instead of 45-61k each).

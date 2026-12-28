@@ -1,0 +1,55 @@
+{
+  "slot": "tree_pine_sapling",
+  "polyhaven_id": "pine_sapling_small",
+  "name": "Pine Sapling Small",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/pine_sapling_small",
+  "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+  ],
+  "source_polycount": 398144,
+  "dimensions_mm": [
+    2642.0599818229675,
+    770.349532365799,
+    1298.9574084058404
+  ],
+  "gltf": "tree_pine_sapling.gltf",
+  "downloaded_bytes": 21879897,
+  "attribution": null,
+  "source_triangles": 398144,
+  "bounds": {
+    "min": [
+      -0.36030644178390503,
+      -0.015484155155718327,
+      -0.3713758885860443
+    ],
+    "max": [
+      0.4273671805858612,
+      1.283473253250122,
+      0.39897364377975464
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_pine_sapling_lod0.glb",
+      "triangles": 130114,
+      "bytes": 3217136,
+      "ratio": 0.3268
+    },
+    {
+      "file": "tree_pine_sapling_lod1.glb",
+      "triangles": 41850,
+      "bytes": 1795812,
+      "ratio": 0.1051
+    },
+    {
+      "file": "tree_pine_sapling_lod2.glb",
+      "triangles": 10642,
+      "bytes": 1049708,
+      "ratio": 0.0267
+    }
+  ],
+  "envIntensity": 0.45
+}

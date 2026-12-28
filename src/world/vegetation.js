@@ -247,6 +247,37 @@ const TREE_SLOTS = {
     height: 4.55, sway: 0.065, flutter: 0.05, backlight: 0.42,
     roles: { tree_small_02_leaves: 'leaf', tree_small_02_branches: 'branch', tree_small_02_trunk: 'trunk' },
   },
+  // --- Japanese cedar / sugi (tree_fir_01 split into its three bundled trees; twig = needle-covered branch geometry) ---
+  fir_a: {
+    height: 18.8, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.20, leafTint: [0.66, 0.82, 0.58],
+    roles: { fir_tree_01_twig: 'leaf', fir_tree_01_dead_branches: 'branch', fir_tree_01_bark: 'trunk', fir_tree_01_trunk_a: 'trunk' },
+  },
+  fir_b: {
+    height: 14.0, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.20, leafTint: [0.66, 0.82, 0.58],
+    roles: { fir_tree_01_twig: 'leaf', fir_tree_01_dead_branches: 'branch', fir_tree_01_bark: 'trunk', fir_tree_01_trunk_b: 'trunk' },
+  },
+  fir_c: {
+    height: 14.5, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.20, leafTint: [0.66, 0.82, 0.58],
+    roles: { fir_tree_01_twig: 'leaf', fir_tree_01_dead_branches: 'branch', fir_tree_01_bark: 'trunk', fir_tree_01_trunk_c: 'trunk' },
+  },
+  // --- Japanese red pine accents (tree_pine_sapling split into its three saplings, scaled up in placement) ---
+  pine_a: {
+    height: 1.30, sway: 0.065, flutter: 0.055, backlight: 0.42, leafTint: [0.84, 0.95, 0.70],
+    roles: { pine_sapling_small_twig: 'leaf', pine_sapling_small_bark: 'trunk' },
+  },
+  pine_b: {
+    height: 1.07, sway: 0.065, flutter: 0.055, backlight: 0.42, leafTint: [0.84, 0.95, 0.70],
+    roles: { pine_sapling_small_twig: 'leaf', pine_sapling_small_bark: 'trunk' },
+  },
+  pine_c: {
+    height: 0.98, sway: 0.065, flutter: 0.055, backlight: 0.42, leafTint: [0.84, 0.95, 0.70],
+    roles: { pine_sapling_small_twig: 'leaf', pine_sapling_small_bark: 'trunk' },
+  },
+  // --- bamboo grove (Asia 3D Assets, CC BY 4.0): culms bend with the leaf canopy, leaves flutter ---
+  bamboo_clump: {
+    height: 8.41, sway: 0.085, flutter: 0.065, wave: 0.55, backlight: 0.36, leafTint: [0.74, 0.90, 0.56], cut: 0.36,
+    roles: { leaf_bamboo: 'leaf', bamboo_green: 'trunk', bamboo_husk: 'trunk' },
+  },
 };
 
 // Ground-cover slots: representative world height (m) for the bend weight + wind amplitudes.
@@ -283,6 +314,14 @@ function extractModelParts(src) {
   const inv = new THREE.Matrix4().copy(src.matrixWorld).invert();
   const rel = new THREE.Matrix4();
   const out = [];
+  // Safe material variants: clone the cached GLB materials once per model load so wind/alpha patching
+  // never mutates the shared Model Library materials (textures stay shared).
+  const clones = new Map();
+  const variantOf = (m) => {
+    if (!m) return m;
+    if (!clones.has(m)) { const c = m.clone(); c.userData = { ...(m.userData || {}), sharedAsset: false, vegetationVariant: true }; clones.set(m, c); }
+    return clones.get(m);
+  };
   src.traverse((o) => {
     if (!o.isMesh || !o.geometry) return;
     rel.multiplyMatrices(inv, o.matrixWorld);
@@ -290,9 +329,34 @@ function extractModelParts(src) {
     geo.applyMatrix4(rel);
     geo.computeBoundingBox();
     geo.computeBoundingSphere();
-    out.push({ geo, mat: o.material, name: o.name || '', matName: (o.material && o.material.name) || '' });
+    out.push({ geo, mat: variantOf(o.material), name: o.name || '', matName: (o.material && o.material.name) || '', node: (o.parent && o.parent.name) || '' });
   });
   return out;
+}
+
+// Set GLBs bundle several trees in one file (tree_fir_01 = 3 cedars in a row, tree_pine_sapling = 3 saplings).
+// Split such a bundle into individually placeable trees: recentre each on its trunk base and give it its own
+// material clones so every sub-tree can carry its own height-dependent wind recipe.
+function extractSubTree(parts, nodeRe, baseMatRe) {
+  const sel = parts.filter((p) => nodeRe.test(p.node || ''));
+  if (!sel.length) return null;
+  const bp = sel.find((p) => baseMatRe.test(p.matName || '')) || sel[0];
+  const bb = bp.geo.boundingBox || (bp.geo.computeBoundingBox(), bp.geo.boundingBox);
+  const cx = (bb.min.x + bb.max.x) * 0.5, cz = (bb.min.z + bb.max.z) * 0.5, by = bb.min.y;
+  const mats = new Map();
+  return sel.map((p) => {
+    const geo = p.geo.clone();
+    geo.translate(-cx, -by - 0.02, -cz);
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+    let mat = mats.get(p.mat);
+    if (!mat) {
+      mat = p.mat.clone();
+      mat.userData = { ...(p.mat.userData || {}), sharedAsset: false, vegetationVariant: true };
+      mats.set(p.mat, mat);
+    }
+    return { geo, mat, name: p.name, matName: p.matName, node: p.node };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -389,8 +453,14 @@ export async function createVegetation(scene) {
   const MODEL_LOADS = [
     ['tree_jacaranda', 0], ['tree_jacaranda', 1], ['tree_jacaranda', 2],
     ['tree_island_01', 0], ['tree_island_01', 1], ['tree_island_01', 2], ['tree_island_02', 0], ['tree_island_02', 1], ['tree_island_02', 2], ['tree_small_02', 1], ['tree_small_02', 2],
+    ['tree_fir_01', 1], ['tree_fir_01', 2], ['tree_pine_sapling', 1], ['bamboo_clump', 0], ['bamboo_clump', 1],
     ['grass_clump_set', 0], ['grass_clump_set', 2], ['grass_bermuda', 0], ['fern_set', 0], ['shrub_03', 0], ['nettle_plant', 0],
     ['rice_growing', 1], ['rice_growing', 2],
+  ];
+  // Bundled set GLBs -> individually placeable sub-trees (fir_a/b/c, pine_a/b/c) in the same cache.
+  const SET_SPLITS = [
+    ['tree_fir_01', [1, 2], { fir_a: /_a_LOD/, fir_b: /_b_LOD/, fir_c: /_c_LOD/ }, /trunk_[abc]$/],
+    ['tree_pine_sapling', [1], { pine_a: /_a$/, pine_b: /_b$/, pine_c: /_c$/ }, /bark$/],
   ];
   const modelCache = new Map();
   const preload = Promise.allSettled(MODEL_LOADS.map(async ([slot, lod]) => {
@@ -399,7 +469,18 @@ export async function createVegetation(scene) {
     } catch (e) {
       console.warn('[vegetation] scanned model unavailable:', slot, 'lod', lod, e && e.message ? e.message : e);
     }
-  }));
+  })).then(() => {
+    for (const [slot, lods, groups, baseMat] of SET_SPLITS) {
+      for (const lod of lods) {
+        const parts = modelCache.get(slot + ':' + lod);
+        if (!parts || !parts.length) continue;
+        for (const name of Object.keys(groups)) {
+          const sub = extractSubTree(parts, groups[name], baseMat);
+          if (sub) modelCache.set(name + ':' + lod, sub);
+        }
+      }
+    }
+  });
 
   // ---- building envelopes (z, lateral space) -> world AABBs -----------------
   // Footprints from the layout brief; House C estimated (not given).
@@ -886,56 +967,73 @@ export async function createVegetation(scene) {
   // garden and the dense crown over the road. LOD0 only for the two wall heroes; LOD1 for close companions; LOD2 elsewhere.
   const scannedTrees = [
     // --- hero shade trees (left, behind the block wall; dense scanned crowns overhang road + garden) ---
-    { slot: 'tree_island_01', lod: 0, z: 8.6,   lat: -5.5,  s: 2.05, yaw: 1.1,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 0, z: 30.25, lat: -5.65, s: 2.75, yaw: 3.5,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 0, z: 8.6,   lat: -5.5,  s: 2.05, yaw: 1.1,  y: -0.04, copies: 1 },
+    { slot: 'tree_island_02', lod: 0, z: 30.25, lat: -5.65, s: 2.75, yaw: 3.5,  y: -0.04, copies: 1 },
     // --- Field B far edge (lat 47..51, beyond the paddy) ---
     { slot: 'tree_jacaranda', lod: 2, z: 29.2,  lat: 49.8,  s: 0.50, yaw: 0.40, y: -0.04 },
     { slot: 'tree_island_01', lod: 2, z: 21.6,  lat: 48.2,  s: 1.95, yaw: 5.6,  y: -0.04 },
     { slot: 'tree_island_01', lod: 2, z: 36.2,  lat: 47.6,  s: 1.85, yaw: 2.4,  y: -0.04 },
     // --- behind House A (backdrop in the garden, keeps the facade / eave close-ups unobstructed) ---
-    { slot: 'tree_small_02',  lod: 1, z: 20.6,  lat: -19.0, s: 1.35, yaw: 2.5,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 14.8,  lat: -20.5, s: 1.70, yaw: 4.4,  y: -0.04 },
+    { slot: 'tree_small_02',  lod: 1, z: 20.6,  lat: -19.0, s: 1.35, yaw: 2.5,  y: -0.04, copies: 1 },
+    { slot: 'tree_island_02', lod: 2, z: 14.8,  lat: -20.5, s: 1.70, yaw: 4.4,  y: -0.04, copies: 1 },
     // --- gap between House A and B (z 2..13, lat -10..-30) ---
-    { slot: 'tree_island_01', lod: 1, z: 9.6,   lat: -10.8, s: 1.80, yaw: 1.2,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 1, z: 9.6,   lat: -10.8, s: 1.80, yaw: 1.2,  y: -0.04, copies: 1 },
     { slot: 'tree_island_01', lod: 2, z: 3.0,   lat: -13.8, s: 1.95, yaw: 0.6,  y: -0.04 },
     { slot: 'tree_island_02', lod: 2, z: 6.6,   lat: -15.6, s: 1.72, yaw: 4.1,  y: -0.04 },
-    // --- backdrop left (behind houses & start) ---
-    { slot: 'tree_island_01', lod: 2, z: 16.2,  lat: -21.0, s: 1.90, yaw: 0.9,  y: -0.04 },
     // --- garden around House B / House C ---
-    { slot: 'tree_island_01', lod: 1, z: -21.2, lat: -12.8, s: 1.85, yaw: 2.1,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -18.9, lat: -5.95, s: 1.62, yaw: 0.8,  y: -0.04 },
-    { slot: 'tree_small_02',  lod: 2, z: -24.0, lat: -8.0,  s: 1.45, yaw: 5.0,  y: -0.04 },
+    { slot: 'tree_island_01', lod: 1, z: -21.2, lat: -12.8, s: 1.85, yaw: 2.1,  y: -0.04, copies: 1 },
+    { slot: 'tree_island_02', lod: 2, z: -18.9, lat: -5.95, s: 1.62, yaw: 0.8,  y: -0.04, copies: 1 },
+    { slot: 'tree_small_02',  lod: 2, z: -24.0, lat: -8.0,  s: 1.45, yaw: 5.0,  y: -0.04, copies: 1 },
     { slot: 'tree_island_02', lod: 2, z: -30.1, lat: -6.0,  s: 1.60, yaw: 3.0,  y: -0.04 },
-    { slot: 'tree_small_02',  lod: 2, z: -45.2, lat: -6.3,  s: 1.36, yaw: 2.0,  y: -0.04 },
     { slot: 'tree_island_01', lod: 2, z: -47.6, lat: -13.4, s: 1.90, yaw: 1.3,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: -53.6, lat: -15.8, s: 2.05, yaw: 3.6,  y: -0.04 },
+    // mid-distance jacaranda in the left garden belt (feathery second canopy texture), densified with a leaf copy
+    { slot: 'tree_jacaranda', lod: 2, z: -53.6, lat: -15.8, s: 0.82, yaw: 3.6,  y: -0.04, copies: 1 },
     { slot: 'tree_island_01', lod: 2, z: -59.2, lat: -8.8,  s: 1.95, yaw: 1.9,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: -60.2, lat: -20.2, s: 2.00, yaw: 4.4,  y: -0.04 },
     // --- right strip behind the low wall (lat 3.8..5.6, clear of paddy) ---
     { slot: 'tree_small_02',  lod: 2, z: 19.6,  lat: 4.72,  s: 1.04, yaw: 0.5,  y: -0.04 },
     { slot: 'tree_small_02',  lod: 2, z: 24.6,  lat: 5.20,  s: 0.96, yaw: 3.8,  y: -0.04 },
     { slot: 'tree_island_02', lod: 2, z: 28.9,  lat: 4.76,  s: 1.22, yaw: 5.1,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 33.6,  lat: 4.95,  s: 1.35, yaw: 1.4,  y: -0.04 },
-    { slot: 'tree_small_02',  lod: 2, z: 38.2,  lat: 4.55,  s: 1.12, yaw: 2.7,  y: -0.04 },
     // --- right beyond the low wall / along Field A (lat 5.2..6.0) ---
     { slot: 'tree_island_01', lod: 2, z: 41.2,  lat: 6.50,  s: 1.68, yaw: 2.9,  y: -0.04 },
     { slot: 'tree_island_02', lod: 2, z: -49.8, lat: 5.45,  s: 1.55, yaw: 0.9,  y: -0.04 },
     // --- south approach wall behind the viewer start (z 39..47; closes the corridor when looking back) ---
-    { slot: 'tree_island_02', lod: 1, z: 41.6, lat: -2.3,  s: 1.72, yaw: 1.9,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 1, z: 44.4, lat: 2.7,   s: 1.92, yaw: 4.2,  y: -0.04 },
+    { slot: 'tree_island_02', lod: 1, z: 41.6, lat: -2.3,  s: 1.72, yaw: 1.9,  y: -0.04, copies: 1 },
+    { slot: 'tree_island_01', lod: 1, z: 44.4, lat: 2.7,   s: 1.92, yaw: 4.2,  y: -0.04, copies: 1 },
     { slot: 'tree_small_02',  lod: 2, z: 39.4, lat: -6.0,  s: 1.25, yaw: 0.5,  y: -0.04 },
     { slot: 'tree_island_02', lod: 2, z: 42.6, lat: 7.6,   s: 1.55, yaw: 3.0,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 40.4, lat: 10.2,  s: 1.35, yaw: 5.2,  y: -0.04 },
     { slot: 'tree_island_01', lod: 2, z: 46.4, lat: -7.6,  s: 1.90, yaw: 2.2,  y: -0.04 },
     { slot: 'tree_small_02',  lod: 2, z: 38.9, lat: 2.2,   s: 1.32, yaw: 4.0,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 46.6, lat: -0.6,  s: 1.85, yaw: 0.8,  y: -0.04 },
     { slot: 'tree_island_01', lod: 2, z: 47.2, lat: 3.6,   s: 1.75, yaw: 2.7,  y: -0.04 },
-    { slot: 'tree_small_02',  lod: 2, z: 45.0, lat: 0.9,   s: 1.45, yaw: 5.4,  y: -0.04 },
     // --- garden backdrop behind House A (fills the lawn / horizon seen over the wall) ---
     { slot: 'tree_island_01', lod: 2, z: 27.5, lat: -25.5, s: 2.00, yaw: 0.7,  y: -0.04 },
     { slot: 'tree_island_02', lod: 2, z: 20.0, lat: -27.0, s: 1.90, yaw: 2.9,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 12.5, lat: -24.0, s: 1.85, yaw: 4.0,  y: -0.04 },
-    { slot: 'tree_small_02',  lod: 2, z: 32.5, lat: -21.0, s: 1.50, yaw: 1.5,  y: -0.04 },
+
+    // ===== NATIVE JAPANESE SPECIES =============================================
+    // --- Japanese cedar / sugi sentinels (tree_fir_01 split: fir_a 18.8 m, fir_b 14.0 m, fir_c 14.5 m unscaled) ---
+    // left belt behind House A: spire rising above the garden broadleaves
+    { slot: 'fir_a', lod: 2, z: 24.6,  lat: -22.4, s: 0.78, yaw: 0.6,  y: 0 },
+    // behind House C (roof + garden) and along the left belt edge (z -33..-47)
+    { slot: 'fir_b', lod: 1, z: -35.6, lat: -20.8, s: 0.94, yaw: 2.2,  y: 0 },
+    { slot: 'fir_a', lod: 2, z: -40.2, lat: -23.6, s: 0.80, yaw: 4.0,  y: 0 },
+    { slot: 'fir_c', lod: 1, z: -46.6, lat: -20.4, s: 0.95, yaw: 1.1,  y: 0 },
+    // shrine-side backdrop (tall cedar at the end of the shrine gap, behind the bamboo)
+    { slot: 'fir_a', lod: 1, z: -26.2, lat: -26.4, s: 0.86, yaw: 5.0,  y: 0 },
+    // far-end vista tree line closing the road bend
+    { slot: 'fir_a', lod: 2, z: -62.6, lat: -7.8,  s: 0.90, yaw: 0.3,  y: 0 },
+    { slot: 'fir_b', lod: 2, z: -66.2, lat: 5.4,   s: 0.95, yaw: 1.8,  y: 0 },
+    { slot: 'fir_c', lod: 2, z: -70.4, lat: -5.4,  s: 0.95, yaw: 4.5,  y: 0 },
+    // far right beyond the paddies (breaks the rounded broadleaf belt horizon)
+    { slot: 'fir_a', lod: 2, z: 30.6,  lat: 49.4,  s: 0.90, yaw: 1.2,  y: 0 },
+    { slot: 'fir_b', lod: 2, z: -19.8, lat: 53.0,  s: 0.95, yaw: 3.9,  y: 0 },
+    // --- Japanese red pine accents (tree_pine_sapling 0.98-1.30 m; scaled 3.9-4.2x -> 4.1-5.1 m) ---
+    { slot: 'pine_a', lod: 1, z: 4.4,   lat: -12.3, s: 3.9, yaw: 1.2,  y: 0 },   // gap garden pair
+    { slot: 'pine_b', lod: 1, z: 5.7,   lat: -13.9, s: 4.0, yaw: 4.0,  y: 0 },
+    { slot: 'pine_a', lod: 1, z: 26.4,  lat: 5.35,  s: 3.9, yaw: 2.6,  y: 0 },   // right strip behind the low wall
+    { slot: 'pine_b', lod: 1, z: -31.2, lat: -10.8, s: 4.1, yaw: 0.5,  y: 0 },   // House C / bamboo garden
+    // --- bamboo grove (left garden behind House B / toward the shrine gap) ---
+    { slot: 'bamboo_clump', lod: 1, z: -19.9, lat: -14.6, s: 0.96, yaw: 0.4, y: 0 },
+    { slot: 'bamboo_clump', lod: 0, z: -20.4, lat: -19.3, s: 1.02, yaw: 2.3, y: 0 },
+    { slot: 'bamboo_clump', lod: 1, z: -29.0, lat: -12.8, s: 0.86, yaw: 5.4, y: 0 },
   ];
   // Trunk clearance check for scanned trees (skips anything that would root inside a building or on asphalt).
   for (let i = scannedTrees.length - 1; i >= 0; i--) {
@@ -1265,11 +1363,11 @@ export async function createVegetation(scene) {
   // Real-geometry rice patches along the road-facing edges of Field A and the wall-side edge of Field B.
   // Card rice stays for the paddy bulk; card plants inside each model footprint are cleared so there is no double layer.
   const lod1Windows = [
-    { x0: x0B - 0.3, x1: x0B + 3.7, z0: 17.2, z1: 31.0, left: 3 },        // Field B, behind the low wall
+    { x0: x0B - 0.3, x1: x0B + 3.7, z0: 17.2, z1: 31.0, left: 2 },        // Field B, behind the low wall
     { x0: x0A - 0.3, x1: x0A + 1.4, z0: -25.5, z1: -13.5, left: 2 },      // Field A north plot, first row
     { x0: x0A - 0.3, x1: x0A + 1.4, z0: -46.2, z1: -28.2, left: 1 },      // Field A mid plot, first row
   ];
-  const RICE_ROWS = [{ off: 0.92, p: 1.0 }, { off: 2.12, p: 0.78 }, { off: 3.32, p: 0.3 }];
+  const RICE_ROWS = [{ off: 0.92, p: 1.0 }, { off: 2.12, p: 0.30 }];
   const RICE_STEP = 1.56;
   const ricePatches = [];
   for (let pi = 0; pi < PADDIES.length; pi++) {
@@ -1385,7 +1483,7 @@ export async function createVegetation(scene) {
   }
   let clump0Count = 0;
   // 1) Both verges outside the gutters (z 39.8..-56): the near roadside cover the audience walks past.
-  for (let z = 39.8; z >= -56.0; z -= 1.2) {
+  for (let z = 39.8; z >= -56.0; z -= 1.68) {
     for (const side of [-1, 1]) {
       if (!rng.chance(0.14)) {
         const zz = z + rng.range(-0.4, 0.4);
@@ -1398,7 +1496,7 @@ export async function createVegetation(scene) {
           addClump(hero ? bClump0 : bClump2, x, -0.072 + rng.range(-0.012, 0.012), zz, rng.range(1.32, 2.05) * (rng.chance(0.14) ? 1.18 : 1));
         }
       }
-      if (rng.chance(0.34)) {
+      if (rng.chance(0.22)) {
         const zz = z + rng.range(-0.42, 0.42), lat = side * rng.range(2.70, 2.96);
         const x = roadX(zz) + lat;
         if (grassOK(x, zz) && !nearPole(x, zz, 0.25)) addClump(bClump2, x, -0.076, zz, rng.range(0.95, 1.45), rng.chance(0.1));
@@ -1406,7 +1504,7 @@ export async function createVegetation(scene) {
     }
   }
   // 2) Verge between the low right wall and the Field B bund (z 16.8..38.6).
-  for (let z = 16.8; z < 38.6; z += 1.6) {
+  for (let z = 16.8; z < 38.6; z += 2.05) {
     if (rng.chance(0.24)) continue;
     const zz = z + rng.range(-0.4, 0.4), lat = rng.range(3.24, 3.86);
     const x = roadX(zz) + lat;
@@ -1434,7 +1532,7 @@ export async function createVegetation(scene) {
   }
   // 5) Scanned tree bases + garden edges (free ground only; road / paddy / forecourt filters apply).
   for (const t of scannedTrees) {
-    if (Math.abs(t.lat) > 18) continue;
+    if (Math.abs(t.lat) > 18 || t.lod === 2) continue;
     const tx = roadX(t.z) + t.lat, n = 2;
     for (let i = 0; i < n; i++) {
       const a = rng.range(0, TAU), rr = rng.range(0.55, 1.1) * Math.min(1.5, Math.max(0.7, t.s * 1.6));
@@ -1443,11 +1541,11 @@ export async function createVegetation(scene) {
       addClump(bClump2, x, -0.072, z, rng.range(1.15, 1.75), rng.chance(0.2));
     }
   }
-  for (let z = -31; z <= -18.2; z += 1.3) {
+  for (let z = -31; z <= -18.2; z += 1.75) {
     const zz = z + rng.range(-0.4, 0.4), x = roadX(zz) + rng.range(-6.4, -4.7);
     if (grassOK(x, zz)) addClump(bClump2, x, -0.072, zz, rng.range(1.3, 1.95));
   }
-  for (let z = 1.2; z <= 13.2; z += 1.5) {
+  for (let z = 1.2; z <= 13.2; z += 2.05) {
     const zz = z + rng.range(-0.4, 0.4), x = roadX(zz) + rng.range(-9.2, -4.4);
     if (grassOK(x, zz)) addClump(bClump2, x, -0.072, zz, rng.range(1.3, 1.9));
   }
@@ -1539,6 +1637,11 @@ export async function createVegetation(scene) {
     [2.72, 7.0, 0.94, 2, 1, 0], [2.64, 11.3, 0.96, 1, 0, 1], [-6.95, 6.95, 0.94, 2, 1, 0], [-6.95, 11.35, 0.96, 2, 1, 0],
     // right strip beyond the wall / along Field A
     [36.7, 4.42, 1.0, 2, 1, 0], [39.8, 5.2, 1.0, 2, 1, 0], [-48.4, 5.5, 1.0, 2, 1, 0], [-55.4, 5.7, 1.0, 2, 1, 0],
+    // native-species understory: bamboo grove floor, red-pine feet, cedar beds in the left garden
+    [-20.8, -17.2, 1.3, 2, 0, 0], [-28.6, -16.4, 1.32, 2, 0, 1], [-29.4, -20.4, 1.2, 1, 1, 0],
+    [-23.8, -15.2, 1.22, 2, 1, 0], [5.1, -13.2, 1.1, 2, 1, 0], [25.9, 5.05, 1.0, 2, 0, 0],
+    [-29.2, -18.8, 1.18, 2, 0, 0], [-46.6, -12.2, 1.2, 2, 0, 0],
+    [25.0, -21.2, 1.25, 2, 0, 0], [-45.2, -19.4, 1.28, 1, 1, 0],
   ];
   for (const c of shrubClusters) addScannedBush(c[0], c[1], c[2], c[3], c[4], c[5]);
 
@@ -1562,30 +1665,38 @@ export async function createVegetation(scene) {
   await preload;
 
   const patchedMats = new WeakSet();
+  // Explicit role map per slot first (cedar needles ship as a 'twig' material), name heuristic as fallback.
+  function treeMatRole(mat, cfg) {
+    const name = (mat && mat.name) || '';
+    const n = name.toLowerCase();
+    return (cfg.roles && cfg.roles[name])
+      || ((n.includes('leaves') || n.includes('leaf') || n.includes('twig') || n.includes('needle')) ? 'leaf' : n.includes('branch') ? 'branch' : 'trunk');
+  }
   function patchTreeMaterial(mat, cfg, avgScale) {
     if (!mat || patchedMats.has(mat)) return;
     patchedMats.add(mat);
-    const n = (mat.name || '').toLowerCase();
-    const role = (n.includes('leaves') || n.includes('leaf')) ? 'leaf' : n.includes('branch') ? 'branch' : 'trunk';
+    const role = treeMatRole(mat, cfg);
     const H = cfg.height * avgScale;
     mat.metalness = 0.0;
     if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = 8; mat.map.needsUpdate = true; }
     if (role === 'leaf') {
       // Poly Haven leaves ship as alphaMode BLEND + depthWrite off: convert to alpha-tested cutout foliage.
+      // (Cedar twig and bamboo cutout ship as opaque / MASK textures and pass the same test unchanged.)
       mat.transparent = false;
       mat.depthWrite = true;
-      mat.alphaTest = 0.30;
+      mat.alphaTest = Math.max(mat.alphaTest || 0, cfg.cut ?? 0.30);
       mat.side = THREE.DoubleSide;
       mat.roughness = 0.92;
       mat.envMapIntensity = 0.32;
-      mat.color.setRGB(0.88, 1.0, 0.64);
+      const lt = cfg.leafTint || [0.88, 1.0, 0.64];
+      mat.color.setRGB(lt[0], lt[1], lt[2]);
       mat.shadowSide = THREE.DoubleSide;
-      attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter, wave: 0, backlight: cfg.backlight });
+      attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter, wave: cfg.wave || 0, backlight: cfg.backlight });
     } else {
       mat.side = THREE.DoubleSide;
       mat.roughness = 0.94;
       mat.envMapIntensity = 0.32;
-      attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter * (role === 'branch' ? 0.2 : 0.06), wave: 0, backlight: 0 });
+      attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter * (role === 'branch' ? 0.2 : 0.06), wave: cfg.wave || 0, backlight: 0 });
     }
     mat.needsUpdate = true;
   }
@@ -1614,8 +1725,38 @@ export async function createVegetation(scene) {
       const cfg = TREE_SLOTS[g.slot];
       const avgS = g.items.reduce((a, t) => a + t.s * (t.sy || 1), 0) / g.items.length;
       stats.models.scannedTrees += g.items.length;
+      // Leaf-only densification layers: trees flagged with copies>0 get extra instances of the SAME leaf geometry +
+      // material (no trunk/branch cost), each rotated 40-160 deg, offset 0.3-1.2 m, shrunk to 0.78-0.98 and lifted so
+      // the extra crown layers wrap the core: inner layers slightly darker, outer layers catch more light.
+      const dens = g.items.map((t) => {
+        const n = t.copies | 0;
+        const arr = [];
+        if (!n) return arr;
+        const H = cfg.height * t.s * t.sy;
+        for (let k = 0; k < n; k++) {
+          const sRel = lerp(0.98, 0.78, clamp((k + rng.range(0.15, 0.85)) / n, 0, 1));
+          const ang = rng.range(0, TAU);
+          const off = rng.range(0.3, 1.2);
+          const dx = Math.cos(ang) * off, dz = Math.sin(ang) * off;
+          const dyaw = (rng.chance(0.5) ? 1 : -1) * rng.range(0.70, 2.79); // +/- 40..160 deg
+          const lift = H * (1 - sRel) * rng.range(0.62, 0.90) + rng.range(-0.12, 0.12);
+          const lean = rng.range(0.015, 0.06);
+          const inner = clamp(off / 1.2, 0, 1);
+          const f = lerp(0.85, 1.04, clamp(inner * 0.7 + ((1 - sRel) / 0.22) * 0.3, 0, 1)) * rng.range(0.95, 1.04);
+          const w = rng.range(-0.6, 0.6);
+          arr.push({
+            x: dx, y: lift, z: dz, dyaw, sRel,
+            tiltX: (dz / off) * lean + rng.range(-0.018, 0.018),
+            tiltZ: -(dx / off) * lean + rng.range(-0.018, 0.018),
+            tint: [t.tint[0] * f * (1 + 0.05 * w), t.tint[1] * f, t.tint[2] * f * (0.95 - 0.055 * w)],
+          });
+        }
+        return arr;
+      });
+      const copyTotal = dens.reduce((a, d) => a + d.length, 0);
       g.parts.forEach((part, pi) => {
         patchTreeMaterial(part.mat, cfg, avgS);
+        const isLeaf = treeMatRole(part.mat, cfg) === 'leaf';
         const count = g.items.length;
         const mesh = new THREE.InstancedMesh(part.geo, part.mat, count);
         for (let i = 0; i < count; i++) {
@@ -1638,6 +1779,34 @@ export async function createVegetation(scene) {
         group.add(mesh);
         const tris = Math.round((part.geo.index ? part.geo.index.count : part.geo.attributes.position.count) / 3);
         addTri('tree_' + g.slot + '_l' + g.lod, tris * count);
+        // Extra leaf-only InstancedMesh sharing the same leaf geometry + material. These densification layers do not
+        // cast shadows of their own (the base canopy already shades the ground), keeping the shadow pass cost flat.
+        if (isLeaf && copyTotal > 0) {
+          const cm = new THREE.InstancedMesh(part.geo, part.mat, copyTotal);
+          let idx = 0;
+          for (let i = 0; i < g.items.length; i++) {
+            const t = g.items[i];
+            for (const d of dens[i]) {
+              _e.set(t.tiltX + d.tiltX, t.yaw + d.dyaw, t.tiltZ + d.tiltZ, 'YXZ');
+              _q.setFromEuler(_e);
+              _pos.set(roadX(t.z) + t.lat + d.x, (t.y ?? -0.04) + d.y, t.z + d.z);
+              _scl.set(t.s * (t.sx || 1) * d.sRel, t.s * t.sy * d.sRel, t.s * (t.sz || 1) * d.sRel);
+              _m4.compose(_pos, _q, _scl);
+              cm.setMatrixAt(idx, _m4);
+              col.setRGB(d.tint[0], d.tint[1], d.tint[2]);
+              cm.setColorAt(idx, col);
+              idx++;
+            }
+          }
+          cm.instanceMatrix.needsUpdate = true;
+          if (cm.instanceColor) cm.instanceColor.needsUpdate = true;
+          cm.computeBoundingSphere();
+          cm.castShadow = false;
+          cm.receiveShadow = true;
+          cm.name = 'scan_' + g.slot + '_lod' + g.lod + '_leafcopy_' + (pi + 1);
+          group.add(cm);
+          addTri('tree_' + g.slot + '_l' + g.lod, tris * copyTotal);
+        }
       });
     }
   }

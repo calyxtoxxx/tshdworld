@@ -115,3 +115,81 @@ Scripts (reproducible): `tools/assets/fetch_assets.mjs` downloads the curated so
 - **Raw colour**: post-off captures are more saturated and slightly harsher than the graded view; the grade remains intentionally light.
 - **WebGPU/TSL** still not enabled (WebGL2 baseline verified); KTX2 compression not adopted (WebP + Meshopt used); GPU timer profiling not available.
 - **Scenes 02–08** remain unbuilt (layout only), as required for this phase.
+---
+
+# Revision 2 — Second production pass (2026-12-29): Priorities 1–6
+
+_Pushed after the first upgrade report above. Where this section contradicts earlier numbers (triangle counts, model slots, audio calibration, bicycle status), the revision-2 values supersede them. Updated technical reference: `docs/07-asset-library.md` and `src/library/README.md` (both rewritten); provenance addendum in `docs/06-asset-sources.md`._
+
+## R2.1 Native-looking Japanese vegetation (Priority 1)
+
+**Investigation of additional scanned vegetation.** Poly Haven was re-queried (522 models): two additional conifer species were selected, downloaded and optimised with the existing pipeline — `tree_fir_01` (Poly Haven `fir_tree_01`, 6.98 M source tris → LODs 248,581 / 83,953 / 21,962; 18.9 m tall cedar/sugi-like conifer, split into sub-trees fir_a/b/c) and `tree_pine_sapling` (Poly Haven `pine_sapling_small`, 398 k → 130,114 / 41,850 / 10,642; scaled 3.9–4.2× into 4.1–5.1 m Japanese red-pine accents). `pine_tree_01` (17.4 M tris, ~905 MB) was rejected as too heavy; South-African dry species and tropical houseplants were rejected as non-native. The CC0 floraZia / ffish.asia Japanese botanical models (keyaki, camphor, sakura) on Sketchfab were investigated but need an authenticated Sketchfab account to download — recorded in `docs/06-asset-sources.md` as a manual future source, not integrated.
+
+**Diversity & density changes in `src/world/vegetation.js`:**
+- 10 conifer placements (`tree_fir_01` LOD1 near behind House C / shrine-gap backdrop with shadows; LOD2 in left belt, far-end vista and beyond the paddies), 4 pine accents in the garden gap, right wall strip, House C garden, and a bamboo grove of 3 `bamboo_clump` clumps behind House B/C (LOD0/1, castShadow) with 5 new understory clusters at their feet.
+- **Leaf-copy canopy densification:** 14 scanned broadleaf trees (both shade heroes, LOD1 companions, south-wall trees, one mid-distance jacaranda LOD2) each receive an extra leaf-only `InstancedMesh` layer — a rotated/offset/scaled copy of the tree's own scanned leaf geometry (darker inside, lighter outside, no extra shadow pass), making crowns visibly fuller and irregular without duplicating whole trees.
+- New sub-tree extraction for bundled conifers/pines (clones cached GLB materials into safe variants; recentres each sub-tree on its trunk base). TREE_SLOTS gained per-subtree role maps for cutout, wind and backlight translucency. Hydrangea spheres stay disabled.
+- Budget trim: 9 redundant L2 trees removed, LOD1 rice rows reduced to 4 patches, bamboo/pine/fir counts trimmed. Final: **48 scanned trees**, 136 card trees (distant belts/vista only), 29,284 leaf cards, 67 `rice_growing` patches, 87 ferns, 40 shrubs, 194 clumps, 205 bermuda, 10 nettles. Vegetation raw geometry ≈ **2.8 M tris**; full frame ≈ 4.2–4.6 M tris incl. shadow pass.
+
+## R2.2 Production architecture kit (Priority 2)
+
+`src/library/architecture.js` extended (`buildBlockWall` curve/transforms/gate-pillar modes, new `buildPlasterWall`, `buildGableWall`, `wallCollider`; metadata `KIT_COMPONENTS`/`KIT_NOTES` updated) and **integrated into `src/world/buildings.js`** (same functions, no duplicated geometry):
+
+| Kit component | Scene 01 production placement |
+|---|---|
+| `buildBlockWall` | Left wall z 1.0–34.5 lat −2.95 h 1.35; right wall z 15.2–36.0 lat 3.05 h 0.85; gate return wall z 15.2 lat 3.24–5.24 h 1.1; gate pillar lat 3.05 h 1.26 |
+| `buildPlasterWall`, `buildGableWall` | House C plinth, plaster shell, gable ends |
+| `buildKawaraRoof` | House C gabled roof (25°, 0.62 m overhang, eave tile ends, ridge/verge, rafters) + roofs of the 3 distant filler houses |
+| `buildSlidingWindow` | 5 windows on House C + filler-house windows |
+| `buildSlidingDoor` | House C front entrance + filler-house doors |
+| `buildRainGutter` | House C road-side eave gutter + downpipe |
+| `wallCollider` | Wall colliders (total Scene 01 colliders unchanged at **45**) |
+
+House A, House B (incl. shoji veranda), the shop + forecourt, props and colliders were preserved untouched. `buildEngawa`, `buildCorrugatedAwning`, `buildEaveRafters` remain showcase/standalone. `library.html` (production build, all views) and `#kit` façade verified with 0 console errors. House C and wall close-ups re-captured (`docs/closeups/10, 11, 18, 56`).
+
+## R2.3 Hero bicycle refinement (Priority 3)
+
+`src/world/bicycle.js` rewritten as a detailed procedural mamachari: lugged step-through frame with clearcoat paint + badge, headset, chainguard + sticker; 44T toothed chainring, 16T cog, individual chain links, crank arms/dust caps, caged pedals with reflectors; 26×1⅜ tyres with procedural tread normal/roughness and sidewall lettering, box-section rims, 32 spokes + nipples (hero), flanged hubs, valves, reflectors; side-pull calipers, pads, ferrules, curved cable housings, brake levers, ribbed grips, bell; shaped vinyl saddle with piping/tacks/springs, rails, seatpost clamp; fenders with rolled edges/stays/rivets, rear rack with spring clamp, wire basket on brackets, dynamo lamp + bottle dynamo, kickstand, plate, reflectors, subtle rust specks; 23 materials.
+
+- `detail:'hero'` (parked interactive bicycle): **131,326 tris**, ~46–51 ms build. `detail:'standard'` (default, memory riders): **55,576 tris**, ~29 ms build. `BIKE` dimension table, pivots, world position and interaction unchanged; riders' hands/feet/saddle alignment and the full memory flow were verified.
+- Defect caught in lead QA and fixed: two saddle rail `tubePts()` calls passed the radial-segment count (8/5) as the tube **radius**, producing 8 m-radius chrome tubes visible as giant white arcs across the sky in every wide screenshot. Fixed to radius 0.0042 m (hero) / 0.0036 m (standard). Re-captured all close-ups.
+
+## R2.4 Asset library improvements (Priority 4)
+
+- **Lazy loading:** `Materials.load()` now reads only `manifest.json` and preloads `SCENE01_PRELOAD` (20/25 sets). The 5 unused sets (`worn_asphalt`, `japanese_zelkova_bark`, `sakura_bark`, `sparse_grass`, `leafy_grass`) are fetched only on demand (`get()` upgrades in place, `getAsync()`/`loadSet()` await). Boot: **60 base maps, 0 clones for default-transform materials**.
+- **Shared texture resources:** base maps are single shared Texture objects; non-default UV transforms create cached variants keyed by `id:map:repeat:offset:rotation`, shared across materials (141 variants in Scene 01; 201 CPU Texture objects instead of ~270+ naive clones). In three r188 clones also share the GPU upload via `Source`; the library reports unique-source GPU estimate **847.8 MB** (incl. mip chain) and 113.7 MB on disk for the loaded sets.
+- **Disposal:** `disposeMaterial`, `disposeSet`, `releaseUnused(usedIds)`, `disposeAll` for materials; `Models.dispose(slot, lod?)`, `clearVariants()`, `disposeAll()`, `preload(list)` for models.
+- **Model instancing & safe variants:** `Models.createInstanced(slot, { lod, transforms, materialVariant })` returns one `InstancedMesh` per mesh part with shared geometry/materials; `Models.materialVariant(slot, lod, key, setupFn)` + `Models.safeMaterials(root)` provide cached cloned materials that never mutate the cached GLB materials (vegetation's `extractModelParts` now clones GLB materials into safe variants before patching wind/cutout/backlight).
+- **Verified** by `node tools/library_check.mjs` → `docs/library_check.json`: lazy load 20→21→20 sets; base texture shared; variant delta 3 for one new material; `releaseUnused` disposes `sakura_bark`; variant clone does not touch cached material; `createInstanced('tree_small_02', lod 2, 3 transforms)` → 3 InstancedMeshes / 42,354 tris; `dispose('tree_small_02', 2)` removes cache & variants; issues [].
+
+## R2.5 Visual, performance & audio verification (Priority 5)
+
+**Close-up review.** All 45 earlier stills were re-inspected, the full set re-captured from the new build, and the capture tool extended (`tools/closeups.mjs`): now **49 processed stills** in `docs/closeups/` — the original 40 (one canopy camera improved), **9 new first-person eye-level comparisons** (`51_fp_bicycle` … `59_fp_houseA`, camera y = 1.62 m at natural walking distances) and the memory sequence — plus **23 post-off `_raw` comparisons** (wide, road, vending, fp groups) and `42_memory_mid_raw.png` for the memory grade. Raw captures confirm the scene and the memory read without bloom/vignette/grain/heat shimmer (raw present view is more saturated blue; raw memory is warmer/harsher than the graded version).
+
+**GPU frame time** (new: `EXT_disjoint_timer_query_webgl2` around the full render call — shadow maps + scene + post chain — in `src/main.js`, driven by `tools/perf.mjs`, saved to `docs/performance.json`; vsync FPS from rAF; RTX 5060 Ti, headless Chromium 1260 D3D11):
+
+| Viewport / DPR | vsync FPS wide | GPU median wide (post ON) | GPU median wide (post OFF) | GPU median bicycle close | GPU median memory | Draw calls / triangles (wide) |
+|---|---|---|---|---|---|---|
+| 1600×900 @1.0 | 60.01 | **6.13 ms** (p95 7.30, avg 6.29) | 5.34 ms | 6.28 ms | 6.42 ms | 921 / 4.52 M* |
+| 1920×1080 @1.0 | 60.14 | **6.33 ms** (p95 7.38, avg 6.40) | 5.27 ms | 6.11 ms | 6.82 ms | 921 / 4.52 M |
+| 1600×900 @1.5 (2400×1350) | 60.03 | **6.60 ms** (p95 7.97, avg 6.71) | 5.35 ms | 6.33 ms | 7.09 ms | 921 / 4.52 M |
+
+_* exact per-run stats from `docs/performance.json`: wide view 921 draw calls / 4,520,398 tris / 334 textures / 537 geometries; bicycle view 728 calls / 4,076,634 tris; memory view 1,190 calls / 4,213,934 tris (all include shadow pass); post-processing costs ≈ 0.8–1.1 ms GPU. Implied headroom at median GPU time: ≈ 142–163 fps wide, ≈ 141–164 fps memory, ≈ 187–190 fps with post off._ GPU mentions are vsync-capped at 60; 0 console errors in every run.
+
+**Audio in a normal browser.** `tools/audio_capture.mjs` launches a **visible (headed) Chromium window** with the default audio device, clicks Start (real user gesture), waits for the recorded layers, then measures the live post-compressor output with an AnalyserNode while recording it to `docs/audio/scene01_soundscape.webm` (Opus stereo 48 kHz, 566,781 bytes: ambient walk with footsteps → memory → return). First headed measurement showed memory at −28.4 dBFS RMS vs ambient −19.8 dBFS (≈ 8.6 dB quieter). After re-balancing the memory mix in `src/audio/soundscape.js` (pad 0.055→0.098, bell 0.10→0.13, tick 0.16→0.18, cicada duck −7.2→−5.8 dB, cicada LP 3000→4200 Hz), second headed capture (`docs/audio/audio_capture.json`): AudioContext `running`, 48 kHz, baseLatency 0.01 s, outputLatency 0.04 s, recorded state `ready`, 6/6 layers; **ambient RMS −18.97 dBFS / peak −4.59 dBFS; memory RMS −25.12 dBFS / peak −10.71 dBFS**; 0 issues. Honest note: levels and capture were verified programmatically in a real visible browser session; the recordings themselves have not been judged by a human ear within this environment — `docs/audio/scene01_soundscape.webm` is provided for that listening pass.
+
+## R2.6 Documentation synchronisation (Priority 6)
+
+- `docs/07-asset-library.md` and `src/library/README.md` **rewritten** for revision 2 (lazy/shared/disposal APIs, 18-slot model table, audio recordings & measured calibration, kit production map, bicycle, pipeline, how new scenes consume the library). Obsolete claims ("audio does not exist / 100% procedural", "16 model slots", "library.html not in build", old Materials API) removed.
+- `docs/06-asset-sources.md` addendum: new Poly Haven conifers, floraZia/Sketchfab investigation, rejected candidates, revision-2 totals.
+- `README.md` updated (new counts, tools, verification, files) and this report updated.
+
+## R2.7 Remaining limits after revision 2
+
+- Scanned broadleaf species are still airy compared with dense Japanese zelkova/camphor; leaf-copy layers improve fullness substantially but far belts remain stylised card-tree LODs. Species-accurate keyaki/camphor/sakura scans (floraZia) need a manual Sketchfab download.
+- Leaf-copy layers do not cast shadows (intentional); far-end LOD2 conifers read slightly wispy at distance.
+- Memory riders remain procedural IK figures (standard-detail bicycles, 55.6 k tris each).
+- Hydrangea flowers are absent; far-end/tar details still show some repetition.
+- GPU timer figures are from headless Chromium on the RTX 5060 Ti; other browsers/GPUs/mobile were not profiled.
+- Audio was calibrated by measurement + headed playback verification, not by human listening.
+- Scenes 02–08 remain unbuilt.

@@ -51,6 +51,8 @@ export const MODELS = [
   ['shrub_04', 'shrub_04', '1k'],
   ['nettle_plant', 'nettle_plant', '1k'],
   ['grass_bermuda', 'grass_bermuda_01', '1k'],
+  ['tree_fir_01', 'fir_tree_01', '1k'],
+  ['tree_pine_sapling', 'pine_sapling_small', '1k'],
 ];
 
 export const ASIA_MODELS = [

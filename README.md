@@ -62,6 +62,7 @@ Per the brief, the world is built as one vertical slice at a time. **Milestone 1
 | Milestone 1 | Research, visual direction sheet, connected world map, technology & asset audit | Done | `docs/01-research.md` … `docs/04-visual-direction.md` |
 | Milestones 2–3 | Scene 01 village entrance, first-person exploration, bicycle interaction + riding-home memory | Done | `src/`, `docs/screenshots/` |
 | Scene 01 upgrade | Scanned PBR textures & models, close-range architecture detail, recorded ambient audio, reusable material/model/environment/architecture libraries, close-up QA, walkthrough | Done | `docs/06-asset-sources.md`, `docs/07-asset-library.md`, `docs/08-upgrade-report.md`, `docs/closeups/`, `library.html` |
+| Scene 01 revision 2 | Native Japanese vegetation (conifers, pines, bamboo grove, leaf-copy canopy densification), architecture kit integrated into real Scene 01 construction, hero bicycle rewrite, library lazy-loading/shared textures/safe variants/disposal, GPU-timer performance + headed-browser audio capture | Done | `docs/08-upgrade-report.md` §Revision 2, `docs/07-asset-library.md`, `docs/closeups/`, `docs/performance.json`, `docs/audio/` |
 | Milestones 4–5 | House interior, school, shop interior, riverside, wooded path, photograph room, final location | Not built (layout only) | `docs/02-world-layout.md` |
 
 ---
@@ -72,11 +73,11 @@ Per the brief, the world is built as one vertical slice at a time. **Milestone 1
 - **Sky & light**: analytic sky dome with sun disc, glow and drifting clouds; `src/library/environment.js` holds six lighting presets (`present`, `memory`, `morning`, `overcast`, `dusk`, `night`); Scene 01 blends present afternoon ↔ late-afternoon memory.
 - **Road system**: scanned asphalt (`asphalt_02`) with metre UVs, vertex-baked wheel tracks/crown/edges, 15 irregular repair patches, 2 trench repairs, 16 tar crack seals, scanned brushed-concrete U-gutters with algae/dirt shading, cast grates, irrigation channel with physical water and footbridge slabs, flooded paddies (physical water, `farm_soil` mud, grass bunds), gravel farm track, meadow terrain with cut-outs, three hazy mountain rings.
 - **Architecture**: scanned concrete-block walls, plastered/timber houses A/B/C with real tiled roof geometry (eave tile ends, ridge caps, verge tiles, rafters, gutters, downpipes), pleated linen curtains behind physical glass, laundry, balcony, engawa veranda, shoji, kawara/corrugated roofs, storefront with bespoke signboard, sagging striped linen awning, bench, crates, real plastic stools and potted plants.
-- **Vegetation**: 28 scanned Poly Haven trees as the primary near/hero representation (real trunks, branches and individual leaf geometry; instanced per mesh/LOD with alpha-tested shadows, wind sway and backlight translucency), distant card-tree belts as LOD only, scanned grass clumps, ferns, shrubs and nettles, 105 Asia 3D Assets `rice_growing` patches along the near paddy edges plus deeper-green card rice bulk, wind waves and gusts.
+- **Vegetation**: 48 scanned trees as the primary near/hero representation — broadleaf heroes/garden trees (`tree_island_01/02`, `tree_small_02`, `tree_jacaranda`), 10 tall conifers (`tree_fir_01`, cedar/sugi-like), 4 pine accents (`tree_pine_sapling`) and a 3-clump bamboo grove (`bamboo_clump`) — with real trunks, branches and individual leaf geometry, instanced per mesh/LOD, alpha-tested shadows, wind sway + backlight. 14 broadleaf trees carry a leaf-copy canopy densification layer. 136 distant card trees remain as LOD belts only. Scanned grass clumps, ferns, shrubs and nettles; 67 `rice_growing` patches along near paddy edges plus deeper-green card rice bulk; wind waves and gusts.
 - **Roadside props**: concrete utility poles with insulators, transformer, guard sleeve, streetlight and swaying wires; detailed vending machine with emissive drink display, point light, fence, recycle bin and concrete apron; pipe guardrail, curve mirror, signs, traffic cones.
-- **Bicycle & memory**: procedural mamachari by the wall; the 26 s "Riding Home" memory with two IK riders on bicycles, cinematic camera, letterbox, six subtitle beats, restrained pad/freewheel/bell and exact-pose return.
-- **Audio**: recorded Wikimedia Commons layers (abura-zemi chorus, minmin-zemi, wind + leaves, garden birds, hototogisu, uguise) in Ogg/MP3 with seamless loops and measured calibration, layered over synthesized cicadas, wind, spatial pole/vending hums, footsteps, and the memory mix; graceful synth-only fallback if files fail.
-- **Asset library**: 25 scanned CC0 PBR texture sets, 16 optimised GLB model slots with LODs (Meshopt + WebP + meshoptimizer simplification), material/model/environment/architecture-kit modules, and a live showcase at `library.html`.
+- **Bicycle & memory**: fully detailed procedural hero mamachari by the wall (clearcoat frame, toothed chainring, individual chain links, cable housings, calipers, tyres with sidewall lettering, 32-spoke wheels, wire basket, saddle with springs, rack, dynamo lamp, bell; 131 k tris hero / 55.6 k standard for memory riders); the 26 s "Riding Home" memory with two IK riders on bicycles, cinematic camera, letterbox, six subtitle beats, restrained pad/freewheel/bell and exact-pose return.
+- **Audio**: recorded Wikimedia Commons layers (abura-zemi chorus, minmin-zemi, wind + leaves, garden birds, hototogisu, uguise) in Ogg/MP3 with seamless loops, layered over synthesized cicadas, wind, spatial pole/vending hums, footsteps, and the memory mix (re-balanced in a headed browser: ambient −18.97 dBFS RMS, memory −25.12 dBFS RMS); live capture in `docs/audio/scene01_soundscape.webm`; graceful synth-only fallback if files fail.
+- **Asset library**: 25 scanned CC0 PBR texture sets, **18** optimised GLB model slots with LODs (Meshopt + WebP + meshoptimizer simplification), lazy-loading material library with shared textures & disposal, model library with instancing helpers & safe material variants, 6 lighting presets, production-tested architecture kit (block walls, House C and filler houses built with kit components), and a live showcase at `library.html`.
 
 ---
 
@@ -85,11 +86,11 @@ Per the brief, the world is built as one vertical slice at a time. **Milestone 1
 | Module / asset | Location | What it gives later scenes |
 |---|---|---|
 | Scanned PBR texture sets (25) | `public/assets/textures/` + `manifest.json` | Asphalt, concrete, block wall, plaster, roof tiles, timber, bark, soil, grass, gravel, corrugated iron, painted/rusty metal, linen — each with scanned physical tile size |
-| Optimised models (16 slots, multi-LOD) | `public/assets/models/` + `manifest.json` | Trees, grass/ferns/shrubs, potted plants, rice, bamboo, plastic stool (Poly Haven CC0; Asia 3D Assets CC BY 4.0) |
+| Optimised models (18 slots, multi-LOD) | `public/assets/models/` + `manifest.json` | Broadleaf trees, conifers, pines, grass/ferns/shrubs, potted plants, rice, bamboo, plastic stool (Poly Haven CC0; Asia 3D Assets CC BY 4.0) |
 | Material library | `src/library/materials.js` | `Materials.get(id, opts)` / `Materials.clone()` — UVs in metres, cached MeshStandardMaterials, fallbacks |
 | Model library | `src/library/models.js` | `Models.loadModel(slot, lod)` / `Models.instantiate()` with Meshopt + Draco + WebP |
 | Lighting presets | `src/library/environment.js` | Six atmosphere presets driving sky, sun, IBL, fog, exposure and post |
-| Architecture kit | `src/library/architecture.js` | `buildBlockWall`, `buildKawaraRoof`, `buildSlidingWindow`, `buildSlidingDoor`, `buildEngawa`, `buildRainGutter`, `buildCorrugatedAwning`, `buildEaveRafters` |
+| Architecture kit | `src/library/architecture.js` | `buildBlockWall`, `buildPlasterWall`, `buildGableWall`, `buildKawaraRoof`, `buildSlidingWindow`, `buildSlidingDoor`, `buildEngawa`, `buildRainGutter`, `buildCorrugatedAwning`, `buildEaveRafters`, `wallCollider` — production-used for Scene 01 walls, House C and filler houses |
 | Showcase | `library.html`, `src/library/showcase.js` | Live gallery: material swatches, model turntable/LODs, kit test façade, wind grove, lighting switcher |
 | Recorded audio (6 layers) | `public/assets/audio/` + `manifest.json` | Loop/one-shot environmental layers with source/licence metadata |
 | Documentation | `docs/07-asset-library.md`, `src/library/README.md` | APIs, LOD tables, presets, texel-density standard, pipeline commands, how new scenes consume the library |
@@ -107,7 +108,7 @@ F:\tshdworld
 ├─ package.json / vite.config.js
 ├─ public/
 │  ├─ assets/textures/         25 scanned Poly Haven PBR sets + manifest.json + meta.json
-│  ├─ assets/models/           16 optimised GLB slots (LOD0/1/2) + manifest.json
+│  ├─ assets/models/           18 optimised GLB slots (LOD0/1/2) + manifest.json
 │  ├─ assets/audio/            6 recorded layers (ogg + mp3) + manifest.json
 │  └─ libs/draco/              DRACOLoader decoder files
 ├─ src/
@@ -142,7 +143,10 @@ F:\tshdworld
 │  ├─ assets/fetch_assets.mjs      download curated CC0 / CC-BY sources
 │  ├─ assets/optimize_models.mjs   LOD simplification, WebP, Meshopt, manifests, textures publish
 │  ├─ shoot.mjs                    gameplay screenshots + FPS/console capture + memory cycle
-│  ├─ closeups.mjs                 close-up quality review capture (45 stills + raw mode)
+│  ├─ closeups.mjs                 close-up quality review capture (49 stills incl. fp eye-level set + raw mode)
+│  ├─ perf.mjs                     vsync FPS + GPU frame time (EXT_disjoint_timer_query_webgl2) → docs/performance.json
+│  ├─ audio_capture.mjs            headed-browser audio verification + RMS + WebM capture → docs/audio/
+│  ├─ library_check.mjs            lazy load / texture sharing / safe variants / instancing / disposal checks
 │  ├─ qa.mjs                       audio / pointer-lock / movement / skip-memory checks
 │  └─ walkthrough.mjs              records docs/walkthrough.webm
 └─ docs/
@@ -153,7 +157,10 @@ F:\tshdworld
    ├─ 08-upgrade-report.md   upgrade QA log, defects fixed, performance, limits
    ├─ licenses/              ATTRIBUTION.md, AUDIO_ATTRIBUTION.md, CC texts
    ├─ screenshots/           gameplay / memory stills from the production build
-   ├─ closeups/              45 close-up QA stills + 13 post-off (_raw) comparisons
+   ├─ closeups/              49 close-up QA stills (incl. 9 first-person eye-level) + 23 post-off (_raw) comparisons + memory raw
+   ├─ audio/                 scene01_soundscape.webm (live headed-browser capture) + audio_capture.json
+   ├─ performance.json       GPU frame-time + vsync + renderer stats per viewport
+   ├─ library_check.json     runtime verification of lazy load / disposal / instancing / variants
    └─ walkthrough.webm       uninterrupted browser walkthrough (1:09, video only)
 ```
 
@@ -164,13 +171,15 @@ F:\tshdworld
 | Check | Result |
 |---|---|
 | Build | `vite build` passes; main app + library showcase entries |
-| Frame rate — 1600×900 DPR 1 / 1920×1080 DPR 1 / 1600×900 DPR 1.5 | **60.0 / 60.1 / 60.1 fps** wide view; **60.0 fps** during memory (vsync-capped) |
-| Wide view | 822 draw calls, 3.58 M triangles incl. shadow pass, 269 textures, 506 geometries, 59 programs |
+| Frame rate — 1600×900 DPR 1 / 1920×1080 DPR 1 / 1600×900 DPR 1.5 | **60.01 / 60.14 / 60.03 fps** wide view; **60.0–60.2 fps** during memory (vsync-capped) — see `docs/performance.json` |
+| GPU frame time (EXT_disjoint_timer_query_webgl2, full render call) | median **6.13 ms** @1600×900 (post off 5.34 ms), **6.33 ms** @1920×1080, **6.60 ms** @DPR 1.5; bicycle 6.11–6.33 ms; memory 6.42–7.09 ms → ≈142–163 fps headroom at 60 Hz |
+| Wide view | 921 draw calls, 4.52 M triangles incl. shadow pass, 334 textures, 537 geometries; library 20/25 sets, 60 base maps, 141 transform variants, 847.8 MB unique-source GPU estimate |
 | Console errors / warnings | 0 in closeups, shoot, click-start, QA and library showcase runs |
 | Bicycle memory | prompt → E → memory → return with exact saved pose; Space skip works |
-| Audio | AudioContext running @ 48 kHz; 6 recorded layers loaded (Ogg/MP3 fallback tested); measured RMS/peak in `docs/licenses/AUDIO_ATTRIBUTION.md` |
-| Close-up QA | `docs/closeups/` (45 + 13 raw), `node tools/closeups.mjs all` |
-| Walkthrough | `docs/walkthrough.webm` — 1:09.04, 1280×720 VP9, 23.5 MB, prompt true, final state playing |
+| Audio (headed Chromium, real output) | AudioContext running @ 48 kHz, baseLatency 0.01 s, outputLatency 0.04 s, 6/6 recorded layers; ambient RMS −18.97 dBFS / peak −4.59 dBFS, memory RMS −25.12 dBFS / peak −10.71 dBFS; live capture `docs/audio/scene01_soundscape.webm` |
+| Library runtime checks | `node tools/library_check.mjs` → `docs/library_check.json` (lazy load/dispose, shared textures, variant cache, safe variants, instancing, disposal; issues []) |
+| Close-up QA | `docs/closeups/` (49 stills incl. 9 first-person eye-level + 23 raw + memory raw), `node tools/closeups.mjs all` |
+| Walkthrough | `docs/walkthrough.webm` — 1:09.20, 1280×720 VP9, 23.2 MB, prompt true, final state playing |
 
 Full details and honest limits: `docs/08-upgrade-report.md`.
 
@@ -178,7 +187,7 @@ Full details and honest limits: `docs/08-upgrade-report.md`.
 
 ## Licence & attribution
 
-- **Poly Haven** textures (25) and models (12): CC0 1.0 (credited voluntarily; sources in `public/assets/*/manifest.json`).
+- **Poly Haven** textures (25) and models (14): CC0 1.0 (credited voluntarily; sources in `public/assets/*/manifest.json`).
 - **"Asia 3D Assets" by PandhuWibowo** — https://github.com/PandhuWibowo/asia-3d-assets — licensed under **CC BY 4.0**; used models `rice_growing`, `rice_plants`, `bamboo_clump`, `plastic_stool` (hero web GLBs), converted/optimised (simplification, quantisation, meshopt compression) with no visual redesign. Attribution is shown in the app's start screen, help panel and `docs/licenses/ATTRIBUTION.md`.
 - **Recorded audio**: Wikimedia Commons files under CC BY 2.1 JP, CC BY-SA 4.0 and public domain — per-file authors, licences, edits and measurements in `docs/licenses/AUDIO_ATTRIBUTION.md`.
 - **Design brief and characters**: the project author. Built with Three.js (MIT), Vite (MIT), Playwright (Apache-2.0), gltf-transform (MIT); UI fonts via Google Fonts (OFL, optional network stylesheet with local fallbacks).

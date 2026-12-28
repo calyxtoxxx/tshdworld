@@ -1,0 +1,61 @@
+{
+  "generated": "2026-12-28T21:39:44.524Z",
+  "mode": "headed (visible Chromium window, real audio output)",
+  "phases": {
+    "ambient": {
+      "blocks": 146,
+      "rmsDb": -18.97,
+      "peakDb": -4.59
+    },
+    "memoryState": "memory",
+    "memory": {
+      "blocks": 130,
+      "rmsDb": -25.12,
+      "peakDb": -10.71
+    }
+  },
+  "issues": [],
+  "boot": {
+    "state": "playing",
+    "isRunning": true,
+    "ctxState": "running",
+    "sampleRate": 48000,
+    "baseLatency": 0.01,
+    "outputLatency": 0.04,
+    "recorded": {
+      "state": "ready",
+      "loaded": 6,
+      "failed": 0,
+      "layers": [
+        "cicada_chorus",
+        "cicada_minmin",
+        "wind_leaves",
+        "breeze_birds"
+      ],
+      "synthMix": null
+    },
+    "sinkId": null
+  },
+  "promptVisible": true,
+  "recording": {
+    "file": "docs/audio/scene01_soundscape.webm",
+    "bytes": 566781,
+    "mime": "audio/webm"
+  },
+  "final": {
+    "isRunning": true,
+    "recorded": {
+      "state": "ready",
+      "loaded": 6,
+      "failed": 0,
+      "layers": [
+        "cicada_chorus",
+        "cicada_minmin",
+        "wind_leaves",
+        "breeze_birds"
+      ],
+      "synthMix": null
+    },
+    "state": "pausedReturn"
+  }
+}

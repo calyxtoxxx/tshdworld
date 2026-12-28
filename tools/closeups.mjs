@@ -55,7 +55,7 @@ const SHOTS = [
   ['bike', '28_bike_drivetrain', [bikeX + 0.9, 0.55, bikeZ + 0.6, bikeX + 0.15, 0.38, bikeZ + 0.25]],
   ['bike', '29_bike_basket', [bikeX + 0.8, 1.15, bikeZ - 1.2, bikeX + 0.2, 0.95, bikeZ - 0.35]],
   // --- vegetation
-  ['veg', '30_canopy_leaves', [roadX(17) - 1.8, 2.4, 17.5, roadX(17) - 4.5, 6.0, 15.5]],
+  ['veg', '30_canopy_leaves', [roadX(10.2) + 0.6, 1.62, 10.8, roadX(8.6) - 4.6, 5.6, 8.4]],
   ['veg', '31_trunk_base', [roadX(28.2) - 2.1, 2.2, 28.6, roadX(30.25) - 5.5, 2.0, 30.25]],
   ['veg', '32_roadside_grass', [roadX(26) + 1.3, 0.8, 26.5, roadX(25) + 2.85, 0.25, 25]],
   ['veg', '33_rice_edge', [roadX(-20) + 1.6, 1.2, -19, roadX(-22) + 5.6, 0.3, -22]],
@@ -68,6 +68,16 @@ const SHOTS = [
   // --- water
   ['water', '39_paddy_water', [roadX(-44) + 2.2, 1.15, -43.5, roadX(-45) + 7.0, -0.05, -45.5]],
   ['water', '40_irrigation_channel', [roadX(-29) + 2.2, 0.9, -28.2, roadX(-30.5) + 3.8, -0.25, -30.5]],
+  // --- actual first-person eye-height comparisons (1.62 m eye level, natural walking distances) ---
+  ['fp', '51_fp_bicycle', [bikeX + 1.75, 1.62, bikeZ + 1.75, bikeX + 0.2, 0.78, bikeZ]],
+  ['fp', '52_fp_block_wall', [roadX(22) - 1.1, 1.62, 22.6, roadX(21.4) - 2.9, 1.05, 21.4]],
+  ['fp', '53_fp_shop', [roadX(-1.5) + 1.0, 1.62, 1.4, roadX(-2.2) + 6.0, 1.85, -2.2]],
+  ['fp', '54_fp_vending', [roadX(10.4) + 1.35, 1.62, 10.7, roadX(10.4) + 3.62, 1.15, 10.4]],
+  ['fp', '55_fp_canopy', [roadX(9.0) + 0.5, 1.62, 11.2, roadX(8.6) - 4.2, 5.4, 8.6]],
+  ['fp', '56_fp_houseC', [roadX(-34) + 0.8, 1.62, -32.0, roadX(-38) - 8.2, 2.0, -38]],
+  ['fp', '57_fp_gutter', [roadX(16) + 1.2, 1.62, 16.9, roadX(15) - 1.9, 0.0, 15.2]],
+  ['fp', '58_fp_garden', [roadX(-20) - 2.1, 1.62, -18.6, roadX(-22) - 14.5, 2.6, -22.5]],
+  ['fp', '59_fp_houseA', [roadX(16.5) + 1.2, 1.62, 16.2, roadX(19.5) - 6.2, 2.5, 19.5]],
 ];
 
 let server = null;
@@ -116,6 +126,11 @@ try {
     await page.keyboard.press('e');
     await wait(4200); await page.screenshot({ path: path.join(outDir, '41_memory_early.png') });
     await wait(4500); await page.screenshot({ path: path.join(outDir, '42_memory_mid.png') });
+    if (groupArg === 'all' || groupArg === 'memory') {
+      await page.evaluate(() => window.__TSHD__.setPost(false)); await wait(350);
+      await page.screenshot({ path: path.join(outDir, '42_memory_mid_raw.png') });
+      await page.evaluate(() => window.__TSHD__.setPost(true)); await wait(250);
+    }
     await wait(4200); await page.screenshot({ path: path.join(outDir, '43_memory_late.png') });
     await page.waitForFunction(() => window.__TSHD__.state === 'pausedReturn', null, { timeout: 45000 });
     await wait(900); await page.screenshot({ path: path.join(outDir, '44_return_empty_road.png') });

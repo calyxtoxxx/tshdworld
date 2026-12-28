@@ -46,7 +46,52 @@ let labelTimer = 0, toastTimer = 0;
 let audioStarted = false, soundMuted = false;
 let freeCam = null;        // {x,y,z,tx,ty,tz} overrides player camera for QA/close-up inspection
 let postEnabled = true;    // debug: false renders the raw scene without post-processing
+// Optional GPU frame timer (EXT_disjoint_timer_query_webgl2) used by tools/perf.mjs. No cost when inactive.
+const gpu = { supported: false, active: false, ext: null, gl: null, inFlight: [], samples: [], capacity: 180 };
 let attractPose = { z: 34.5, t: 0 };
+
+// ---------------------------------------------------------------------------
+// GPU frame timer (EXT_disjoint_timer_query_webgl2). Measures the GPU time of the whole frame
+// (shadow maps + scene + post chain) between begin/end queries around the render call.
+// ---------------------------------------------------------------------------
+function initGpuTimer() {
+  try {
+    const gl = renderer.getContext();
+    const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    gpu.gl = gl; gpu.ext = ext; gpu.supported = !!ext;
+  } catch (e) { gpu.supported = false; }
+}
+function gpuBegin() {
+  if (!gpu.supported || !gpu.active) return;
+  try {
+    const gl = gpu.gl, ext = gpu.ext;
+    const q = gl.createQuery();
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, q);   // WebGL2: beginQuery/endQuery are core GL methods; ext supplies constants only
+    gpu._current = q;
+  } catch (e) { gpu._current = null; }
+}
+function gpuEnd() {
+  if (!gpu.supported || !gpu._current) return;
+  try { gpu.gl.endQuery(gpu.ext.TIME_ELAPSED_EXT); } catch (e) { /* ignore */ }
+}
+function gpuPoll() {
+  if (!gpu.supported) return;
+  try {
+    const gl = gpu.gl, ext = gpu.ext;
+    if (gpu._current) { gpu.inFlight.push(gpu._current); gpu._current = null; }
+    const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+    while (gpu.inFlight.length) {
+      const q = gpu.inFlight[0];
+      if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+      gpu.inFlight.shift();
+      if (!disjoint) {
+        const ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
+        if (Number.isFinite(ms) && ms > 0) { gpu.samples.push(ms); if (gpu.samples.length > gpu.capacity) gpu.samples.shift(); }
+      }
+      gl.deleteQuery(q);
+    }
+  } catch (e) { /* ignore */ }
+}
 
 // ---------------------------------------------------------------------------
 // boot
@@ -68,11 +113,12 @@ async function boot() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.info.autoReset = false;
   setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
+  initGpuTimer();
 
   // scanned PBR material library + optimised model library
   dom.btnStart.textContent = 'Loading — scanned materials & models…';
   await nextFrame();
-  try { await Materials.load({ anisotropy: renderer.capabilities.getMaxAnisotropy() }); } catch (e) { console.warn('materials library unavailable, using procedural fallbacks', e); }
+  try { await Materials.load({ anisotropy: renderer.capabilities.getMaxAnisotropy(), preload: 'scene01' }); } catch (e) { console.warn('materials library unavailable, using procedural fallbacks', e); }
   try { await Models.load(); } catch (e) { console.warn('model library unavailable', e); }
   dom.loadbar.style.width = '8%';
 
@@ -497,11 +543,14 @@ function step(dt, t) {
   }
 
   renderer.info.reset();
+  gpuBegin();
   if (postfx && postEnabled) {
     postfx.render(t, dt, { memory: memBlend, flash: flashNow, heat: state === 'memory' ? 0.75 : 1.0 });
   } else {
     renderer.render(scene, camera);
   }
+  gpuEnd();
+  gpuPoll();
 }
 
 function onResize() {
@@ -569,11 +618,20 @@ window.__TSHD__ = {
       programs: renderer && renderer.info.programs ? renderer.info.programs.length : 0,
       pixelRatio: renderer ? renderer.getPixelRatio() : 1,
       size: [window.innerWidth, window.innerHeight],
-      library: { textures: Materials.stats.textures, textureMB: +(Materials.stats.bytes / 1048576).toFixed(1) },
+      library: { setsLoaded: Materials.stats.setsLoaded, setsTotal: Materials.stats.setsTotal, baseMaps: Materials.stats.baseMaps, cpuTextures: Materials.stats.cpuTextures, variants: Materials.stats.variants, sourceMB: +(Materials.stats.bytes / 1048576).toFixed(1), gpuEstimateMB: Materials.stats.gpuEstimateMB, modelsLoaded: Models.stats.loadedModels, modelVariants: Models.stats.variants },
     };
   },
   get camera() { return camera; },
   get modules() { return { sky, terrain, buildings, props, vegetation, bike, memory, controller, postfx, audio }; },
   setFade(opacity, color) { dom.fade.style.transitionDuration = '0ms'; if (color) dom.fade.style.background = color; dom.fade.style.opacity = String(opacity); },
   get library() { return { materials: Materials, models: Models }; },
+  gpuProfile(on = true) { gpu.active = !!on; gpu.samples.length = 0; return gpu.supported; },
+  gpuStats() {
+    const s = gpu.samples.slice().sort((a, b) => a - b);
+    const n = s.length;
+    if (!n) return { supported: gpu.supported, samples: 0 };
+    const avg = s.reduce((a, b) => a + b, 0) / n;
+    const q = (p) => s[Math.min(n - 1, Math.floor(p * (n - 1)))];
+    return { supported: true, samples: n, avgMs: +avg.toFixed(2), medianMs: +q(0.5).toFixed(2), p95Ms: +q(0.95).toFixed(2), minMs: +s[0].toFixed(2), maxMs: +s[n - 1].toFixed(2), impliedFpsAtMedian: +(1000 / q(0.5)).toFixed(1) };
+  },
 };
