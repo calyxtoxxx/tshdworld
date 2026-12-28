@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="The Summer We Left Behind — an immersive photorealistic memory world. Scene 01: The Village Entrance." />
+    <title>The Summer We Left Behind</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a2a33'/%3E%3Ccircle cx='44' cy='20' r='9' fill='%23f3d9ac'/%3E%3Cpath d='M0 46c14-8 24-8 36-2s18 6 28 2v18H0z' fill='%233c5a44'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="First-person view of a Japanese countryside village road"></canvas>
+
+    <!-- gameplay HUD -->
+    <div id="hud" class="hidden" aria-hidden="true">
+      <div id="reticle"><span></span></div>
+      <div id="prompt" class="hidden"><kbd>E</kbd><span id="prompt-text">Examine</span></div>
+      <div id="place-label">
+        <span class="pl-kicker">Scene 01</span>
+        <span class="pl-title">The Village Entrance</span>
+        <span class="pl-sub">Midsummer &nbsp;·&nbsp; afternoon</span>
+      </div>
+      <div id="toast" class="hidden"></div>
+      <div id="hud-help">WASD move · Shift faster · E examine · M sound · H help</div>
+    </div>
+
+    <!-- cinematic memory overlay -->
+    <div id="cinema" class="hidden" aria-hidden="true">
+      <div class="bar top"></div>
+      <div class="bar bottom"></div>
+      <div id="memory-title">
+        <span class="mt-kicker">A memory</span>
+        <span class="mt-name">Riding Home</span>
+        <span class="mt-sub">Summer &nbsp;·&nbsp; the road home</span>
+      </div>
+      <div id="subtitle"></div>
+      <div id="skip-hint"><kbd>Space</kbd> skip memory</div>
+      <div id="mem-progress"><i></i></div>
+    </div>
+
+    <!-- fade layer for memory transitions -->
+    <div id="fade"></div>
+
+    <!-- start / loading screen -->
+    <div id="start-screen">
+      <div class="start-inner">
+        <p class="kicker">An immersive memory world</p>
+        <h1>The Summer<br /><em>We Left Behind</em></h1>
+        <p class="tagline">
+          A quiet Japanese countryside, midsummer. The heat has not moved on.<br />
+          Everyone else has. The things they left behind still remember.
+        </p>
+        <div class="start-actions">
+          <button id="btn-start" disabled>Loading the village…</button>
+          <div id="loadbar"><i></i></div>
+        </div>
+        <div class="controls-hint">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
+          <span><kbd>Mouse</kbd> look</span>
+          <span><kbd>Shift</kbd> brisk walk</span>
+          <span><kbd>E</kbd> examine</span>
+          <span><kbd>Esc</kbd> pause</span>
+        </div>
+        <p class="credit">Scene 01 · The Village Entrance &nbsp;—&nbsp; vertical slice &nbsp;·&nbsp; headphones recommended</p>
+      </div>
+    </div>
+
+    <!-- pause / return overlay -->
+    <div id="pause-screen" class="hidden">
+      <div class="pause-inner">
+        <p class="kicker" id="pause-kicker">Paused</p>
+        <h2 id="pause-title">The road waits.</h2>
+        <p id="pause-text">Click anywhere to keep walking.</p>
+        <div class="controls-hint">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
+          <span><kbd>Mouse</kbd> look</span>
+          <span><kbd>E</kbd> examine</span>
+          <span><kbd>M</kbd> sound</span>
+          <span><kbd>H</kbd> help</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="resume-hint" class="hidden">Click to keep walking</div>
+
+    <!-- help panel -->
+    <div id="help-panel" class="hidden">
+      <h3>How to walk</h3>
+      <ul>
+        <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> — walk along the road</li>
+        <li><kbd>Mouse</kbd> — look around</li>
+        <li><kbd>Shift</kbd> — walk faster</li>
+        <li><kbd>E</kbd> — examine an object when the prompt appears</li>
+        <li><kbd>Space</kbd> — skip a memory</li>
+        <li><kbd>M</kbd> — mute / unmute sound &nbsp; <kbd>H</kbd> — close this panel</li>
+      </ul>
+      <p>There is no checklist. Walk down the road. When something catches your eye, look at it.</p>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
