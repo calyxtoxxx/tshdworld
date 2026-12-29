@@ -892,19 +892,15 @@ export async function createVegetation(scene) {
     { z: -26.8, lat: -30.4, h: 7.6,  R: 3.5, warm: 0.25, wide: true },
     { z: -33.2, lat: -33.6, h: 11.8, R: 4.7, warm: -0.3, tall: true },                 // emergent (~12 m)
     { z: -41.2, lat: -32.4, h: 9.4,  R: 4.0, warm: 0.15, lean: 0.9, leanAng: 2.8 },
-    { z: -57.4, lat: -32.8, h: 10.0, R: 4.2, warm: -0.1, wide: true },
-    { z: -49.2, lat: -35.4, h: 10.8, R: 4.5, warm: 0.0,  tall: true },                 // far layer (lat < -34)
-    { z: -61.8, lat: -38.6, h: 11.4, R: 4.6, warm: -0.25, irr: 0.36 },                 // far layer, emergent
+    // (R5) three mid-row card trees in the House C vista cone (z -57.4/-49.2/-61.8) replaced by 3D scanned LODs;
+    // see "House C vista backdrop" in scannedTrees.
     // -- back row (lat -41..-46, far layer, no shadows)
     { z: 33.6,  lat: -43.0, h: 11.8, R: 4.8, warm: -0.2, tall: true },                 // emergent (~12 m)
     { z: 20.6,  lat: -41.0, h: 10.0, R: 4.3, warm: 0.15, wide: true },
     { z: 9.2,   lat: -44.2, h: 11.0, R: 4.6, warm: -0.1, lean: 1.4, leanAng: 0.2 },
     { z: -3.2,  lat: -41.2, h: 10.4, R: 4.4, warm: 0.1,  tall: true },
     { z: -15.4, lat: -44.8, h: 11.6, R: 4.7, warm: -0.25, wide: true },
-    { z: -28.4, lat: -43.4, h: 10.2, R: 4.4, warm: 0.2,  irr: 0.4 },
-    { z: -44.6, lat: -44.2, h: 11.2, R: 4.6, warm: -0.1, tall: true },
-    { z: -54.2, lat: -42.4, h: 10.4, R: 4.4, warm: 0.05, lean: 1.2, leanAng: 2.8 },
-    { z: -63.4, lat: -45.6, h: 11.6, R: 4.8, warm: -0.2, wide: true },
+    // (R5) four back-row card trees in the House C vista cone (z -28.4/-44.6/-54.2/-63.4) replaced by 3D scanned LODs.
   ].map((t) => ({ tr: 0.23 + t.R * 0.013, cardSize: 1.78, density: 0.8, dark: 0.96, ...t }));
   // Right background belt beyond the paddies (lat 57..74, z -76..+40), far layer, plus trees around the distant filler houses.
   const rightBelt = [
@@ -1063,6 +1059,16 @@ export async function createVegetation(scene) {
     { slot: 'tree_akamatsu', lod: 2, z: -8.5,  lat: -20.5, s: 0.55, yaw: 5.0,  y: -0.04 },
     { slot: 'tree_sakura',   lod: 2, z: 23.0,  lat: -17.2, s: 0.70, yaw: 2.2,  y: -0.04 },
     { slot: 'tree_sakura',   lod: 2, z: 7.5,   lat: -18.5, s: 0.75, yaw: 0.7,  y: -0.04 },
+    // --- (R5) House C vista backdrop: 7 LOD2 3D trees at the exact lat/z of the removed leftBelt card row entries
+    // visible from yardC_wide / yardC_from_wall. Mixed species/scale, 7.2-17 m apart, clear of existing scanned trunks
+    // (nearest existing scanned ≥5.8 m, House C/path/paddy footprints ≥9 m away, all on the west grass belt).
+    { slot: 'tree_keyaki',   lod: 2, z: -57.4, lat: -32.8, s: 1.55, yaw: 0.7,  y: -0.04 },   // was card z -57.4 lat -32.8 (mid row)
+    { slot: 'tree_sakura',   lod: 2, z: -49.2, lat: -35.4, s: 1.60, yaw: 2.8,  y: -0.04 },   // was card z -49.2 lat -35.4 (mid row)
+    { slot: 'fir_c',         lod: 2, z: -61.8, lat: -38.6, s: 0.95, yaw: 4.1,  y: 0 },       // was card z -61.8 lat -38.6 (mid row)
+    { slot: 'tree_akamatsu', lod: 2, z: -28.4, lat: -43.4, s: 1.05, yaw: 5.3,  y: -0.04 },   // was card z -28.4 lat -43.4 (back row)
+    { slot: 'tree_keyaki',   lod: 2, z: -44.6, lat: -44.2, s: 1.65, yaw: 1.9,  y: -0.04 },   // was card z -44.6 lat -44.2 (back row)
+    { slot: 'tree_sugi',     lod: 2, z: -54.2, lat: -42.4, s: 0.72, yaw: 3.6,  y: 0 },       // was card z -54.2 lat -42.4 (back row)
+    { slot: 'tree_sakura',   lod: 2, z: -63.4, lat: -45.6, s: 1.70, yaw: 0.4,  y: -0.04 },   // was card z -63.4 lat -45.6 (back row)
     // west / north-west backdrop behind House C garden (closes the pale horizon seen over the garden)
     { slot: 'tree_keyaki',   lod: 2, z: -44.5, lat: -22.5, s: 1.60, yaw: 1.6,  y: -0.04 },
     { slot: 'tree_sakura',   lod: 2, z: -49.5, lat: -19.0, s: 1.50, yaw: 3.9,  y: -0.04 },

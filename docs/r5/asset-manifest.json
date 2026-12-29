@@ -1,0 +1,614 @@
+{
+  "project": "TSHDWORLD",
+  "branch_baseline": "r4-hyperrealism @ 6d5aeaf53cd52ed6d4ec6fb4dd9e632cb94f8739",
+  "scope": "House C hero environment baseline (Scene 01, The Village Entrance): House C architecture, its yard/ground, surrounding botanical assets, garden props, materials, and reference/evidence inputs. Documentation only; no asset or application changes.",
+  "generated_on": "2026-12-30",
+  "assets": [
+    {
+      "name": "House C architectural shell (sand-plaster house, runtime kit mesh)",
+      "repo_path": "src/world/buildings.js",
+      "source": "project-generated (buildHouseC, architecture kit)",
+      "intended_use": "House C hero building: 9 x 7.5 m shell, 0.4 m plinth, 3.05 m wall top, gabled kawara roof, sliding door/windows, rain gutter, AC, broom, nameplate, stains/moss decals.",
+      "condition": "Observed in source on 2026-12-30: buildHouseC() at lines 1608-1700; placed via LANDMARKS.houseC at src/core/layout.js (z -38.0, lateral -12.5). R4 report documents architecture as 'Partial' with mostly R3 wall/window geometry; visual result not independently re-inspected in this pass (documented from docs/r4/06-performance-tests.md §4-5 and docs/r4/after/18_houseC_facade.png).",
+      "license": "project-generated (repo code); no third-party licence recorded for generated geometry",
+      "action": "improve",
+      "integration_status": "integrated (runtime procedural/kit mesh; not a standalone asset file)",
+      "evidence": [
+        "src/world/buildings.js",
+        "src/core/layout.js",
+        "docs/r4/after/18_houseC_facade.png",
+        "docs/r4/compare/08_18_houseC_facade.png",
+        "docs/r4/06-performance-tests.md"
+      ]
+    },
+    {
+      "name": "House C plaster material (plasterSand recipe)",
+      "repo_path": "src/world/buildings.js",
+      "source": "project-generated recipe using Poly Haven white_plaster_rough_01 (CC0-1.0)",
+      "intended_use": "Sand/ochre tinted plaster walls and gable ends of House C (mats.plasterSand).",
+      "condition": "Documented in source: libc('plasterSand', 'white_plaster_rough_01', { tile 2.1, tint 0xecd8b2, macro scale 0.34, moss 0.45, streak 0.60 }) at src/world/buildings.js line 876. R4 limitations state plaster imperfections/micro-geometry remain largely R3 (docs/r4/06-performance-tests.md §5 item 7); not independently inspected beyond source and existing R4 evidence captures.",
+      "license": "CC0-1.0 (Poly Haven white_plaster_rough_01); recipe project-generated",
+      "action": "improve",
+      "integration_status": "integrated (material recipe)",
+      "evidence": [
+        "src/world/buildings.js",
+        "public/assets/textures/white_plaster_rough_01",
+        "docs/r4/06-performance-tests.md"
+      ]
+    },
+    {
+      "name": "House C roof material — Roof Tiles 14",
+      "repo_path": "public/assets/textures/roof_tiles_14",
+      "source": "https://polyhaven.com/a/roof_tiles_14",
+      "intended_use": "Main/skirt/filler kawara-style roof material (mats.roofTile, 1.5 m tile) applied to House C gabled roof.",
+      "condition": "Documented in docs/r4/01-asset-quality-audit.md and docs/r4/04-assets-and-tools.md as adopted (irregular dark kawara scan, 2k, 1500x1500 mm). In source at src/world/buildings.js line 895 with normalScale 1.35 and macro moss/streak. R4 report: improves on grey_roof_tiles; no per-tile roof geometry was added (documented limitation). Not independently re-rendered this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active roof tile material)",
+      "evidence": [
+        "public/assets/textures/roof_tiles_14/diff.jpg",
+        "public/assets/textures/roof_tiles_14/meta.json",
+        "src/world/buildings.js",
+        "docs/r4/01-asset-quality-audit.md",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "House C structural/concrete base materials (brushed_concrete + concrete recipes)",
+      "repo_path": "public/assets/textures/brushed_concrete",
+      "source": "https://polyhaven.com/a/brushed_concrete",
+      "intended_use": "House C brushed-concrete plinth (mat concrete), entrance steps (concreteCap), gutters/plinth surfaces; concrete floor worn 001 supports concrete surfaces.",
+      "condition": "Documented retained (2k, 2500 mm, CC0) in docs/r4/01-asset-quality-audit.md texture register. Source buildHouseC uses mats.concrete for plinth and bin.add('concreteCap') for two entrance steps. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active material)",
+      "evidence": [
+        "public/assets/textures/brushed_concrete/diff.jpg",
+        "public/assets/textures/brushed_concrete/meta.json",
+        "src/world/buildings.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "House C timber trim materials (dark_wooden_planks, weathered_plank_siding recipes)",
+      "repo_path": "public/assets/textures/dark_wooden_planks",
+      "source": "https://polyhaven.com/a/dark_wooden_planks ; https://polyhaven.com/a/weathered_plank_siding",
+      "intended_use": "Corner posts, horizontal/top bands, gable tie/king post, fascia, soffit, rafters, window lattice (woodPost, woodDark, woodWarm, soffit uses dark_wooden_planks and weathered_plank_siding recipes).",
+      "condition": "Documented retained Poly Haven CC0 scans (2k) in docs/r4/01-asset-quality-audit.md. Recipes observed in src/world/buildings.js lines 909-917 and used inside buildHouseC. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active material recipes)",
+      "evidence": [
+        "public/assets/textures/dark_wooden_planks/diff.jpg",
+        "public/assets/textures/dark_wooden_planks/meta.json",
+        "public/assets/textures/weathered_plank_siding/diff.jpg",
+        "public/assets/textures/weathered_plank_siding/meta.json",
+        "src/world/buildings.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "House C retained R3 materials not active in final scene (worn_plaster_wall, grey_roof_tiles, grey_roof_tiles_02, gravel_road, roof_tiles, concrete_moss, japanese_wooden_wall)",
+      "repo_path": "public/assets/textures/worn_plaster_wall",
+      "source": "https://polyhaven.com/a/worn_plaster_wall ; https://polyhaven.com/a/grey_roof_tiles ; https://polyhaven.com/a/grey_roof_tiles_02 ; https://polyhaven.com/a/gravel_road ; https://polyhaven.com/a/roof_tiles ; https://polyhaven.com/a/concrete_moss ; https://polyhaven.com/a/japanese_wooden_wall",
+      "intended_use": "Library/texture sets retained from R3/R4 for other buildings or future use: worn plaster (Old plaster/far walls), grey roof tiles and roof_tiles (rejected roof alternatives), gravel_road (superseded path/patches), concrete_moss (kept in library, not applied), japanese_wooden_wall (wood wall material for other houses).",
+      "condition": "Documented in docs/r4/01-asset-quality-audit.md and docs/r4/04-assets-and-tools.md: gravel_road rejected (terracotta paths), roof_tiles rejected (beige clay), concrete_moss kept in library not yet applied, grey_roof_tiles replaced by roof_tiles_14. Not House C-final active except where shared recipes select them; not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "verify",
+      "integration_status": "library retained; not active on House C final baseline except shared non-House-C recipes",
+      "evidence": [
+        "public/assets/textures/worn_plaster_wall/meta.json",
+        "public/assets/textures/grey_roof_tiles/meta.json",
+        "public/assets/textures/grey_roof_tiles_02/meta.json",
+        "public/assets/textures/gravel_road/meta.json",
+        "public/assets/textures/roof_tiles/meta.json",
+        "public/assets/textures/concrete_moss/meta.json",
+        "public/assets/textures/japanese_wooden_wall/meta.json",
+        "docs/r4/01-asset-quality-audit.md",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "Yard displaced ground mesh and multi-layer PBR splat shader",
+      "repo_path": "src/world/yard.js",
+      "source": "project-generated (createYardGround)",
+      "intended_use": "Replaces R3 flat alpha decals with an 8,601-vertex displaced mesh over lat -27.5..-3.25 m, z -57.5..41.5 m covering House C yard; blends grass / soil / gravel / leaf litter / dry grass with world-space noise-warped splat.",
+      "condition": "Observed in source on 2026-12-30: createYardGround(), latMin/latMax/zTop/zBot, 5-layer blend, 13 texture units, 182x46 grid. R4 docs report the mesh and House C gravel apron/soil/path/garden plot story as integrated and visually 'Pass' in docs/r4/06-performance-tests.md §4; no independent rendering performed in this pass.",
+      "license": "project-generated (repo code)",
+      "action": "retain",
+      "integration_status": "integrated (runtime procedural mesh + custom ShaderMaterial)",
+      "evidence": [
+        "src/world/yard.js",
+        "docs/r4/after/61_yardC_ground.png",
+        "docs/r4/after/65_ground_transition.png",
+        "docs/r4/compare/15_61_yardC_ground.png",
+        "docs/r4/06-performance-tests.md"
+      ]
+    },
+    {
+      "name": "Yard ground splat map (1024x1024 RGBA)",
+      "repo_path": "public/assets/yard_ground_splat.png",
+      "source": "project-generated by tools/r4/build_yard_splat.mjs",
+      "intended_use": "World-space mask driving soil/gravel/litter/dry layers for House C yard and house-side corridor.",
+      "condition": "Path exists; generation script tools/r4/build_yard_splat.mjs exists. Documented in docs/r4/R4-REPORT.md §4 and docs/r4/04-assets-and-tools.md as 1024² RGBA deterministic procedural image; preview at docs/r4/yard_splat_preview.png. Not independently regenerated or pixel-inspected in this pass.",
+      "license": "project-generated (CC0 per project convention; deterministic procedural image)",
+      "action": "retain",
+      "integration_status": "integrated (loaded by src/world/yard.js)",
+      "evidence": [
+        "public/assets/yard_ground_splat.png",
+        "tools/r4/build_yard_splat.mjs",
+        "docs/r4/yard_splat_preview.png",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "Yard PBR layer — grass_ground",
+      "repo_path": "public/assets/textures/grass_ground",
+      "source": "https://polyhaven.com/a/grass_ground",
+      "intended_use": "Base grass layer in the yard splat shader (diff, nor_gl, arm), also base meadow recipe.",
+      "condition": "Documented in textures manifest (2k, 2510 mm, CC0-1.0); referenced in src/world/yard.js NEED list and uMapGrass/uNorGrass/uArmGrass. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active splat layer)",
+      "evidence": [
+        "public/assets/textures/grass_ground/diff.jpg",
+        "public/assets/textures/grass_ground/meta.json",
+        "src/world/yard.js",
+        "public/assets/textures/manifest.json"
+      ]
+    },
+    {
+      "name": "Yard PBR layer — brown_mud_leaves_01",
+      "repo_path": "public/assets/textures/brown_mud_leaves_01",
+      "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+      "intended_use": "Soil/bare-earth layer of yard splat (warm-tinted in shader), including House C foundation earth and kitchen garden narrative.",
+      "condition": "Documented as adopted in docs/r4/04-assets-and-tools.md and textures manifest (2k, 1300 mm, CC0). Source: src/world/yard.js uMapSoil/uArmSoil. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active splat layer)",
+      "evidence": [
+        "public/assets/textures/brown_mud_leaves_01/diff.jpg",
+        "public/assets/textures/brown_mud_leaves_01/meta.json",
+        "src/world/yard.js",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "Yard PBR layer — gravel_ground_01",
+      "repo_path": "public/assets/textures/gravel_ground_01",
+      "source": "https://polyhaven.com/a/gravel_ground_01",
+      "intended_use": "Pale sandy gravel layer: House C eave drip-line/apron, entrance path and garden approach path.",
+      "condition": "Documented adopted in docs/r4/04-assets-and-tools.md and docs/r4/01-asset-quality-audit.md; manifest 2k, 3000 mm, CC0. Source: src/world/yard.js uMapGravel with tile 1.75. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active splat layer)",
+      "evidence": [
+        "public/assets/textures/gravel_ground_01/diff.jpg",
+        "public/assets/textures/gravel_ground_01/meta.json",
+        "src/world/yard.js",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "Yard PBR layer — forest_leaves_04",
+      "repo_path": "public/assets/textures/forest_leaves_04",
+      "source": "https://polyhaven.com/a/forest_leaves_04",
+      "intended_use": "Leaf-litter layer under trees/bamboo and garden edges in House C yard.",
+      "condition": "Documented adopted in docs/r4/04-assets-and-tools.md; manifest 2k, 1500 mm, CC0. Source: src/world/yard.js uMapLitter/uNorLitter/uArmLitter. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active splat layer)",
+      "evidence": [
+        "public/assets/textures/forest_leaves_04/diff.jpg",
+        "public/assets/textures/forest_leaves_04/meta.json",
+        "src/world/yard.js",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "Yard PBR layer — grass_path_3",
+      "repo_path": "public/assets/textures/grass_path_3",
+      "source": "https://polyhaven.com/a/grass_path_3",
+      "intended_use": "Dry/worn grass layer on sunny patches in the House C yard.",
+      "condition": "Documented adopted in docs/r4/04-assets-and-tools.md; manifest 1k, 1000 mm, CC0. Source: src/world/yard.js uMapDry/uTileDry. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (active splat layer)",
+      "evidence": [
+        "public/assets/textures/grass_path_3/diff.jpg",
+        "public/assets/textures/grass_path_3/meta.json",
+        "src/world/yard.js",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "House C ground dressing / yard story (runtime grounds.js)",
+      "repo_path": "src/world/grounds.js",
+      "source": "project-generated (buildGrounds / addStonePath / kitchen garden / props)",
+      "intended_use": "House C yard narrative: foundation earth, eave gravel, entrance/garden approach/stone paths, lawn/moss/dry patches, kitchen garden plot with plank fence and crops, firewood stack, scanned garden props.",
+      "condition": "Observed in source on 2026-12-30: grounds.js references yardGroundHeight from yard.js, House C plot bounds z -45.25..-43.05, lat -11.55..-7.95, stone paths at lines 280-286, scanned props at lines ~707-795. Patch helpers addPatch/addPatchW are documented no-ops now (decal blobs retired). Not independently rendered in this pass.",
+      "license": "project-generated (repo code)",
+      "action": "retain",
+      "integration_status": "integrated (runtime procedural dressing)",
+      "evidence": [
+        "src/world/grounds.js",
+        "src/world/yard.js",
+        "docs/r4/R4-REPORT.md",
+        "docs/r4/06-performance-tests.md",
+        "docs/r4/compare/16_62_yardC_garden.png"
+      ]
+    },
+    {
+      "name": "Scanned stepping stones / loose garden stones — rock_09 (flagstone slabs)",
+      "repo_path": "public/assets/models/rock_09",
+      "source": "https://polyhaven.com/a/rock_09",
+      "intended_use": "Flattened/stretched scanned rock slabs as House C entrance, garden approach and pine-path stepping stones (LOD1, ~12.4k/5.5k tris).",
+      "condition": "Documented in docs/r4/01-asset-quality-audit.md and docs/r4/04-assets-and-tools.md as adopted/repurposed (original 7x14x3 cm scan scaled ~4.4x, embedded); manifest has lod0 12416 / lod1 5500 tris, CC0. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (instanced via grounds.js addStonePath)",
+      "evidence": [
+        "public/assets/models/rock_09/rock_09_lod1.glb",
+        "public/assets/models/rock_09/meta.json",
+        "public/assets/models/manifest.json",
+        "src/world/grounds.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "Scanned chunky stones — rock_07",
+      "repo_path": "public/assets/models/rock_07",
+      "source": "https://polyhaven.com/a/rock_07",
+      "intended_use": "Squashed/embedded scanned rock as chunky stepping stones and loose garden stones around House C.",
+      "condition": "Documented adopted/repurposed (original 17x32x14 cm, scaled 2-4x) in docs/r4/01-asset-quality-audit.md and docs/r4/04-assets-and-tools.md; manifest lod0 14844 / lod1 6500, CC0. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (instanced via grounds.js loose stones / stone path)",
+      "evidence": [
+        "public/assets/models/rock_07/rock_07_lod1.glb",
+        "public/assets/models/rock_07/meta.json",
+        "public/assets/models/manifest.json",
+        "src/world/grounds.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "Scanned mossy rock cluster — rock_moss_set_01",
+      "repo_path": "public/assets/models/rock_moss_set_01",
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "intended_use": "Mossy boulder cluster placed partly sunk in shady House C garden corners (LOD1, 36k/9k tris).",
+      "condition": "Documented adopted (LOD1) in docs/r4/01-asset-quality-audit.md and docs/r4/04-assets-and-tools.md; manifest 35994/8992 tris, CC0. Source grounds.js mossRocks includes positions near House C (-15.2, -45.6), (-12.4, -18.2), (-24.0, -40.0). Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (instanced via grounds.js)",
+      "evidence": [
+        "public/assets/models/rock_moss_set_01/rock_moss_set_01_lod1.glb",
+        "public/assets/models/rock_moss_set_01/meta.json",
+        "src/world/grounds.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "R4 Japanese Zelkova (Keyaki) — tree_keyaki",
+      "repo_path": "public/assets/models/tree_keyaki",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Poly Haven japanese_zelkova_bark (CC0)",
+      "intended_use": "Region-specific broadleaf hero/mid/background tree; House C garden and backdrop instances use LOD1/LOD2 (e.g. z -21.2 lat -12.8 LOD1; z -47.6 lat -13.4 LOD2; backdrop belt behind House C).",
+      "condition": "Documented in docs/r4/04-assets-and-tools.md and manifest: 471,060 / 119,994 / 20,930 tris, 37,606 curved 3D leaves LOD0, bark CC0, project-generated CC0. Source vegetation.js places keyaki around House C and west/north-west backdrop. R4 limitations: crowns more regular than mature wild keyaki (docs/r4/06-performance-tests.md §5 item 1); still recognisably procedural real-time 3D, not photoreal. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (project-generated; bark Poly Haven CC0)",
+      "action": "retain",
+      "integration_status": "integrated (instanced via vegetation.js scannedTrees LODs)",
+      "evidence": [
+        "public/assets/models/tree_keyaki/tree_keyaki_lod1.glb",
+        "public/assets/models/tree_keyaki/meta.json",
+        "docs/r4/blender/keyaki_r4.blend",
+        "docs/r4/studies/angelo_keyaki_hero.png",
+        "docs/r4/studies/angelo_keyaki_close.png",
+        "src/world/vegetation.js",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "R4 Sakura — tree_sakura",
+      "repo_path": "public/assets/models/tree_sakura",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Poly Haven sakura_bark (CC0)",
+      "intended_use": "Spreading broadleaf yard tree and background/sapling accent; House C garden (z -30.4 lat -14.6 LOD1; saplings z -43.5,-35.0 LOD2) and House C backdrop belt.",
+      "condition": "Documented in docs/r4/04-assets-and-tools.md and manifest: 332,610 / 86,026 / 15,640 tris, 26,345 3D leaves LOD0, CC0 project-generated. R4 limitations on procedural crown regularity apply; not independently inspected in this pass.",
+      "license": "CC0-1.0 (project-generated; bark Poly Haven CC0)",
+      "action": "retain",
+      "integration_status": "integrated (instanced via vegetation.js scannedTrees LODs)",
+      "evidence": [
+        "public/assets/models/tree_sakura/tree_sakura_lod1.glb",
+        "public/assets/models/tree_sakura/meta.json",
+        "docs/r4/blender/sakura_r4.blend",
+        "docs/r4/studies/angelo_sakura_hero.png",
+        "src/world/vegetation.js",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "R4 Japanese Cedar (Sugi) — tree_sugi",
+      "repo_path": "public/assets/models/tree_sugi",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Poly Haven japanese_cedar_bark (CC0)",
+      "intended_use": "Tall vertical conifer accent in backdrop belts; near House C backdrop instances (e.g. z -51.5 lat -25.5 LOD2, z -62.0 lat -22.0 LOD2).",
+      "condition": "Documented in manifest and docs/r4/04-assets-and-tools.md: 127,978 / 35,052 / 17,966 tris, 112,846 real 3D awl needles LOD0; documented limitation: needle mats airier than mature forest sugi, dense mid-distance conifers still rely on Poly Haven fir (docs/r4/06-performance-tests.md §5 item 2). Not independently inspected in this pass.",
+      "license": "CC0-1.0 (project-generated; bark Poly Haven CC0)",
+      "action": "improve",
+      "integration_status": "integrated (instanced via vegetation.js scannedTrees LOD2)",
+      "evidence": [
+        "public/assets/models/tree_sugi/tree_sugi_lod2.glb",
+        "public/assets/models/tree_sugi/meta.json",
+        "docs/r4/blender/sugi_r4.blend",
+        "docs/r4/studies/angelo_sugi_hero.png",
+        "src/world/vegetation.js",
+        "docs/r4/06-performance-tests.md"
+      ]
+    },
+    {
+      "name": "R4 Japanese Red Pine (Akamatsu) — tree_akamatsu",
+      "repo_path": "public/assets/models/tree_akamatsu",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Poly Haven pine_bark (CC0)",
+      "intended_use": "Leaning S-curved pine with layered needle pads; House C yard pine (z -31.2 lat -10.8 LOD1), gap garden and backdrop instances.",
+      "condition": "Documented in manifest and docs/r4/04-assets-and-tools.md: 55,008 / 17,116 / 12,240 tris, 54,000 needle blades; documented limitation: akamatsu pads are stylised clouds (docs/r4/06-performance-tests.md §4); not independently inspected in this pass.",
+      "license": "CC0-1.0 (project-generated; bark Poly Haven CC0)",
+      "action": "improve",
+      "integration_status": "integrated (instanced via vegetation.js scannedTrees LOD1/LOD2)",
+      "evidence": [
+        "public/assets/models/tree_akamatsu/tree_akamatsu_lod1.glb",
+        "public/assets/models/tree_akamatsu/meta.json",
+        "docs/r4/blender/akamatsu_r4.blend",
+        "docs/r4/studies/angelo_akamatsu_hero.png",
+        "src/world/vegetation.js",
+        "docs/r4/06-performance-tests.md"
+      ]
+    },
+    {
+      "name": "Poly Haven Fir Tree 01 — tree_fir_01 (retained conifer backdrop)",
+      "repo_path": "public/assets/models/tree_fir_01",
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "intended_use": "Tall dense conifer spires in backdrop behind House C and left garden (fir_a/b/c LOD1 near, LOD2 far), alongside R4 sugi.",
+      "condition": "Documented retained (selective backdrop use) in docs/r4/01-asset-quality-audit.md: 248,581 / 83,953 / 21,962 tris, 2k, CC0; LOD2 rejected for near use. Source vegetation.js places fir_b/fir_a/fir_c behind House C at z -35.6/-40.2/-46.6/-62.6 etc. Botany not native Japanese cedar but passes silhouette at >15 m per audit; not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (instanced backdrop; selective LOD1/LOD2)",
+      "evidence": [
+        "public/assets/models/tree_fir_01/tree_fir_01_lod1.glb",
+        "public/assets/models/tree_fir_01/meta.json",
+        "src/world/vegetation.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "R4 bamboo clump — bamboo_clump",
+      "repo_path": "public/assets/models/bamboo_clump",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/bamboo_clump",
+      "intended_use": "Bamboo grove edge behind House B/toward House C garden (z -19.9/-20.4/-29.0); real leaf geometry with alpha mask.",
+      "condition": "Documented retained in docs/r4/01-asset-quality-audit.md and docs/06-asset-sources.md (CC-BY-4.0, 55,664/37,820 tris, 8.4 m, attribution required). Source vegetation.js bamboo_clump entries. Not independently inspected in this pass.",
+      "license": "CC-BY-4.0 (Asia 3D Assets by PandhuWibowo; attribution required)",
+      "action": "retain",
+      "integration_status": "integrated (instanced via vegetation.js)",
+      "evidence": [
+        "public/assets/models/bamboo_clump/bamboo_clump_lod1.glb",
+        "public/assets/models/bamboo_clump/meta.json",
+        "src/world/vegetation.js",
+        "docs/06-asset-sources.md",
+        "docs/licenses/ATTRIBUTION.md"
+      ]
+    },
+    {
+      "name": "Understory set — fern_set, grass_clump_set, shrub_03, shrub_04, nettle_plant, grass_bermuda",
+      "repo_path": "public/assets/models/fern_set",
+      "source": "https://polyhaven.com/a/fern_02 ; https://polyhaven.com/a/grass_medium_02 ; https://polyhaven.com/a/shrub_03 ; https://polyhaven.com/a/shrub_04 ; https://polyhaven.com/a/nettle_plant ; https://polyhaven.com/a/grass_bermuda_01",
+      "intended_use": "Scanned understory around House C: fern/shrub/nettle clusters at yard edges, bamboo/pine feet and garden beds; grass_clump_set tufts; grass_bermuda crack weeds.",
+      "condition": "Documented retained in docs/r4/01-asset-quality-audit.md (real geometry, passes close-up; some alpha-masked cards for fern/clump foliage, documented in docs/r4/06-performance-tests.md §4). Source vegetation.js shrubClusters explicitly includes House C surroundings at z -31.0/-44.0/-44.7/-31.8 and understory clusters around bamboo/red-pine feet. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (instanced understory via vegetation.js)",
+      "evidence": [
+        "public/assets/models/fern_set/fern_set_lod0.glb",
+        "public/assets/models/grass_clump_set/grass_clump_set_lod0.glb",
+        "public/assets/models/shrub_03/shrub_03_lod0.glb",
+        "public/assets/models/shrub_04/shrub_04_lod0.glb",
+        "public/assets/models/nettle_plant/nettle_plant_lod0.glb",
+        "public/assets/models/grass_bermuda/grass_bermuda_lod0.glb",
+        "public/assets/models/manifest.json",
+        "src/world/vegetation.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "Potted plant 01 — potted_plant_01",
+      "repo_path": "public/assets/models/potted_plant_01",
+      "source": "https://polyhaven.com/a/potted_plant_01",
+      "intended_use": "Potted plant at House C entry/veranda (addPlant in buildHouseC req; 61k/15k tris, CC0).",
+      "condition": "Documented retained in docs/r4/01-asset-quality-audit.md (passes close-up); source buildHouseC calls addPlant twice for House C pots. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (placed as House C entry plant via addPlant)",
+      "evidence": [
+        "public/assets/models/potted_plant_01/potted_plant_01_lod0.glb",
+        "public/assets/models/potted_plant_01/meta.json",
+        "src/world/buildings.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "Weed Plant 02 — weed_plant_02 (brightness-corrected variant)",
+      "repo_path": "public/assets/models/weed_plant_02",
+      "source": "https://polyhaven.com/a/weed_plant_02",
+      "intended_use": "Gutter/wall-foot/pot/garden-edge weed rosettes around House C with shared material variant 'bright-r4' (linear multiplier 5.6, 6.4, 3.4).",
+      "condition": "Documented adopted with material correction in docs/r4/01-asset-quality-audit.md and docs/r4/04-assets-and-tools.md (11,116/4,196 tris, CC0); source grounds.js applies materialVariant to pot weeds and roadside/garden weeds including House C positions. Limitation: correction is a colour multiplier, some deep-shade weeds still read dark (docs/r4/06-performance-tests.md §5 item 5). Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "improve",
+      "integration_status": "integrated (instanced with material variant via grounds.js)",
+      "evidence": [
+        "public/assets/models/weed_plant_02/weed_plant_02_lod1.glb",
+        "public/assets/models/weed_plant_02/meta.json",
+        "src/world/grounds.js",
+        "docs/r4/01-asset-quality-audit.md",
+        "docs/r4/06-performance-tests.md"
+      ]
+    },
+    {
+      "name": "Planter Pot Clay — planter_pot_clay",
+      "repo_path": "public/assets/models/planter_pot_clay",
+      "source": "https://polyhaven.com/a/planter_pot_clay",
+      "intended_use": "26 cm clay pots paired with weed rosettes at House C yard positions (lat/z ~-7.45/-34.35, -7.35/-37.65 in grounds.js potSpecs).",
+      "condition": "Documented adopted in docs/r4/01-asset-quality-audit.md (3,080 tris, CC0); source grounds.js potSpecs. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "retain",
+      "integration_status": "integrated (instanced via grounds.js clay_pots)",
+      "evidence": [
+        "public/assets/models/planter_pot_clay/planter_pot_clay_lod0.glb",
+        "public/assets/models/planter_pot_clay/meta.json",
+        "src/world/grounds.js",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "R4 stone lantern (toro) — stone_lantern",
+      "repo_path": "public/assets/models/stone_lantern",
+      "source": "project-generated: tools/r4/sculta/stone_lantern.sc (Sculta 0.6.0 Sculta-Pipe CSG)",
+      "intended_use": "1.96 m hexagonal stone lantern focal prop placed in House C garden (lat -13.0, z -43.9, scale 0.98) and House A garden.",
+      "condition": "Documented in docs/r4/04-assets-and-tools.md and manifest: 1,776 tris, watertight, flat project stone/moss materials, no UVs; holds up at 2-8 m but not extreme macro (docs/r4/06-performance-tests.md §5 item 6). Source grounds.js lanternT includes House C position. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (project-generated)",
+      "action": "improve",
+      "integration_status": "integrated (instanced via grounds.js stone_lanterns)",
+      "evidence": [
+        "public/assets/models/stone_lantern/stone_lantern_lod0.glb",
+        "public/assets/models/stone_lantern/meta.json",
+        "tools/r4/sculta/stone_lantern.sc",
+        "tools/r4/sculta/stone_lantern_preview.png",
+        "docs/r4/studies/angelo_lantern_hero.png",
+        "src/world/grounds.js",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "Removed/rejected tree library slots still in catalogue (tree_jacaranda, tree_island_01, tree_island_02, tree_small_02, tree_pine_sapling)",
+      "repo_path": "public/assets/models/tree_jacaranda",
+      "source": "https://polyhaven.com/a/jacaranda_tree ; https://polyhaven.com/a/island_tree_01 ; https://polyhaven.com/a/island_tree_02 ; https://polyhaven.com/a/tree_small_02 ; https://polyhaven.com/a/pine_sapling_small",
+      "intended_use": "Not placed in House C or any scene location in R4; retained only in the model library/catalogue as documented R3 baseline history.",
+      "condition": "Documented replaced/removed from placements (kept in library) in docs/r4/R4-REPORT.md and docs/r4/01-asset-quality-audit.md: non-Japanese species and/or flat leaf cards; tree_pine_sapling was scaled 3.9-4.2x. Not independently inspected in this pass beyond documented audit.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "verify",
+      "integration_status": "library retained; not placed in House C baseline",
+      "evidence": [
+        "public/assets/models/tree_jacaranda/meta.json",
+        "public/assets/models/tree_island_01/meta.json",
+        "public/assets/models/tree_island_02/meta.json",
+        "public/assets/models/tree_small_02/meta.json",
+        "public/assets/models/tree_pine_sapling/meta.json",
+        "docs/r4/R4-REPORT.md",
+        "docs/r4/01-asset-quality-audit.md"
+      ]
+    },
+    {
+      "name": "Rejected / unplaced R4 library models — moss_01, shrub_02",
+      "repo_path": "public/assets/models/moss_01",
+      "source": "https://polyhaven.com/a/moss_01 ; https://polyhaven.com/a/shrub_02",
+      "intended_use": "moss_01 rejected for yard-scale ground cover (only 204 tris of 3 cm cards); shrub_02 registered in library for future use but not placed in R4.",
+      "condition": "Documented in docs/r4/01-asset-quality-audit.md and docs/r4/04-assets-and-tools.md: moss_01 REJECTED not used; shrub_02 ADDED to library NOT PLACED. Not independently inspected in this pass.",
+      "license": "CC0-1.0 (Poly Haven)",
+      "action": "verify",
+      "integration_status": "library retained; not placed (moss_01 rejected, shrub_02 future)",
+      "evidence": [
+        "public/assets/models/moss_01/meta.json",
+        "public/assets/models/shrub_02/meta.json",
+        "docs/r4/01-asset-quality-audit.md",
+        "docs/r4/04-assets-and-tools.md"
+      ]
+    },
+    {
+      "name": "Environmental gap — far card tree belts and distant understory cards",
+      "repo_path": "src/world/vegetation.js",
+      "source": "project-generated (R3 card belts retained in vegetation.js; addBush far card bushes)",
+      "intended_use": "Far-distance vista/background fill beyond the scanned/R4-tree backdrop, including left belt behind houses and understory clumps beyond ~34 m.",
+      "condition": "Documented as remaining limitation in docs/r4/R4-REPORT.md, docs/r4/06-performance-tests.md §5 item 3, and docs/r4/02-reference-board.md: far card belts remain visible from some angles (e.g. right paddy edge), read as evenly spaced rows; not rebuilt in R4. Source vegetation.js retains leftBeltBushes/rightBeltBushes addBush far-card understory and R3 card tree line. No photogrammetry or baked impostor replacement verified in this pass.",
+      "license": "project-generated (repo code/procedural cards); embedded textures provenance not independently verified in this pass",
+      "action": "rebuild",
+      "integration_status": "integrated far-background fallback; known visual gap",
+      "evidence": [
+        "src/world/vegetation.js",
+        "docs/r4/06-performance-tests.md",
+        "docs/r4/02-reference-board.md",
+        "docs/r4/after/67_vista_lod.png",
+        "docs/r4/compare/19_67_vista_lod.png"
+      ]
+    },
+    {
+      "name": "Environmental gap — terrace/meadow outside yard splat corridor (paddy banks, right strip, far meadow)",
+      "repo_path": "src/world/terrain.js",
+      "source": "project-generated (R3 meadow material retained; referenced by docs/r4/06-performance-tests.md §5 item 4)",
+      "intended_use": "Ground base outside the R4 yard splat mesh; House C yard itself is covered by yard.js splat, but adjacent far meadow/right strip/paddy banks still use R3 meadow shader.",
+      "condition": "Documented limitation in docs/r4/R4-REPORT.md and docs/r4/06-performance-tests.md §5 item 4: relighting/meadow shading outside corridor not rebuilt. Edge continuity of yard mesh with base meadow is documented in src/world/yard.js (same knot profile), not independently measured in this pass.",
+      "license": "project-generated (repo code)",
+      "action": "improve",
+      "integration_status": "integrated fallback outside yard overlap; known gap",
+      "evidence": [
+        "src/world/terrain.js",
+        "src/world/yard.js",
+        "docs/r4/06-performance-tests.md",
+        "docs/r4/02-reference-board.md"
+      ]
+    },
+    {
+      "name": "Photographic reference board (licensed local references + sources.json)",
+      "repo_path": "docs/r4/references",
+      "source": "https://www.flickr.com/photos/33590535@N06/5622527604 ; https://www.flickr.com/photos/50697352@N00/14683787540 ; https://www.flickr.com/photos/26942787@N03/5925421845 ; https://www.flickr.com/photos/33590535@N06/5622527552 ; https://www.flickr.com/photos/55658968@N00/9111714862",
+      "intended_use": "Reference-only (not shipped in app) photographic checklist for keyaki, sakura/sugi/akamatsu and satoyama village-edge matching; drives R4 mismatch table.",
+      "condition": "Observed: docs/r4/references contains akamatsu.jpg, keyaki.jpg, keyaki_leaves.jpg, satoyama.jpg, sugi.jpg, sources.json. Documented licences in docs/r4/02-reference-board.md: Drew Avery CC BY 2.0, F. D. Richards CC BY-SA 2.0, goonmirk CC BY 2.0, Dakiny CC BY 2.0. This pass read the board document and listed files only; it did not independently verify the JPG contents or licence pages.",
+      "license": "CC BY 2.0 / CC BY-SA 2.0 (per docs/r4/02-reference-board.md; see docs/r4/references/sources.json)",
+      "action": "retain",
+      "integration_status": "reference-only; not shipped in runtime",
+      "evidence": [
+        "docs/r4/02-reference-board.md",
+        "docs/r4/references/sources.json",
+        "docs/r4/references/keyaki.jpg",
+        "docs/r4/references/keyaki_leaves.jpg",
+        "docs/r4/references/sugi.jpg",
+        "docs/r4/references/akamatsu.jpg",
+        "docs/r4/references/satoyama.jpg"
+      ]
+    },
+    {
+      "name": "R4 evidence capture sets (before/after/after_r4/compare/lighting_final) and studies",
+      "repo_path": "docs/r4/after",
+      "source": "project-generated captures via tools/closeups.mjs, tools/r4/capture.mjs, tools/r4/lighting_compare.mjs, tools/r4/compare_sheets.mjs; studies via Angelo/Sculta/Baku",
+      "intended_use": "Baseline visual evidence for House C facade/yard and comparisons: docs/r4/after/18_houseC_facade.png, 56_fp_houseC.png, 60_yardC_wide.png, 61_yardC_ground.png, 62_yardC_garden.png, 65_ground_transition.png, 67_vista_lod.png; after_r4/ fp_houseC, yardC_*; 20 compare sheets; 20 lighting images; studies/angelo_*.png, keyaki_baku_sheet.png.",
+      "condition": "Observed: directories and files exist (after 66, after_r4 36, before 66, compare 20, lighting_final 20, studies 9, blender 5, references 6 per directory count on 2026-12-30). Documents report 0 capture issues in docs/r4/06-performance-tests.md; this pass verified existence and read the documents, but did not re-run renders or re-inspect every image.",
+      "license": "project-generated evidence; reference photos under docs/r4/references retain their own CC licences",
+      "action": "retain",
+      "integration_status": "documentation evidence; not runtime",
+      "evidence": [
+        "docs/r4/R4-REPORT.md",
+        "docs/r4/06-performance-tests.md",
+        "docs/r4/after/18_houseC_facade.png",
+        "docs/r4/after_r4/yardC_ground.png",
+        "docs/r4/compare/15_61_yardC_ground.png",
+        "docs/r4/lighting_final/present_fp_houseC.png",
+        "docs/r4/studies/angelo_keyaki_under.png"
+      ]
+    },
+    {
+      "name": "R5 House C vista-backdrop replacement group (7 instanced 3D tree placements)",
+      "repo_path": "src/world/vegetation.js",
+      "source": "Existing project models: tree_keyaki/tree_sakura/tree_akamatsu/tree_sugi/tree_fir_01; public/assets/models/manifest.json",
+      "intended_use": "Replace the seven far leftBelt card-tree entries within the House C yardC_wide/yardC_from_wall sightline with existing LOD2 real 3D tree GLBs at their former lat/z points; other far card belts remain.",
+      "condition": "Directly inspected: source diff and fresh runtime captures at docs/r5/worker-preview/yardC_wide.png and yardC_from_wall.png. Seven LOD2 entries; model-manifest nominal total 125,308 triangles (keyaki 2×20,930; sakura 2×15,640; tree_fir_01 via fir_c 21,962; akamatsu 12,240; sugi 17,966). Worker capture reports 620 calls / 7,031,342 triangles and zero console issues; final verification in docs/r5/performance-final.json when available.",
+      "license": "Existing source asset licenses as recorded per slot in public/assets/models/manifest.json (CC0-1.0; project-built trees use CC0 bark scans); no new asset download.",
+      "action": "retain; visually review remaining panorama/card rows",
+      "integration_status": "integrated in Three.js scannedTrees table; LOD2; instanced by existing model pipeline; bounded House C sightline only",
+      "evidence": [
+        "src/world/vegetation.js",
+        "public/assets/models/manifest.json",
+        "docs/r5/worker-preview/yardC_wide.png",
+        "docs/r5/worker-preview/yardC_from_wall.png",
+        "docs/r5/performance-baseline.json",
+        "docs/r5/audit.md",
+        "docs/r5/final/yardC_wide.png",
+        "docs/r5/final/yardC_from_wall.png",
+        "docs/r5/performance-final.json"
+      ]
+    }
+  ]
+}
