@@ -1,0 +1,259 @@
+{
+  "generated": "2026-12-29T21:42:27.959Z",
+  "browser": "Chromium 1260 headless, ANGLE D3D11",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",
+  "configs": [
+    {
+      "name": "1600x900 @1.0",
+      "viewport": [
+        1600,
+        900
+      ],
+      "dpr": 1,
+      "views": {
+        "wide": {
+          "fps": 60.03,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 7.88,
+            "medianMs": 7.78,
+            "p95Ms": 9.09,
+            "minMs": 6.74,
+            "maxMs": 10.2,
+            "impliedFpsAtMedian": 128.6
+          },
+          "calls": 1037,
+          "tris": 9229153,
+          "textures": 303,
+          "geometries": 587,
+          "programs": 95,
+          "library": {
+            "setsLoaded": 26,
+            "setsTotal": 36,
+            "baseMaps": 78,
+            "variants": 147,
+            "sourceMB": 153.8,
+            "gpuEstimateMB": 1183.7,
+            "modelsLoaded": 41,
+            "modelVariants": 6
+          }
+        },
+        "wideRaw": {
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 6.61,
+            "medianMs": 6.78,
+            "p95Ms": 8.1,
+            "minMs": 4.96,
+            "maxMs": 8.95,
+            "impliedFpsAtMedian": 147.6
+          },
+          "calls": 1022,
+          "tris": 9229138
+        },
+        "bike": {
+          "fps": 60.12,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 6.97,
+            "medianMs": 6.83,
+            "p95Ms": 8.24,
+            "minMs": 5.76,
+            "maxMs": 9.81,
+            "impliedFpsAtMedian": 146.4
+          },
+          "calls": 843,
+          "tris": 9045802
+        },
+        "memory": {
+          "fps": 60.06,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 8.42,
+            "medianMs": 8.33,
+            "p95Ms": 9.49,
+            "minMs": 7.07,
+            "maxMs": 10.84,
+            "impliedFpsAtMedian": 120
+          },
+          "calls": 1296,
+          "tris": 9150944,
+          "state": "memory"
+        }
+      },
+      "issues": 0
+    },
+    {
+      "name": "1920x1080 @1.0",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "views": {
+        "wide": {
+          "fps": 60.1,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 8.27,
+            "medianMs": 8.27,
+            "p95Ms": 9.33,
+            "minMs": 7.13,
+            "maxMs": 9.83,
+            "impliedFpsAtMedian": 120.9
+          },
+          "calls": 1037,
+          "tris": 9229153,
+          "textures": 303,
+          "geometries": 587,
+          "programs": 95,
+          "library": {
+            "setsLoaded": 26,
+            "setsTotal": 36,
+            "baseMaps": 78,
+            "variants": 147,
+            "sourceMB": 153.8,
+            "gpuEstimateMB": 1183.7,
+            "modelsLoaded": 41,
+            "modelVariants": 6
+          }
+        },
+        "wideRaw": {
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 6.82,
+            "medianMs": 7.08,
+            "p95Ms": 8.17,
+            "minMs": 5.13,
+            "maxMs": 8.54,
+            "impliedFpsAtMedian": 141.2
+          },
+          "calls": 1022,
+          "tris": 9229138
+        },
+        "bike": {
+          "fps": 60.12,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 7.06,
+            "medianMs": 7.04,
+            "p95Ms": 8.05,
+            "minMs": 5.91,
+            "maxMs": 9.1,
+            "impliedFpsAtMedian": 142.1
+          },
+          "calls": 843,
+          "tris": 9045802
+        },
+        "memory": {
+          "fps": 60.02,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 8.7,
+            "medianMs": 8.57,
+            "p95Ms": 10.17,
+            "minMs": 7.59,
+            "maxMs": 11.13,
+            "impliedFpsAtMedian": 116.6
+          },
+          "calls": 1296,
+          "tris": 9150944,
+          "state": "memory"
+        }
+      },
+      "issues": 0
+    },
+    {
+      "name": "1600x900 @1.5 (2400x1350)",
+      "viewport": [
+        1600,
+        900
+      ],
+      "dpr": 1.5,
+      "views": {
+        "wide": {
+          "fps": 60.11,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 8.69,
+            "medianMs": 8.57,
+            "p95Ms": 9.71,
+            "minMs": 7.78,
+            "maxMs": 11.03,
+            "impliedFpsAtMedian": 116.6
+          },
+          "calls": 1037,
+          "tris": 9229153,
+          "textures": 303,
+          "geometries": 587,
+          "programs": 95,
+          "library": {
+            "setsLoaded": 26,
+            "setsTotal": 36,
+            "baseMaps": 78,
+            "variants": 147,
+            "sourceMB": 153.8,
+            "gpuEstimateMB": 1183.7,
+            "modelsLoaded": 41,
+            "modelVariants": 6
+          }
+        },
+        "wideRaw": {
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 7.08,
+            "medianMs": 7,
+            "p95Ms": 8.46,
+            "minMs": 5.62,
+            "maxMs": 9.49,
+            "impliedFpsAtMedian": 143
+          },
+          "calls": 1022,
+          "tris": 9229138
+        },
+        "bike": {
+          "fps": 60.11,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 7.94,
+            "medianMs": 7.96,
+            "p95Ms": 8.5,
+            "minMs": 7.18,
+            "maxMs": 9.11,
+            "impliedFpsAtMedian": 125.7
+          },
+          "calls": 843,
+          "tris": 9045802
+        },
+        "memory": {
+          "fps": 60.1,
+          "gpu": {
+            "supported": true,
+            "samples": 180,
+            "avgMs": 9.1,
+            "medianMs": 8.98,
+            "p95Ms": 10.39,
+            "minMs": 7.74,
+            "maxMs": 11.12,
+            "impliedFpsAtMedian": 111.4
+          },
+          "calls": 1296,
+          "tris": 9150944,
+          "state": "memory"
+        }
+      },
+      "issues": 0
+    }
+  ]
+}

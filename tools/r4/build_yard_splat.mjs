@@ -47,7 +47,8 @@ function sdPoly(lat, z, pts) {
 
 // --- features (all in road coordinates: lat = x - roadX(z), z) ---
 const houses = [
-  { name: 'C', lat0: -16.25, lat1: -8.75, z0: -42.5, z1: -33.5, soilW: 0.92, band: 0.95, gravelW: 0.85, gravelBand: 0.30 },
+  // House C ring kept weak here; its footprint/dripline/paths are authored in detail below.
+  { name: 'C', lat0: -16.25, lat1: -8.75, z0: -42.5, z1: -33.5, soilW: 0.64, band: 0.68, gravelW: 0.36, gravelBand: 0.20 },
   { name: 'B', lat0: -15.65, lat1: -7.15, z0: -16.5, z1: -4.5, soilW: 0.86, band: 0.78, gravelW: 0.55, gravelBand: 0.24 },
   { name: 'A', lat0: -14.85, lat1: -6.35, z0: 14.25, z1: 24.75, soilW: 0.86, band: 0.80, gravelW: 0.55, gravelBand: 0.24 },
 ];
@@ -55,10 +56,32 @@ const engawa = { lat0: -6.9, lat1: -5.15, z0: -15.9, z1: -5.1 };
 const shed = { lat0: -18.9, lat1: -15.7, z0: -26.0, z1: -23.0 };
 const garden = { lat0: -11.55, lat1: -7.95, z0: -45.25, z1: -43.05 };
 
+// House C entry + side path are authored separately (compacted earth/gravel shoulders, meter-scale widths).
+// Downpipe at world (lat -7.95, z -42.2); steps threshold at (lat -8.05, z -36.1); road edge lat ~ -3.3.
+const cEntry = {
+  pts: [[-8.10, -36.10], [-7.35, -36.02], [-6.55, -35.87], [-5.75, -35.71], [-4.95, -35.58], [-4.15, -35.49], [-3.30, -35.42]],
+  hw: [0.56, 0.45, 0.37, 0.41, 0.35, 0.39, 0.46], // half-widths in metres (total ~0.7-1.0 m)
+  a: 1.0,
+};
+const cSide = {
+  pts: [[-6.55, -35.87], [-7.55, -35.15], [-8.55, -34.35], [-9.45, -33.55], [-10.15, -32.75]],
+  hw: [0.36, 0.31, 0.33, 0.29, 0.30],
+  a: 0.86,
+};
+function sdPolyW(lat, z, pts, ws) {
+  let best = { d: 1e9, w: ws[0], s: 0 };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const vx = b[0] - a[0], vz = b[1] - a[1];
+    const t = clamp(((lat - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1));
+    const d = Math.hypot(lat - (a[0] + vx * t), z - (a[1] + vz * t));
+    if (d < best.d) best = { d, w: lerp(ws[i], ws[i + 1], t), s: i + t };
+  }
+  return best;
+}
+
 const paths = [
-  { pts: [[-7.35, -36.1], [-6.35, -36.0], [-5.4, -35.8], [-4.5, -35.6], [-3.3, -35.45]], w: 0.44, a: 1.0 },   // House C steps -> road
   { pts: [[-3.2, -44.55], [-5.3, -44.45], [-7.3, -44.35], [-9.75, -44.1]], w: 0.40, a: 1.0 },              // road -> kitchen garden gate
-  { pts: [[-6.5, -35.9], [-7.9, -34.7], [-9.1, -33.5], [-10.0, -32.6]], w: 0.34, a: 0.85 },                 // House C front -> pine side
   { pts: [[-5.35, -6.4], [-4.45, -6.15], [-3.5, -5.95]], w: 0.38, a: 0.9 },                                 // House B -> road
   { pts: [[-12.4, -16.8], [-13.3, -18.3], [-14.2, -20.0], [-15.1, -21.6], [-16.3, -22.9]], w: 0.33, a: 0.82 }, // shed path
   { pts: [[-3.3, 19.55], [-4.15, 19.7], [-5.0, 19.85], [-5.75, 19.95]], w: 0.35, a: 0.86 },                 // House A garden path
@@ -117,6 +140,72 @@ for (let py = 0; py < N; py++) {
       soil = Math.max(soil, sh);
     }
 
+    // --- House C authored surface: entry path, step landing/apron, eave dripline, downpipe drainage ---
+    {
+      // 1) Entry path: compacted earth core with patchy gravel, ragged worn shoulders, damp low spots.
+      for (const p of [cEntry, cSide]) {
+        const q = sdPolyW(lat, z, p.pts, p.hw);
+        const w = q.w * (0.86 + 0.28 * nEdge);
+        const dw = q.d + (nEdge - 0.5) * 0.16 + (nEdge2 - 0.5) * 0.05 + (nFine - 0.5) * 0.07;
+        const core = (1 - smoothstep(w * 0.48, w * 1.04, dw)) * p.a;
+        const shoulder = (1 - smoothstep(w * 0.82, w * 1.95, dw + (nEdge2 - 0.5) * 0.14)) * p.a;
+        // gravel is patchy, concentrated in a worn rim on the shoulders rather than a continuous pale strip
+        const patch = fbm(lat * 1.85 + 4.2, z * 1.85 + 7.3, 3, 131);
+        const rim = smoothstep(w * 0.34, w * 0.78, dw) * (1 - smoothstep(w * 0.92, w * 1.52, dw));
+        const gCore = core * smoothstep(0.42, 0.72, patch) * 0.50;
+        const gRim = rim * (0.28 + 0.30 * clamp((patch - 0.30) * 1.8)) * p.a;
+        // damp wheel/foot hollow: soil stays earth, slightly darker via soil dominance
+        const damp = core * smoothstep(0.52, 0.74, fbm(lat * 0.9 + 11, z * 0.9 + 3, 3, 151));
+        gravel = Math.max(gravel, gCore, gRim);
+        soil = Math.max(soil, core * (0.80 - 0.24 * smoothstep(0.42, 0.72, patch)) + damp * 0.08);
+        soil = Math.max(soil, shoulder * (0.44 + 0.20 * nEdge2) * (1 - 0.35 * damp));
+        dry = Math.max(dry, rim * (0.16 + 0.10 * nEdge2) * p.a);
+      }
+      // 2) Step landing: compacted fan directly below the two concrete treads (tread spans z -37.6..-34.6).
+      {
+        const dz = Math.max(-37.35 - z, 0, z - (-34.85));
+        const d = Math.hypot((lat - (-7.82)) / 0.62, dz / 1.28);
+        const dn = d + (nEdge - 0.5) * 0.42 + (nEdge2 - 0.5) * 0.16 + (nFine - 0.5) * 0.08;
+        const m = (1 - smoothstep(0.45, 1.05, dn)) * smoothstep(-8.25, -8.02, lat);
+        soil = Math.max(soil, m * 0.86);
+        gravel = Math.max(gravel, m * smoothstep(0.40, 0.70, fbm(lat * 2.1 + 1.5, z * 2.1 + 5.2, 3, 137)) * 0.52);
+        dry = Math.max(dry, m * 0.16 * clamp(1 - d));
+        // thin damp soil line along the tread foot where runoff lands
+        const foot = (1 - smoothstep(0.06, 0.28, Math.abs(lat - (-8.02)) + (nEdge - 0.5) * 0.12)) *
+          smoothstep(-37.65, -37.45, z) * (1 - smoothstep(-34.75, -34.55, z));
+        soil = Math.max(soil, foot * 0.82);
+        gravel = Math.max(gravel, foot * 0.16);
+      }
+      // 3) Eave dripline: narrow irregular drip strip under the roof edge, not a house-wide ring.
+      {
+        const dripFront = 1 - smoothstep(0.20, 0.46, Math.abs(lat - (-8.13)) + (nEdge - 0.5) * 0.18 + (nEdge2 - 0.5) * 0.08);
+        const zFront = smoothstep(-43.15, -42.75, z) * (1 - smoothstep(-33.35, -32.95, z));
+        const mF = dripFront * zFront;
+        soil = Math.max(soil, mF * (0.58 + 0.20 * nFine));
+        gravel = Math.max(gravel, mF * smoothstep(0.46, 0.76, nEdge2 + (nFine - 0.5) * 0.2) * 0.42);
+        dry = Math.max(dry, mF * 0.20 * nEdge);
+        // gable-end + rear drips: weaker, mostly bare earth and leaf wash
+        const sideZ = (1 - smoothstep(0.16, 0.34, Math.min(Math.abs(z - (-43.05)), Math.abs(z - (-32.95))) + (nEdge - 0.5) * 0.14));
+        const sideLat = smoothstep(-16.95, -16.55, lat) * (1 - smoothstep(-8.45, -8.05, lat));
+        const mS = sideZ * sideLat;
+        soil = Math.max(soil, mS * 0.50 * (0.75 + 0.25 * nEdge2));
+        gravel = Math.max(gravel, mS * 0.22 * smoothstep(0.5, 0.78, nFine));
+        const rear = (1 - smoothstep(0.16, 0.36, Math.abs(lat - (-16.87)) + (nEdge - 0.5) * 0.16)) *
+          smoothstep(-43.0, -42.6, z) * (1 - smoothstep(-33.4, -33.0, z));
+        soil = Math.max(soil, rear * 0.46);
+      }
+      // 4) Downpipe splash / drainage accumulation at the front-right corner (lat ~ -7.95, z ~ -42.2).
+      {
+        const dx = lat - (-7.96), dz = z - (-42.18);
+        const d = Math.hypot(dx / 0.52, dz / 0.78) + (nEdge - 0.5) * 0.34 + (nEdge2 - 0.5) * 0.14;
+        const m = 1 - smoothstep(0.30, 1.05, d);
+        // damp bare soil with a gravel splash collar and washed leaf litter at the wall corner
+        soil = Math.max(soil, m * 0.94);
+        gravel = Math.max(gravel, m * (0.30 + 0.34 * smoothstep(0.40, 0.72, nFine)) * 0.85);
+        litter = Math.max(litter, m * 0.36 * smoothstep(0.42, 0.72, nLitter));
+        dry = 0;
+      }
+    }
     // --- house perimeter bands: gravel inner apron + soil/earth band + fading halo ---
     for (const h of houses) {
       const d = sdRect(lat, z, h) + (nEdge - 0.5) * 0.34 + (nEdge2 - 0.5) * 0.12;
@@ -212,5 +301,6 @@ for (let k = 0; k < N * N; k++) {
   let cr = 0.25 + r * 0.75 + g * 0.75 + a * 0.4, cg = 0.35 + r * 0.45 + g * 0.65 + b * 0.15 + a * 0.4, cb = 0.25 + b * 0.75 + a * 0.4;
   prev[k * 3] = Math.min(255, cr * 255); prev[k * 3 + 1] = Math.min(255, cg * 255); prev[k * 3 + 2] = Math.min(255, cb * 255);
 }
-await sharp(prev, { raw: { width: N, height: N, channels: 3 } }).resize(512, 512).png().toFile('docs/r4/yard_splat_preview.png');
+fs.mkdirSync('docs/r6/yard', { recursive: true });
+await sharp(prev, { raw: { width: N, height: N, channels: 3 } }).resize(512, 512).png().toFile('docs/r6/yard/yard_splat_preview.png');
 console.log('wrote public/assets/yard_ground_splat.png', fs.statSync('public/assets/yard_ground_splat.png').size, 'bytes');

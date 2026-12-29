@@ -279,6 +279,110 @@ function addKawaraEave(bin, F, o = {}) {
     bin.add(capMat, g, E);
   }
 }
+// House C only: geometric kawara relief laid over the existing scanned roof deck (the deck stays as underlay).
+// Artisan kawara module used here: 34 round cover-tile columns on the existing 0.297 m pitch (aligned with the kit's
+// nokimarugawara eave caps), 0.080 m rounded cover ribs (40 mm half-width, 46 mm apex relief) and 16 lapped courses
+// at ~0.299 m exposure; flat pan tiles sit between ribs on the same pitch, staggered half a course and lapped 50 mm.
+// Roof-local "slope" coordinates: x across the slope, s downslope from the ridge, y along the roof normal.
+function addHouseCKawaraTiles(bin, roof, mat, yOffset = 0) {
+  const ud = roof.userData;
+  const W = ud.width, rise = ud.rise, L = ud.slopeLength, T = ud.thickness;
+  const pitch = ud.pitchRad, sp = Math.sin(pitch), cp = Math.cos(pitch);
+  const nc = ud.tileColumns, dx = ud.tilePitch;
+  const R0 = 0.040, H0 = 0.046, sStart = 0.05;
+  const nC = Math.max(2, Math.round((L - sStart) / 0.30));
+  const p = (L - sStart) / nC;
+  const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
+  const pos = [], uv = [], idx = [];
+  const addSlope = (sz) => {
+    const vtx = (x, y, s, uu, vv) => { pos.push(x, yOffset + rise - s * sp + y * cp, sz * (s * cp + y * sp)); uv.push(uu, vv); return pos.length / 3 - 1; };
+    const tri = (a, b, c) => idx.push(a, b, c);
+    // --- round cover tiles (marugawara): lapped segments with a proud lower lip, aligned to the eave caps
+    const arcs = 8, np = arcs + 3;
+    for (let k = 0; k < nc; k++) {
+      const xk = -W / 2 + (k + 0.5) * dx;
+      for (let i = 0; i < nC; i++) {
+        const last = i === nC - 1;
+        const jx = xk + (hash(k, i) - 0.5) * 0.005;
+        const sTop = sStart + i * p - 0.004;
+        const sBotBase = sStart + (i + 1) * p;
+        const rScale = 0.96 + 0.08 * hash(k + 5, i + 3);
+        const R = R0 * rScale, H = H0 * (0.94 + 0.12 * hash(k + 2, i + 9));
+        const lipStart = sBotBase - 0.075;
+        const shU = (hash(k + 1, i + 7) - 0.5) * 0.22, shV = (hash(k + 7, i + 1) - 0.5) * 0.26;
+        const rings = [
+          { s: sTop, cy: -0.003, R: R * 0.86, H: H * 0.86 },
+          { s: lipStart, cy: 0, R, H },
+        ];
+        if (last) {
+          rings.push({ s: Math.min(L - 0.085, lipStart + 0.018), cy: 0.004, R: R * 1.07, H: H * 1.07 + 0.004 });
+          rings.push({ s: L + 0.072, cy: -(T * 0.56) + 0.002, R: 0.057, H: 0.057 });   // flares down onto the eave barrel
+        } else {
+          const sBot = sBotBase + 0.055 * (0.85 + 0.3 * hash(k + 3, i + 4));
+          rings.push({ s: lipStart + 0.016, cy: 0.004, R: R * 1.08, H: H * 1.08 + 0.004 });
+          rings.push({ s: sBot, cy: 0.003, R: R * 1.07, H: H * 1.07 + 0.003 });
+        }
+        const ringIdx = rings.map((r) => {
+          const a = [], uu = jx + shU, vv = r.s + shV;
+          a.push(vtx(jx - r.R * 1.16, -0.022, r.s, uu - r.R * 1.16, vv));
+          for (let j = 0; j <= arcs; j++) {
+            const th = PI - (j * PI) / arcs;
+            const px = r.R * Math.cos(th);
+            a.push(vtx(jx + px, r.cy + r.H * Math.sin(th), r.s, uu + px, vv));
+          }
+          a.push(vtx(jx + r.R * 1.16, -0.022, r.s, uu + r.R * 1.16, vv));
+          return a;
+        });
+        for (let q = 0; q < ringIdx.length - 1; q++) {
+          const A = ringIdx[q], B = ringIdx[q + 1];
+          for (let j = 0; j < np - 1; j++) { tri(A[j], B[j], B[j + 1]); tri(A[j], B[j + 1], A[j + 1]); }
+        }
+        const E = ringIdx[ringIdx.length - 1];
+        for (let j = 1; j < np - 2; j++) tri(E[0], E[j + 1], E[j]);   // exposed lower lip face
+      }
+    }
+    // --- concave pan tiles (hiragawara) between cover ribs, lapped and staggered half a course
+    const halfW = (dx - 2 * R0) * 0.5 + 0.045;
+    const y0 = 0.006, camber = 0.016, thick = 0.020;
+    const cols = [-1, -0.55, 0, 0.55, 1], ncol = cols.length;
+    for (let k = 0; k < nc - 1; k++) {
+      const xk = -W / 2 + (k + 1) * dx;
+      for (let j = 0; j < nC + 1; j++) {
+        const sTop = sStart + (j - 0.5) * p;
+        const sBot = Math.min(sTop + p + 0.05, L + 0.035);
+        if (sBot - sTop < 0.08 || sBot <= sStart) continue;
+        const jx = xk + (hash(k + 11, j + 4) - 0.5) * 0.006;
+        const lip = 0.007 + 0.004 * hash(k + 3, j + 8);
+        const cy = y0 + 0.004 * hash(k + 9, j + 2);
+        const shU = (hash(k + 4, j + 6) - 0.5) * 0.24, shV = (hash(k + 8, j + 3) - 0.5) * 0.24;
+        const mk = (s, extra, yoff) => cols.map((c) => {
+          const x = jx + c * halfW;
+          return vtx(x, cy + camber * c * c + extra + yoff, s, x + shU, s + shV);
+        });
+        const iA = mk(sTop, 0, 0), iB = mk(sBot, lip, 0), bA = mk(sTop, 0, -thick), bB = mk(sBot, lip, -thick);
+        for (let c = 0; c < ncol - 1; c++) {
+          tri(iA[c], iB[c], iB[c + 1]); tri(iA[c], iB[c + 1], iA[c + 1]);          // top
+          tri(bA[c], bB[c + 1], bB[c]); tri(bA[c], bA[c + 1], bB[c + 1]);          // underside
+          tri(bB[c], bB[c + 1], iB[c + 1]); tri(bB[c], iB[c + 1], iB[c]);          // lower lip face (+s)
+          tri(iA[c], iA[c + 1], bA[c + 1]); tri(iA[c], bA[c + 1], bA[c]);          // upper end (-s)
+        }
+        tri(iA[0], bA[0], bB[0]); tri(iA[0], bB[0], iB[0]);                         // left side
+        const r = ncol - 1;
+        tri(iA[r], iB[r], bB[r]); tri(iA[r], bB[r], bA[r]);                         // right side
+      }
+    }
+  };
+  addSlope(1);
+  addSlope(-1);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  bin.add(mat, g);
+  return g;
+}
 function addRidge(bin, o) {
   const { x = 0, y, z = 0, len, mat = 'roofCap', r = 0.092, oni = true } = o;
   // round ridge cap (kanmuri) + two lapped courses of flat ridge tiles on both sides
@@ -1629,6 +1733,7 @@ function buildHouseC(bin, req, mats, kits) {
   });
   const roofY = topY - roof.userData.rafterUnderAtWallY;
   roof.position.set(0, roofY, 0);
+  addHouseCKawaraTiles(bin, roof, mats.roofTile, roofY);
   push(roof);
   // ---------- gable ends (kit gable walls + timber bargeboard / king post / vent)
   const gableBaseY = 2.92, apexY = roofY + roof.userData.ridgeY - 0.03;

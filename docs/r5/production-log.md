@@ -1,62 +1,52 @@
-# TSHDWORLD R5 — House C production log
+# R5 Visual Realism Correction — Milestone Record
 
-## Baseline and scope
+## Orchestration and constraints
 
-- **Date:** 2026-12-30
-- **Repository / baseline:** `calyxtoxxx/tshdworld`, branch `r4-hyperrealism`, HEAD `6d5aeaf53cd52ed6d4ec6fb4dd9e632cb94f8739` at start of work.
-- **Git state at start:** clean. No R5 branch or implementation existed. Existing `main` / R3 and R4 history were left intact.
-- **Focus:** House C (Scene 01) and its immediate environment. No commit, push, reset, or change to OpenCode/provider configuration.
+- Orchestrator: GPT-6 Luna. Helper: `marin/deepseek-v4.1-flash-1214` through Marin.
+- Target: House C, TSHDWORLD, branch `r4-hyperrealism`, base revision `5e9e20e`.
+- Accepted visual priority: repair existing assets/material relationships, not increase environmental density. No new asset downloads, environment scatter, global lighting changes, or gameplay/audio edits in this pass.
+- No commit or push performed.
 
-## Completed and directly verified
+## Visual audit (images were inspected, not inferred from metrics)
 
-1. **Project audit:** read the House C builder and placement, layout, yard/grounding, vegetation, asset library manifests, R4 report/asset audit/performance limits, plus production capture and QA tooling. Existing House C is a 9 × 7.5 m sand-plaster shell with concrete plinth, 25° gabled kawara roof, timber trim, physically modeled sliding openings, gutter/downpipe, entry steps and service details. R4 already supplies displaced yard ground, five-layer PBR splat, scanned ground dressing and Blender-authored Japanese species. The old distant card belts remain outside this hero asset set.
-2. **Independent documentation helper (Marin DeepSeek):** created `docs/r5/asset-manifest.json` (34 records) and `docs/r5/audit.md`. Independently checked JSON parsing and all manifest local paths/evidence references (139 unique local paths: 111 files and 28 directories; zero missing). The audit differentiates repository evidence from claims merely recorded in R4 docs.
-3. **Fresh Three.js runtime capture:** production build succeeded; `tools/r4/capture.mjs` launched the built application and saved six matched present-preset views under `docs/r5/baseline/`:
-   - `houseC_facade.png`
-   - `fp_houseC.png`
-   - `yardC_wide.png`
-   - `yardC_ground.png`
-   - `yardC_garden.png`
-   - `ground_transition.png`
-   Browser capture reported **0 issues**. Runtime renderer snapshot: 599 calls, 6,439,145 triangles, 581 geometries, 303 textures, 95 programs, 26/36 texture sets and 41 model files loaded.
-4. **Interaction/audio regression:** `node tools/qa.mjs` passed. Pointer lock true; audio running at 48 kHz; walk 2.63 m, strafe 1.11 m, mouse yaw delta −1.516 rad; bicycle prompt appeared; `E` entered memory; skip returned in 2.161 s with bicycle visible and memory blend zero; no console/page issues.
-5. **Performance baseline:** `node tools/perf.mjs --out docs/r5/performance-baseline.json` completed three viewport profiles. Wide-view median GPU time: 9.31 ms at 1600×900 DPR 1, 8.12 ms at 1920×1080 DPR 1, 8.59 ms at 1600×900 DPR 1.5 (2400×1350 drawing buffer). Memory median: 9.32 / 8.67 / 8.85 ms. Each reported ~60 fps (vsync capped) and zero issues. These are fresh machine-specific measurements, not a universal target.
-6. **Blender asset inspection:** opened the existing `docs/r4/blender/keyaki_r4.blend` in a Baku Blender 5.3 session and inspected its scene/object/material inventory (two LOD0 meshes: bark and leaf, with bark/leaf materials). Saved `docs/r5/keyaki_asset_inspection.png`, a three-angle Workbench contact sheet (hero, canopy silhouette, root/trunk). This verifies the scene file opens and the broad silhouette/root form is present; this is not a Cycles/PBR/material-quality render and does not validate exported GLBs in Three.js.
+Fresh current-runtime baseline: `docs/r5/final/houseC_facade.png`, `yardC_wide.png`, `ground_transition.png`. Additional relevant images inspected directly: satoyama/keyaki/sugi/akamatsu/keyaki-leaf photos in `docs/r4/references/`, existing `roof_tiles_14` color/normal/ARM maps, House A eave view `docs/r4/after/14_houseA_eave_tiles.png`, and House C/R4 photos. The audit recorded five ranked defects and specific corrections in `docs/r5/realism-correction.md`; reference provenance and inspection limits are in `docs/r5/references-used.md`.
 
-## Visual assessment from inspected captures
+Selected defect: **House C roof-surface construction.** In the unchanged facade camera, the dark weathered roof material presented as a near-continuous slab. Existing eave caps/ridge existed, but the body lacked sufficient visible pan/cover separation. The scanned tile maps already contain authentic surface color and micro-relief, so simply applying another map/noise was rejected. Published construction references consulted: Government of Japan Nihongawara tile categories (`marugawara`, `hiragawara`, `nokigawara`, `onigawara`), JAANUS kawarabuki description of broad concave pans and semi-cylindrical cover tiles, and the existing CC0 Poly Haven `roof_tiles_14` scan. The Commons `Kura eaves.JPG` metadata was checked (Kenchikuben, CC BY-SA 3.0), but the file server returned HTTP 429; its pixels were not inspected and it was not used to set geometry.
 
-- **Strengths:** House C has genuinely modeled wall/plinth depth, roof and eave forms, window/door recesses and frames, service items, and real landscape contact/dressing. The yard is more than a flat textured plane; the runtime shows integrated path, planted beds, tree canopy and foreground ground variation.
-- **Largest remaining issues:** distant woods still include visible evenly repeated card-tree structure; distant trunks/ground read schematic in places. Yard transitions have sparse low plants and exposed, uniform-looking ground in the wide view. House trim/openings and roof details are convincing as game-ready construction but not photographic close-up geometry/materials. The current screenshots do not establish a true indoor room/house interior asset.
-- **Standard:** do not label the baseline photoreal. The R4 report itself states it is not a photograph and documents geometry/vegetation limitations.
+## Actual implementation
 
-## Current bounded implementation task
+Marin DeepSeek changed only the House C roof construction block in `src/world/buildings.js`:
 
-A second Marin DeepSeek helper was assigned one isolated source scope, `src/world/vegetation.js`: replace only a small subset of visible distant House C card trees with existing real 3D scanned/Blender tree LODs; preserve all hero/near flora, terrain, lighting, architecture, gameplay and remaining far-card coverage. Acceptance requires a successful build, fresh `yardC_wide` and `yardC_from_wall` browser captures, and orchestrator inspection of the actual diff and images. This work is pending review; no helper self-assessment is treated as acceptance.
+- Keeps the existing `buildKawaraRoof` slope deck as backing.
+- Adds House-C-only merged relief mesh over both roof planes, using the existing `roofTile` material; no global material or other house changes.
+- Aligns 34 cover-tile columns to the existing eave-cap pitch (~0.297 m), at ~0.299 m course exposure; adds 544 modeled round cover-tile pieces and 561 modeled concave pan pieces, with lapped/staggered courses.
+- Added geometry reported by independent inspection of the actual diff: **40,766 vertices, 66,266 triangles, one merged mesh/draw call**. No texture/assets added.
+- Files modified/created: `src/world/buildings.js`; evidence and scripts under `docs/r5/roof-pass/`.
 
-## Files created in this phase
+## Controlled visual evidence
 
-- `docs/r5/asset-manifest.json`
-- `docs/r5/audit.md`
-- `docs/r5/production-log.md` (this file)
-- `docs/r5/performance-baseline.json`
-- `docs/r5/keyaki_asset_inspection.png`
-- `docs/r5/keyaki_asset_inspection.cells.json`
-- Six images in `docs/r5/baseline/`
+The original source revision `5e9e20e` was checked out into a detached temporary worktree (outside the production repository folder) with the same assets/dependencies. Its capture script had to be built from source because the historical revision has no `dist/`; then original and revised captures were made from matching `tools/r4/capture.mjs` camera coordinates, present preset, 1600×900, DPR 1. Comparison sheet: `docs/r5/roof-pass/before-after-proof.png`.
 
-No R4 evidence was overwritten. No commits or pushes were made.
-## R5 implementation — reviewed delivery
+- Matching wide facade pair: `docs/r5/roof-pass/baseline/houseC_facade.png` vs `docs/r5/roof-pass/houseC_facade.png`.
+- Matching yard-wide pair: `docs/r5/roof-pass/baseline/yardC_wide.png` vs `docs/r5/roof-pass/yardC_wide.png`.
+- Matching fixed close camera: `docs/r5/roof-pass/baseline-close/houseC_roof_close.png` vs `docs/r5/roof-pass/final-close/houseC_roof_close.png`.
+- Additional close views: `roofC_closeup_eave.png`, `roofC_closeup_back.png`, `roofC_closeup_slope.png`. The slope shot is visibly occluded by a foreground branch/foliage and is retained as an imperfect view, not the primary evidence.
+- Capture condition: same coordinates, target, 1600×900, device scale 1, present preset; same application code other than House C roof addition. The baseline and revised full-scene counters vary slightly due to application generated state/mesh variation; this is a photographic framing/lighting match, not pixel-identical stochastic content. No camera/exposure manipulation was applied.
 
-Marin DeepSeek delivered the bounded backdrop edit. I reviewed the actual `src/world/vegetation.js` diff and both runtime captures. Seven card-tree instances in the House C view cone were removed and replaced at the same coordinates by existing LOD2 3D tree assets (keyaki ×2, sakura ×2, fir_c, akamatsu, sugi). This preserves other distant card belts and all hero/near trees. Nominal LOD triangle addition from the repository model manifest is **125,308 triangles**, with no new downloads or textures. The wide runtime view now has less visible card-tree repetition, though distance composition remains stylized and this is not a photoreal finish. Worker’s first preview capture reports 620 calls / 7,031,342 triangles and zero issues; final post-review verification is running separately.
+**Visual result:** in facade/wide views the roof surface now has row-level relief and visually ties into the prior eave edge. In the fixed close-up, pan/cover rows and overlaps read more clearly. It is a visible local improvement, but does not make the overall project photoreal; roof still reads as dense repeated tiles and foreground branches cross the roof in the close camera. No claim is made that the roof passes all real-world construction scrutiny.
 
-### Updated deliverable
-- `src/world/vegetation.js`: one bounded vista-backdrop replacement.
-- `docs/r5/worker-preview/yardC_wide.png`, `yardC_from_wall.png`: helper’s actual runtime captures.
-- No other application systems or baseline/R4 assets were changed.
-## Independent post-change verification
+## Verification
 
-- Production build: `cmd /c "npm.cmd run build"` passed (Vite 7.3.8, 45 modules).
-- Regression: `node tools/qa.mjs` passed: pointer lock, 48 kHz audio, WASD/mouse movement, bicycle prompt, memory enter/skip/return, zero console/page issues.
-- Fresh final runtime captures: `docs/r5/final/yardC_wide.png`, `yardC_from_wall.png`, `houseC_facade.png`, `ground_transition.png`; zero capture issues. Runtime info: 601 draw calls, 6,489,027 triangles, 586 geometries, 303 textures, 95 programs.
-- Performance rerun: `docs/r5/performance-final.json`; wide GPU median/p95: 7.81/9.06 ms at 1600×900 DPR 1; 8.66/10.44 ms at 1920×1080 DPR 1; 9.50/10.53 ms at 2400×1350 drawing buffer. ~60 fps (vsync capped); zero reported issues at all three settings. Device: RTX 5060 Ti / Chromium 1260 / ANGLE D3D11.
-- Final wide runtime counters from the performance harness: 1,035 draw calls, 9,000,401 triangles (includes renderer/shadow views); House C capture `info()` counters are a different viewpoint/time snapshot and report 601 calls / 6,489,027 triangles. The helper earlier reported its own capture snapshot as 620 / 7,031,342. These are not directly comparable to the initial baseline screenshot's 599 / 6,439,145 because those counts depend on camera and renderer state; no claim of draw-call reduction is made.
-- `git diff --check` passed. Current modified tracked source is only `src/world/vegetation.js`; documentation, captures and JSON deliverables are new under `docs/r5/`. Working branch remains `r4-hyperrealism`; no commit/push.
+- `cmd /c "npm.cmd run build"` passed on the revised branch (Vite 7.3.8, 45 modules).
+- `node tools/qa.mjs` passed after the roof change: pointer lock, 48 kHz audio, movement, bicycle prompt/memory/skip/return, zero console/page issues.
+- Runtime captures report zero console/page issues. Revised facade capture info: 613 calls, 6,815,164 triangles, 587 geometries, 303 textures, 95 programs. (`__TSHD__.info()` snapshot depends on camera/render pass; don’t compare directly with the performance harness total.)
+- Performance rerun `docs/r5/roof-pass/performance.json`: roughly 60 FPS, vsync capped, zero issues; wide GPU median/p95 7.78/9.09 ms at 1600×900 DPR 1, 8.27/9.33 ms at 1920×1080 DPR 1, 8.57/9.71 ms at 2400×1350 buffer. The added pass is one merged draw; FPS is not used as visual acceptance evidence.
+- `git diff --check` passed.
+
+## Not accepted / still open
+
+This milestone passes only the **first local roof-geometry comparison**, not the R5 environment acceptance standard. Other five-item audit issues remain: facade/timber/plinth material transitions, keyaki canopy hierarchy/density, ground/path composition, glazing/opening material-depth response. Far vegetation and terrain coverage issues in prior `docs/r5/audit.md` remain too. Further changes require their own evidence-backed, single-priority passes.
+
+## R6 continuation note (2026-12-30)
+
+R6 baseline captures are in `docs/r6/baseline/` and `docs/r6/current-baseline/`. A localized House C path/apron/dripline splat edit changed `tools/r4/build_yard_splat.mjs` and regenerated `public/assets/yard_ground_splat.png`; matched captures are in `docs/r6/yard/baseline/` and `docs/r6/yard/final/`. The new House C Blender/GLB and keyaki Blender/GLB prototypes remain unintegrated and unaccepted after matched runtime review. See `docs/r6/REVIEW.md` for the explicit inspection results, defects, and verification. No commit/push; pre-existing R5 roof changes were preserved.

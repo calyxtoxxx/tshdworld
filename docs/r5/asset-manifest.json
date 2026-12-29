@@ -609,6 +609,42 @@
         "docs/r5/final/yardC_from_wall.png",
         "docs/r5/performance-final.json"
       ]
+    },
+    {
+      "name": "R5 House C geometric kawara pan-and-cover tile relief",
+      "repo_path": "src/world/buildings.js",
+      "source": "Project-generated house-specific relief geometry using existing Poly Haven roof_tiles_14 material (CC0-1.0; Rob Tuytel)",
+      "intended_use": "Give the House C only roof slopes row-scale pan/cover profile, lapped course lips and staggered joins while retaining the existing deck, ridge, verge and eave kit as underlying construction.",
+      "condition": "Directly inspected source and controlled runtime evidence. House C-only helper creates 544 rounded cover tiles and 561 concave pan tiles as one merged roofTile mesh; 40,766 vertices / 66,266 triangles reported from generated geometry. Same-camera BEFORE/AFTER proof is docs/r5/roof-pass/before-after-proof.png; fixed roof close-up pair is baseline-close/houseC_roof_close.png vs final-close/houseC_roof_close.png. Build and QA pass; the improvement is local and does not make the whole environment photoreal.",
+      "license": "Project-generated geometry; existing applied material is Poly Haven CC0-1.0 (public/assets/textures/roof_tiles_14/meta.json).",
+      "action": "retain as local correction; later art review should inspect coarse repetition, ridge/eave integration and the roof's final real-world silhouette",
+      "integration_status": "integrated in Three.js House C builder only; backing roof deck remains; merged into one existing-material mesh",
+      "evidence": [
+        "src/world/buildings.js",
+        "public/assets/textures/roof_tiles_14/meta.json",
+        "docs/r5/roof-pass/before-after-proof.png",
+        "docs/r5/roof-pass/baseline/houseC_facade.png",
+        "docs/r5/roof-pass/houseC_facade.png",
+        "docs/r5/roof-pass/baseline-close/houseC_roof_close.png",
+        "docs/r5/roof-pass/final-close/houseC_roof_close.png",
+        "docs/r5/roof-pass/performance.json",
+        "docs/r5/production-log.md",
+        "docs/r5/realism-correction.md",
+        "docs/r5/references-used.md"
+      ]
+    },
+    {
+      "name": "Wikimedia roof-eaves reference record (not inspected at pixel level)",
+      "repo_path": "docs/r5/references-used.md",
+      "source": "Commons record https://commons.wikimedia.org/wiki/File:Kura_eaves.JPG",
+      "intended_use": "Bibliographic/licensing reference only for a possible later eaves photo review.",
+      "condition": "Commons metadata identifies Kenchikuben and CC BY-SA 3.0. Direct file retrieval returned HTTP 429; image pixels were not inspected and this source did not determine the current roof geometry.",
+      "license": "CC BY-SA 3.0 (as reported by Commons metadata)",
+      "action": "verify image availability and inspect before using as direct visual reference",
+      "integration_status": "not shipped in application; citation only",
+      "evidence": [
+        "docs/r5/references-used.md"
+      ]
     }
   ]
 }

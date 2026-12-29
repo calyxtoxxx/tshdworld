@@ -1,0 +1,93 @@
+{
+  "asset": "tree_keyaki",
+  "revision": "R6 prototype",
+  "seed": 600613,
+  "blender": "5.3.0 (Baku 0.7.5)",
+  "coordinate_system": "Blender Z-up, metres; front = -Y in Blender (= +Z in glTF); ground plane y=0",
+  "totals": {
+    "triangles": 1297520,
+    "vertices": 1174543,
+    "leaves": 76126,
+    "shoots": 7987,
+    "branches": 8097,
+    "branch_levels": {
+      "0": 1,
+      "1": 22,
+      "2": 80,
+      "3": 504,
+      "4": 3018,
+      "5": 4472
+    }
+  },
+  "objects": {
+    "trunk": {
+      "tris": 5792,
+      "verts": 3417
+    },
+    "branches": {
+      "tris": 225964,
+      "verts": 181488
+    },
+    "leaves": {
+      "tris": 1065764,
+      "verts": 989638
+    }
+  },
+  "bounds_all": {
+    "min": [
+      -5.364344674714855,
+      -6.053618991181326,
+      -0.28789841922088527
+    ],
+    "max": [
+      5.323553729940574,
+      5.661443788766543,
+      9.612081943789525
+    ]
+  },
+  "bounds_wood": {
+    "min": [
+      -5.283078843451135,
+      -5.981305106813607,
+      -0.28789841922088527
+    ],
+    "max": [
+      5.217863213230565,
+      5.542609986335015,
+      9.58236554819964
+    ]
+  },
+  "bounds_leaves": {
+    "min": [
+      -5.364344674714855,
+      -6.053618991181326,
+      1.6029820086872415
+    ],
+    "max": [
+      5.323553729940574,
+      5.661443788766543,
+      9.612081943789525
+    ]
+  },
+  "size": {
+    "height_above_ground": 9.612081943789525,
+    "height_including_buried_roots": 9.89998036301041,
+    "width_x": 10.687898404655428,
+    "depth_y": 11.715062779947868,
+    "crown_diam_est": 11.715062779947868,
+    "min_z": -0.28789841922088527
+  },
+  "materials": [
+    "keyaki_bark_r6",
+    "keyaki_leaf_r6"
+  ],
+  "images": {
+    "bark_albedo": "textures/keyaki_bark_r6_albedo.png (tinted from CC0 Poly Haven japanese_zelkova_bark diff.jpg)",
+    "bark_normal": "public/assets/textures/japanese_zelkova_bark/nor_gl.jpg (CC0, packed)",
+    "leaf_albedo": "textures/keyaki_leaf_r6_albedo.png (authored)"
+  },
+  "build_ms": {
+    "total": 12788,
+    "skeleton_plus_geo": 6039
+  }
+}

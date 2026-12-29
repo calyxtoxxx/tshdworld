@@ -1,0 +1,96 @@
+﻿{
+  "generator": "Baku native glTF exporter",
+  "sceneNodes": [
+    "KEYAKI_FineBranches",
+    "KEYAKI_Leaves",
+    "KEYAKI_TrunkRootsScaffolds"
+  ],
+  "materials": [
+    {
+      "name": "keyaki_bark_r6",
+      "doubleSided": true,
+      "baseColorTexture": {
+        "index": 1
+      },
+      "roughness": 0.8799999952316284,
+      "metallic": 0,
+      "normalTexture": true,
+      "extensions": [
+        "KHR_materials_specular"
+      ]
+    },
+    {
+      "name": "keyaki_leaf_r6",
+      "doubleSided": true,
+      "baseColorTexture": {
+        "index": 2
+      },
+      "roughness": 0.46000000834465027,
+      "metallic": 0,
+      "normalTexture": false,
+      "extensions": [
+        "KHR_materials_specular"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "name": "nor_gl",
+      "mimeType": "image/jpeg",
+      "bufferView": 15,
+      "uri": null,
+      "bytes": 279510
+    },
+    {
+      "name": "keyaki_bark_r6_albedo",
+      "mimeType": "image/png",
+      "bufferView": 16,
+      "uri": null,
+      "bytes": 1819000
+    },
+    {
+      "name": "keyaki_leaf_r6_albedo",
+      "mimeType": "image/png",
+      "bufferView": 17,
+      "uri": null,
+      "bytes": 159787
+    }
+  ],
+  "textures": 3,
+  "samplers": 1,
+  "meshes": [
+    {
+      "name": "KEYAKI_FineBranches_mesh",
+      "prims": 1,
+      "attrs": [
+        "POSITION",
+        "NORMAL",
+        "TEXCOORD_0",
+        "COLOR_0"
+      ]
+    },
+    {
+      "name": "KEYAKI_Leaves_mesh",
+      "prims": 1,
+      "attrs": [
+        "POSITION",
+        "NORMAL",
+        "TEXCOORD_0",
+        "COLOR_0"
+      ]
+    },
+    {
+      "name": "KEYAKI_TrunkRootsScaffolds_mesh",
+      "prims": 1,
+      "attrs": [
+        "POSITION",
+        "NORMAL",
+        "TEXCOORD_0",
+        "COLOR_0"
+      ]
+    }
+  ],
+  "extensionsUsed": [
+    "KHR_materials_specular"
+  ]
+}
