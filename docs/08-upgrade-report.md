@@ -193,3 +193,7 @@ _* exact per-run stats from `docs/performance.json`: wide view 921 draw calls / 
 - GPU timer figures are from headless Chromium on the RTX 5060 Ti; other browsers/GPUs/mobile were not profiled.
 - Audio was calibrated by measurement + headed playback verification, not by human listening.
 - Scenes 02–08 remain unbuilt.
+
+---
+
+**Revision 3 pointer:** the subsequent visual-realism refinement (full-corridor shadows, yard ground dressing in src/world/grounds.js, macro material variation, conifer LODs, backdrop belts, valley side hills, palette tune) is documented in docs/09-visual-refinement.md with before/after sheets in docs/refinement/.

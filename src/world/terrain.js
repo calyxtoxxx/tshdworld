@@ -270,18 +270,40 @@ function buildTarStrip(s) {
 
 // Meadow colouring shared by the big base planes and the road-side grass aprons so they blend seamlessly:
 // lush green along the lane and around the paddies, drier olive further out, with soft large-scale variation.
+// Subtle yard undulation on the left (house / garden) side of the road: zero at the gutter edge and on the
+// road, gently rolling further out (amplitude <= ~0.07 m, wavelengths 7-24 m). Paddies, road and banks untouched.
+export function terrainYardOffset(wx, wz) {
+  const lat = wx - roadX(wz);
+  if (lat > -3.62) return 0;
+  const ramp = smoothstep(-3.62, -6.6, lat);
+  const n1 = (vfbm(wx * 0.085 + 3, wz * 0.085 + 7, 3, 301) - 0.5) * 0.11;
+  const n2 = (vfbm(wx * 0.031 + 11, wz * 0.031 + 2, 2, 311) - 0.5) * 0.09;
+  return ramp * (n1 + n2);
+}
+export function terrainGroundY(wx, wz) { return -0.09 + terrainYardOffset(wx, wz); }
+
 function meadowColor(wx, wz, out, o) {
   const n1 = vfbm(wx * 0.010 + 7, wz * 0.010 + 3, 4, 91);
   const n2 = vfbm(wx * 0.035 + 1, wz * 0.035 + 5, 3, 47);
   const n3 = vfbm(wx * 0.09 + 4, wz * 0.09 + 9, 2, 13);
+  const m1 = vfbm(wx * 0.17 + 2, wz * 0.17 + 8, 3, 701);      // local grass mottling / clumping
+  const m2 = vfbm(wx * 0.58 + 5, wz * 0.58 + 1, 2, 709);      // fine speckle
   const nearFields = (1 - smoothstep(45, 170, Math.abs(wx - 28))) * (1 - smoothstep(80, 210, Math.abs(wz + 20)));
-  const nearRoad = 1 - smoothstep(6, 24, Math.abs(wx - roadX(wz)));
-  const green = clamp(nearFields * 0.60 + nearRoad * 0.36 + (n2 - 0.5) * 0.85 + 0.14, 0, 1);
-  const dry = clamp((n1 - 0.45) * 1.3 + (1 - nearFields) * 0.25, 0, 1);
-  const v = 0.86 + 0.20 * n1 + 0.12 * (n3 - 0.5) + 0.07 * n2;
-  out[o] = v * lerp(1.16, 0.78, green) * (1 + dry * 0.06);
-  out[o + 1] = v * lerp(1.0, 1.16, green);
-  out[o + 2] = v * lerp(0.92, 0.72, green) * (1 - dry * 0.10);
+  const nearRoad = 1 - smoothstep(5, 20, Math.abs(wx - roadX(wz)));
+  const green = clamp(nearFields * 0.52 + nearRoad * 0.24 + (n2 - 0.5) * 0.85 + (m1 - 0.5) * 0.45 + 0.12, 0, 1);
+  const dry = clamp((n1 - 0.44) * 1.35 + (1 - nearFields) * 0.24 + (m1 - 0.5) * 0.5, 0, 1);
+  const v = 0.84 + 0.22 * n1 + 0.13 * (n3 - 0.5) + 0.10 * (m1 - 0.5) + 0.07 * n2;
+  out[o] = v * lerp(1.16, 0.84, green) * (1 + dry * 0.06);
+  out[o + 1] = v * lerp(0.99, 1.14, green);
+  out[o + 2] = v * lerp(0.90, 0.74, green) * (1 - dry * 0.09);
+  // thin dry / straw-coloured patches (worn lawns, summer heat)
+  const dp = smoothstep(0.58, 0.84, vfbm(wx * 0.085 + 13, wz * 0.085 + 6, 3, 733));
+  out[o] = lerp(out[o], out[o] * 1.10 + 0.015, dp * 0.55);
+  out[o + 1] = lerp(out[o + 1], out[o + 1] * 0.97, dp * 0.55);
+  out[o + 2] = lerp(out[o + 2], out[o + 2] * 0.80, dp * 0.55);
+  // fine mottling so the scanned grass texture does not read as one continuous tone
+  const mm = 0.87 + 0.26 * m2;
+  out[o] *= mm; out[o + 1] *= mm; out[o + 2] *= mm;
 }
 
 // ---------------------------------------------------------------------------
@@ -377,7 +399,7 @@ export function createTerrain(scene) {
       colors[k * 3 + 2] = c - warm * 0.65 - (t1 + t2) * 0.25;
     }
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const mat = Materials.get('asphalt_02', { vertexColors: true, tile: 3.0, env: 0.5, normalScale: 0.82 });
+    const mat = Materials.get('asphalt_02', { vertexColors: true, tile: 3.0, env: 0.5, normalScale: 0.82, macro: { scale: 0.12, contrast: 0.08, rough: 0.06, streak: 0.10 } });
     const m = new THREE.Mesh(g, mat);
     m.name = 'road';
     add(m);
@@ -697,9 +719,16 @@ export function createTerrain(scene) {
           const wx = p.getX(k), wz = p.getZ(k);
           meadowColor(wx, wz, col, k * 3);
           uv.setXY(k, wx, -wz); // world-metric UVs keep the grass pattern continuous across seams
+          const lat = lats[k % lats.length];
+          if (lat <= -3.6 && ys[k % lats.length] <= -0.08) {
+            const oy = terrainYardOffset(wx, wz);
+            if (oy) p.setY(k, p.getY(k) + oy);
+          }
         }
+        p.needsUpdate = true;
         uv.needsUpdate = true;
         g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        g.computeVertexNormals();
         return g;
       };
       const parts = [
@@ -715,8 +744,9 @@ export function createTerrain(scene) {
     }
   }
 
-  // --- distant mountains ----------------------------------------------------------------
+  // --- distant mountains + near valley side hills (close the western/eastern horizon behind the village) ---
   group.add(createMountains());
+  group.add(createSideHills());
 
   return {
     group,
@@ -729,6 +759,50 @@ export function createTerrain(scene) {
       }
     },
   };
+}
+
+
+// Near valley-side forested hills: low rounded ridges behind the west (house/garden) side and beyond the
+// eastern paddies so the horizon behind the tree lines is a green slope, not a pale empty plain.
+function createSideHills() {
+  const g = new THREE.Group(); g.name = 'sideHills';
+  const mk = (xFoot, xPeak, xBack, zHi, zLo, H0, H1, seed, side) => {
+    const rows = Math.ceil((zHi - zLo) / 5) + 1, cols = 10;
+    const pos = [], col = [], idx = [];
+    for (let i = 0; i < rows; i++) {
+      const z = zHi + (zLo - zHi) * (i / (rows - 1));
+      const hz = H0 + H1 * vfbm(z * 0.018 + seed * 1.3, side * 5.7, 3, seed) + 3.2 * vfbm(z * 0.055 + 4, side * 2.1, 2, seed + 7) + 2.4 * vfbm(z * 0.13 + seed, side * 4.1, 2, seed + 3);
+      for (let j = 0; j < cols; j++) {
+        const tt = j / (cols - 1);
+        const hf = smoothstep(0, 0.55, tt) * (1 - 0.38 * smoothstep(0.62, 1.0, tt));
+        const xBase = tt < 0.55 ? lerp(xFoot, xPeak, tt / 0.55) : lerp(xPeak, xBack, (tt - 0.55) / 0.45);
+        const x = xBase + (vfbm(z * 0.035 + 3, tt * 4 + seed, 2, seed + 11) - 0.5) * 7 * side;
+        const bump = ((vfbm(x * 0.05 + seed, z * 0.05 + 2, 3, seed + 19) - 0.5) * 0.55 + (vfbm(x * 0.21 + 3, z * 0.21 + seed, 2, seed + 43) - 0.5) * 0.22) * hz * smoothstep(0.05, 0.4, tt);
+        const y = -0.25 + hf * hz + bump;
+        pos.push(x, Math.max(-0.2, y), z);
+        const mot = 0.52 + 0.82 * vfbm(x * 0.11 + seed, z * 0.11 + 4, 3, seed + 29);
+        const hi = clamp(hf * (0.7 + 0.3 * vfbm(x * 0.06, z * 0.06, 2, seed + 31)), 0, 1);
+        const canopy = smoothstep(0.55, 0.8, vfbm(x * 0.26 + 7, z * 0.26 + seed, 2, seed + 47));
+        // deep forest greens with canopy mottling; occasional warmer sunlit crown patches
+        col.push((lerp(0.012, 0.040, hi) + canopy * 0.022) * mot, (lerp(0.026, 0.072, hi) + canopy * 0.026) * mot, (lerp(0.014, 0.032, hi) + canopy * 0.008) * mot);
+      }
+    }
+    for (let i = 0; i < rows - 1; i++) for (let j = 0; j < cols - 1; j++) {
+      const a = i * cols + j, b = a + 1, c = a + cols, d = c + 1;
+      if (side < 0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.25 });
+    const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; g.add(m);
+  };
+  mk(-29, -55, -93, 85, -140, 14, 15, 11, -1);     // west ridge starting right behind the house gardens (foot x=-29 hides the far meadow strip)
+  mk(-78, -114, -152, 85, -140, 26, 22, 23, -1);   // west far ridge (layering)
+  mk(76, 98, 132, 80, -135, 12, 13, 37, 1);        // east ridge beyond the paddies & right belt
+  return g;
 }
 
 // ---------------------------------------------------------------------------

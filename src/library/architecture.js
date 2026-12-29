@@ -315,9 +315,10 @@ function rgbHex(r, g, b) {
 }
 
 /** Resolves either a supplied material or a scanned material recipe (optional exposure gain). */
-function resolveScanMaterial({ material = null, materialId = 'white_plaster_rough_01', tile = 2.1, tint = 0xffffff, env = 0.42, gain = null, vertexColors = false, offsetX, offsetY, rotation, roughness, normalScale } = {}) {
+function resolveScanMaterial({ material = null, materialId = 'white_plaster_rough_01', tile = 2.1, tint = 0xffffff, env = 0.42, gain = null, vertexColors = false, offsetX, offsetY, rotation, roughness, normalScale, macro = null } = {}) {
   if (material && material.isMaterial) return material;
   const opts = { tile, tint, env };
+  if (macro) opts.macro = macro;
   if (vertexColors) opts.vertexColors = true;
   if (offsetX != null) opts.offsetX = offsetX;
   if (offsetY != null) opts.offsetY = offsetY;
@@ -492,7 +493,7 @@ export function buildBlockWall({
     const spec = tints || (tint != null ? [{ tint }] : [{ tint: null }, { tint: 0xd2d6dc, offsetX: 0.37 }, { tint: 0xbcc2c8, offsetX: 0.11 }]);
     variants = spec.map((s) => {
       const t = (typeof s === 'object' && s) ? s : { tint: s };
-      const opts = { tile: SCAN_TILE.cmuBlock, env, roughness };
+      const opts = { tile: SCAN_TILE.cmuBlock, env, roughness, macro: { scale: 0.42, contrast: 0.11, rough: 0.10, moss: 0.55, streak: 0.35 } };
       if (t.tint != null) opts.tint = t.tint;
       if (t.offsetX) opts.offsetX = t.offsetX;
       if (t.offsetY) opts.offsetY = t.offsetY;
@@ -941,9 +942,10 @@ export function buildKawaraRoof({
   const nc = Math.max(2, Math.round(W / nominalPitch));
   const pitchX = W / nc;
   const tileOpts = { tile: [pitchX * tileInfo.cols, tileInfo.tile[1]], env: 0.55 };
+  if (materialId.indexOf('roof_tiles') >= 0) tileOpts.macro = { scale: 0.28, contrast: 0.14, rough: 0.12, moss: 0.60, streak: 0.22 };
   if (tint != null) tileOpts.tint = tint;
   const tileMat = tileMaterial || Materials.get(materialId, tileOpts);
-  const trimOpts = { tile: [0.9, 0.9], env: 0.6, tint: tint ?? 0xcfcfcd };
+  const trimOpts = { tile: [0.9, 0.9], env: 0.6, tint: tint ?? 0xcfcfcd, macro: { scale: 0.6, contrast: 0.09, rough: 0.08 } };
   const trimMat = trimMaterial || Materials.get(materialId, trimOpts);
   const woodMat = woodMaterial || roofWoodMaterial();
   const fasciaMat = fasciaMaterial || woodMat;

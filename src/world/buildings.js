@@ -871,12 +871,12 @@ function makeMaterials() {
   const phys = (name, opts, ud = {}) => add(name, new THREE.MeshPhysicalMaterial(opts), ud);
 
   // masonry / walls (scans are dark/olive -> lifted + neutralised with per-material gain so they read as real plaster/concrete)
-  libc('plasterCream', 'white_plaster_rough_01', { tile: 1.7, tint: 0xf5efe6, env: 0.42 }, [3.05, 3.25, 4.0]);
-  libc('plasterWhite', 'white_plaster_rough_01', { tile: 1.5, tint: 0xfff8ee, env: 0.42 }, [3.1, 3.5, 5.0]);
-  libc('plasterSand', 'white_plaster_rough_01', { tile: 2.1, tint: 0xecd8b2, env: 0.38, offsetX: 0.37, offsetY: 0.21 }, [2.55, 2.65, 3.2]);
+  libc('plasterCream', 'white_plaster_rough_01', { tile: 1.7, tint: 0xf5efe6, env: 0.42, macro: { scale: 0.36, contrast: 0.10, rough: 0.08, moss: 0.35, streak: 0.55 } }, [3.05, 3.25, 4.0]);
+  libc('plasterWhite', 'white_plaster_rough_01', { tile: 1.5, tint: 0xfff8ee, env: 0.42, macro: { scale: 0.36, contrast: 0.10, rough: 0.08, moss: 0.30, streak: 0.55 } }, [3.1, 3.5, 5.0]);
+  libc('plasterSand', 'white_plaster_rough_01', { tile: 2.1, tint: 0xecd8b2, env: 0.38, offsetX: 0.37, offsetY: 0.21, macro: { scale: 0.34, contrast: 0.12, rough: 0.10, moss: 0.45, streak: 0.60 } }, [2.55, 2.65, 3.2]);
   libc('plasterOld', 'worn_plaster_wall', { tile: 2.4, tint: 0xd6cdbc, env: 0.34, offsetX: 0.2, offsetY: 0.4 }, [1.42, 1.42, 1.42]);
   libc('farWall2', 'worn_plaster_wall', { tile: 2.1, tint: 0xc0b6a4, env: 0.32, offsetX: 0.55, offsetY: 0.15 }, [1.32, 1.31, 1.3]);
-  libc('concrete', 'brushed_concrete', { tint: 0xd8d3c7, env: 0.35 }, [1.5, 1.6, 2.05]);
+  libc('concrete', 'brushed_concrete', { tint: 0xd8d3c7, env: 0.35, macro: { scale: 0.5, contrast: 0.10, rough: 0.08, moss: 0.30, streak: 0.3 } }, [1.5, 1.6, 2.05]);
   libc('concreteCap', 'brushed_concrete', { tile: 1.7, tint: 0xf4f0e6, env: 0.38 }, [2.05, 2.15, 2.7]);
   libc('concreteDark', 'brushed_concrete', { tile: 2.2, tint: 0xb0ada4, env: 0.3, offsetX: 0.3, offsetY: 0.17 }, [1.35, 1.5, 1.9]);
   libc('concreteFloor', 'concrete_floor_worn_001', { tint: 0xdcd9d0, env: 0.35, roughness: 1.15 }, [1.5, 1.5, 1.45]);
@@ -885,14 +885,14 @@ function makeMaterials() {
   lib('gravel', 'gravel_road', { tint: 0xd0c9b8, env: 0.28, roughnessClampMin: 0.88 });
   libc('stone', 'brushed_concrete', { tile: 0.55, tint: 0x9a9892, env: 0.3, normalScale: 1.3 }, [1.2, 1.25, 1.4]);
   // block walls: concrete_block_wall_03 retiled to real CB 390x190 mm; gain lifts the dark weathered scan to aged grey block
-  libc('blockA', 'concrete_block_wall_03', { tile: [BLOCK_TX, BLOCK_TY], env: 0.38, roughness: 0.98 }, [2.45, 3.15, 4.30]);
-  libc('blockB', 'concrete_block_wall_03', { tile: [BLOCK_TX, BLOCK_TY], tint: 0xd2d6dc, env: 0.38, roughness: 0.98, offsetX: 0.37 }, [2.45, 3.15, 4.30]);
-  libc('blockC', 'concrete_block_wall_03', { tile: [BLOCK_TX, BLOCK_TY], tint: 0xbcc2c8, env: 0.38, roughness: 0.98, offsetX: 0.11 }, [2.45, 3.15, 4.30]);
-  libc('woodSiding', 'weathered_plank_siding', { tint: 0xf4ece2, env: 0.34 }, [1.55, 1.5, 1.45]);
+  libc('blockA', 'concrete_block_wall_03', { tile: [BLOCK_TX, BLOCK_TY], env: 0.38, roughness: 0.98, macro: { scale: 0.42, contrast: 0.11, rough: 0.10, moss: 0.55, streak: 0.35 } }, [2.45, 3.15, 4.30]);
+  libc('blockB', 'concrete_block_wall_03', { tile: [BLOCK_TX, BLOCK_TY], tint: 0xd2d6dc, env: 0.38, roughness: 0.98, offsetX: 0.37, macro: { scale: 0.42, contrast: 0.11, rough: 0.10, moss: 0.55, streak: 0.35 } }, [2.45, 3.15, 4.30]);
+  libc('blockC', 'concrete_block_wall_03', { tile: [BLOCK_TX, BLOCK_TY], tint: 0xbcc2c8, env: 0.38, roughness: 0.98, offsetX: 0.11, macro: { scale: 0.42, contrast: 0.11, rough: 0.10, moss: 0.55, streak: 0.35 } }, [2.45, 3.15, 4.30]);
+  libc('woodSiding', 'weathered_plank_siding', { tint: 0xf4ece2, env: 0.34, macro: { scale: 0.5, contrast: 0.10, rough: 0.06, moss: 0.35, streak: 0.25 } }, [1.55, 1.5, 1.45]);
 
   // roofs / metal
-  lib('roofTile', 'grey_roof_tiles', { tile: [3.0, 2.5], tint: 0xdfe2e2, env: 0.42, normalScale: 1.0, roughnessClampMin: 0.72 });
-  lib('roofTile2', 'grey_roof_tiles_02', { tile: [2.6, 2.1], tint: 0xd2d6d8, env: 0.44, normalScale: 1.0, roughnessClampMin: 0.74 });
+  lib('roofTile', 'grey_roof_tiles', { tile: [3.0, 2.5], tint: 0xdfe2e2, env: 0.42, normalScale: 1.0, roughnessClampMin: 0.72, macro: { scale: 0.28, contrast: 0.14, rough: 0.12, moss: 0.60, streak: 0.22 } });
+  lib('roofTile2', 'grey_roof_tiles_02', { tile: [2.6, 2.1], tint: 0xd2d6d8, env: 0.44, normalScale: 1.0, roughnessClampMin: 0.74, macro: { scale: 0.28, contrast: 0.14, rough: 0.12, moss: 0.60, streak: 0.22 } });
   lib('roofCap', 'grey_roof_tiles_02', { tile: 0.75, tint: 0xacb2b7, env: 0.55, normalScale: 0.5, roughnessClampMin: 0.72 });
   lib('corrugated', 'worn_corrugated_iron', { tint: 0xd2d6d3, env: 0.45, normalScale: 1.2, roughnessClampMin: 0.68 });
   lib('gutter', 'painted_metal_shutter', { tile: 0.45, tint: 0x6d5a4b, env: 0.55, roughnessClampMin: 0.6, metalness: 0.3 });

@@ -9,7 +9,7 @@ export const LIGHTING_PRESETS = {
   present: {
     sunDir: [-0.62, 0.74, 0.30], sunColor: [1.0, 0.94, 0.83],
     zenith: [0.055, 0.185, 0.52], horizon: [0.42, 0.63, 0.88], haze: [0.62, 0.76, 0.89], ground: [0.30, 0.33, 0.27],
-    sunInt: 4.4, hemiInt: 0.72, envInt: 0.9, exposure: 1.06, cloudAmt: 0.42,
+    sunInt: 4.15, hemiInt: 0.80, envInt: 0.96, exposure: 1.03, cloudAmt: 0.34,
     fog: [0.62, 0.75, 0.88], fogDensity: 0.0024, hemiSky: 0xa6c9f5, hemiGround: 0x8f876a,
     post: { heat: 1.0, vignette: 0.30, grain: 0.022, bloom: 0.10, memory: 0.0 },
   },

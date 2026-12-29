@@ -268,6 +268,7 @@ class MaterialLibrary {
     const Ctor = opts.clearcoat ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
     if (opts.clearcoat) { params.clearcoat = opts.clearcoat; params.clearcoatRoughness = opts.clearcoatRoughness ?? 0.2; }
     const mat = new Ctor(params);
+    if (opts.macro) applyMacroVariation(mat, opts.macro);
     if (ready) {
       this._applyMaps(mat, id, opts);
     } else if (s) {
@@ -319,6 +320,50 @@ class MaterialLibrary {
   summary() {
     return this.entries.map((e) => ({ id: e.id, name: e.name, tileM: this.tileSize(e.id), maps: Object.keys(e.maps), license: e.license, source: e.source, loaded: this.isLoaded(e.id) }));
   }
+}
+
+// Low-cost world-space macro variation injected into a material (breaks visible texture tiling on
+// roofs, plaster, block walls, asphalt, etc. without extra textures). opts:
+//  { scale = 0.32 (cycles per metre), contrast = 0.12, rough = 0.10, moss = 0.0 (0..1), streak = 0.0, warm = 0.0 }
+function applyMacroVariation(mat, opts) {
+  const o = Object.assign({ scale: 0.32, contrast: 0.12, rough: 0.10, moss: 0.0, streak: 0.0, warm: 0.0 }, typeof opts === 'object' ? opts : {});
+  const key = 'tshd-macro-v1:' + [o.scale, o.contrast, o.rough, o.moss, o.streak, o.warm].join(',');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (typeof prev === 'function' && prev !== THREE.Material.prototype.onBeforeCompile) prev(shader, renderer);
+    shader.uniforms.uMacro = { value: new THREE.Vector4(o.scale, o.contrast, o.rough, o.moss) };
+    shader.uniforms.uMacro2 = { value: new THREE.Vector4(o.streak, o.warm, 0, 0) };
+    const noiseGLSL = `
+      varying vec3 vMacroW;
+      float mHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+      float mNoise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mHash(i), mHash(i + vec2(1.0, 0.0)), u.x), mix(mHash(i + vec2(0.0, 1.0)), mHash(i + vec2(1.0, 1.0)), u.x), u.y); }
+      float mFbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++) { s += a * mNoise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s / 0.875; }
+    `;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMacroW;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vMacroW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uMacro;\nuniform vec4 uMacro2;\n' + noiseGLSL)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        {
+          float mS = uMacro.x;
+          float mA = mFbm(vMacroW.xz * mS + vec2(3.1, 7.7));
+          float mB = mFbm(vMacroW.xy * mS * 1.7 + vec2(11.3, 1.9));
+          float mC = (mNoise(vMacroW.xz * 0.9) * 0.6 + mNoise(vMacroW.xz * 3.1 + 5.0) * 0.4) * smoothstep(0.0, 0.6, uMacro2.x);
+          float mf = (mA * 0.55 + mB * 0.30 + mC * 0.25) - 0.5;
+          diffuseColor.rgb *= 1.0 + mf * 2.0 * uMacro.y;
+          // vertical rain streaks / weathering bands
+          float mStreak = mFbm(vec2(vMacroW.x * 2.3 + vMacroW.z * 1.7, vMacroW.y * 0.35)) - 0.5;
+          diffuseColor.rgb *= 1.0 - mStreak * uMacro2.x * 0.22;
+          // optional moss/algae/weather tint collected in low-frequency damp zones
+          float mMoss = smoothstep(0.52, 0.86, mFbm(vMacroW.xz * mS * 0.7 + vec2(41.0, 13.0))) * uMacro.w;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.80, 0.88, 0.72), mMoss * 0.55);
+          // optional warm sun-bleaching drift
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(1.05, 1.0, 0.93), clamp(mf * 1.2 + 0.5, 0.0, 1.0) * uMacro2.y);
+        }`);
+  };
+  mat.customProgramCacheKey = () => key;
 }
 
 // ARM roughness (green channel) clamp. Variants are cached per (texture, lo, hi) so shared.

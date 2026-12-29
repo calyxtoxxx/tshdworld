@@ -62,6 +62,7 @@ Per the brief, the world is built as one vertical slice at a time. **Milestone 1
 | Milestone 1 | Research, visual direction sheet, connected world map, technology & asset audit | Done | `docs/01-research.md` … `docs/04-visual-direction.md` |
 | Milestones 2–3 | Scene 01 village entrance, first-person exploration, bicycle interaction + riding-home memory | Done | `src/`, `docs/screenshots/` |
 | Scene 01 upgrade | Scanned PBR textures & models, close-range architecture detail, recorded ambient audio, reusable material/model/environment/architecture libraries, close-up QA, walkthrough | Done | `docs/06-asset-sources.md`, `docs/07-asset-library.md`, `docs/08-upgrade-report.md`, `docs/closeups/`, `library.html` |
+| Scene 01 revision 3 | Visual realism pass: full-corridor sun shadows, yard ground variation & lived-in gardens (`src/world/grounds.js`), clustered understory, macro material variation, conifer LOD upgrade, background tree belts, forested valley side hills, palette tune, before/after refinement sheets + headed walking inspection | Done | `docs/09-visual-refinement.md`, `docs/refinement/` |
 | Scene 01 revision 2 | Native Japanese vegetation (conifers, pines, bamboo grove, leaf-copy canopy densification), architecture kit integrated into real Scene 01 construction, hero bicycle rewrite, library lazy-loading/shared textures/safe variants/disposal, GPU-timer performance + headed-browser audio capture | Done | `docs/08-upgrade-report.md` §Revision 2, `docs/07-asset-library.md`, `docs/closeups/`, `docs/performance.json`, `docs/audio/` |
 | Milestones 4–5 | House interior, school, shop interior, riverside, wooded path, photograph room, final location | Not built (layout only) | `docs/02-world-layout.md` |
 
@@ -73,7 +74,8 @@ Per the brief, the world is built as one vertical slice at a time. **Milestone 1
 - **Sky & light**: analytic sky dome with sun disc, glow and drifting clouds; `src/library/environment.js` holds six lighting presets (`present`, `memory`, `morning`, `overcast`, `dusk`, `night`); Scene 01 blends present afternoon ↔ late-afternoon memory.
 - **Road system**: scanned asphalt (`asphalt_02`) with metre UVs, vertex-baked wheel tracks/crown/edges, 15 irregular repair patches, 2 trench repairs, 16 tar crack seals, scanned brushed-concrete U-gutters with algae/dirt shading, cast grates, irrigation channel with physical water and footbridge slabs, flooded paddies (physical water, `farm_soil` mud, grass bunds), gravel farm track, meadow terrain with cut-outs, three hazy mountain rings.
 - **Architecture**: scanned concrete-block walls, plastered/timber houses A/B/C with real tiled roof geometry (eave tile ends, ridge caps, verge tiles, rafters, gutters, downpipes), pleated linen curtains behind physical glass, laundry, balcony, engawa veranda, shoji, kawara/corrugated roofs, storefront with bespoke signboard, sagging striped linen awning, bench, crates, real plastic stools and potted plants.
-- **Vegetation**: 48 scanned trees as the primary near/hero representation — broadleaf heroes/garden trees (`tree_island_01/02`, `tree_small_02`, `tree_jacaranda`), 10 tall conifers (`tree_fir_01`, cedar/sugi-like), 4 pine accents (`tree_pine_sapling`) and a 3-clump bamboo grove (`bamboo_clump`) — with real trunks, branches and individual leaf geometry, instanced per mesh/LOD, alpha-tested shadows, wind sway + backlight. 14 broadleaf trees carry a leaf-copy canopy densification layer. 136 distant card trees remain as LOD belts only. Scanned grass clumps, ferns, shrubs and nettles; 67 `rice_growing` patches along near paddy edges plus deeper-green card rice bulk; wind waves and gusts.
+- **Landscape & yards (revision 3)**: full-corridor sun shadows (House C, north gardens, far tree line); subtle yard undulation + mottled/dry meadow variation; `grounds.js` ground dressing — 163 organic scanned-material soil/gravel/moss/dry patches, 42 stepping stones across 7 paths, fenced kitchen garden with crops + herb bed, 53-log firewood stack, 802 fallen leaves, 111 pebbles, 43 twigs and 809 clustered understory plants around foundations, fences and tree bases; forested west/east valley side hills closing the horizon; world-space macro-variation shader on roofs, plaster, block walls, concrete, wood and asphalt.
+- **Vegetation**: 79 scanned trees as the primary near/hero representation — broadleaf heroes/garden trees (`tree_island_01/02`, `tree_small_02`, `tree_jacaranda`), 10 tall conifers (`tree_fir_01`, cedar/sugi-like), 4 pine accents (`tree_pine_sapling`) and a 3-clump bamboo grove (`bamboo_clump`) — with real trunks, branches and individual leaf geometry, instanced per mesh/LOD, alpha-tested shadows, wind sway + backlight. 14 broadleaf trees carry a leaf-copy canopy densification layer. 136 distant card trees remain as LOD belts only. Scanned grass clumps, ferns, shrubs and nettles; 67 `rice_growing` patches along near paddy edges plus deeper-green card rice bulk; wind waves and gusts.
 - **Roadside props**: concrete utility poles with insulators, transformer, guard sleeve, streetlight and swaying wires; detailed vending machine with emissive drink display, point light, fence, recycle bin and concrete apron; pipe guardrail, curve mirror, signs, traffic cones.
 - **Bicycle & memory**: fully detailed procedural hero mamachari by the wall (clearcoat frame, toothed chainring, individual chain links, cable housings, calipers, tyres with sidewall lettering, 32-spoke wheels, wire basket, saddle with springs, rack, dynamo lamp, bell; 131 k tris hero / 55.6 k standard for memory riders); the 26 s "Riding Home" memory with two IK riders on bicycles, cinematic camera, letterbox, six subtitle beats, restrained pad/freewheel/bell and exact-pose return.
 - **Audio**: recorded Wikimedia Commons layers (abura-zemi chorus, minmin-zemi, wind + leaves, garden birds, hototogisu, uguise) in Ogg/MP3 with seamless loops, layered over synthesized cicadas, wind, spatial pole/vending hums, footsteps, and the memory mix (re-balanced in a headed browser: ambient −18.97 dBFS RMS, memory −25.12 dBFS RMS); live capture in `docs/audio/scene01_soundscape.webm`; graceful synth-only fallback if files fail.
@@ -128,7 +130,8 @@ F:\tshdworld
 │  │  ├─ showcase.js           showcase page logic
 │  │  └─ README.md             library developer reference
 │  ├─ world/
-│  │  ├─ terrain.js            road, patches, gutters, grates, channel, paddies, meadow, mountains
+│  │  ├─ terrain.js            road, patches, gutters, grates, channel, paddies, meadow, valleys, mountains
+│  │  ├─ grounds.js            yard ground patches, stepping stones, kitchen garden, firewood, leaf/pebble/twig litter, clustered understory
 │  │  ├─ buildings.js          block walls, houses A/B/C, shop + forecourt, filler
 │  │  ├─ props.js              poles, wires, vending machine, guardrail, signs, mirror, cones
 │  │  ├─ vegetation.js         scanned trees/ground cover/rice, far card belts, wind
@@ -143,7 +146,9 @@ F:\tshdworld
 │  ├─ assets/fetch_assets.mjs      download curated CC0 / CC-BY sources
 │  ├─ assets/optimize_models.mjs   LOD simplification, WebP, Meshopt, manifests, textures publish
 │  ├─ shoot.mjs                    gameplay screenshots + FPS/console capture + memory cycle
-│  ├─ closeups.mjs                 close-up quality review capture (49 stills incl. fp eye-level set + raw mode)
+│  ├─ closeups.mjs                 close-up quality review capture (wide/road/wall/houses/shop/vending/bike/veg/infra/water/fp/landscape/memory + raw mode)
+│  ├─ headed_walk.mjs              visible-browser walking inspection (click, keys, mouse look, memory, GPU timer, screenshots)
+│  ├─ compare_refinement.mjs       before/after comparison sheet generator (docs/refinement/)
 │  ├─ perf.mjs                     vsync FPS + GPU frame time (EXT_disjoint_timer_query_webgl2) → docs/performance.json
 │  ├─ audio_capture.mjs            headed-browser audio verification + RMS + WebM capture → docs/audio/
 │  ├─ library_check.mjs            lazy load / texture sharing / safe variants / instancing / disposal checks
@@ -154,14 +159,17 @@ F:\tshdworld
    ├─ 05-milestones.md       milestone status & first-phase verification
    ├─ 06-asset-sources.md    client links investigation, provenance, licences, audit table
    ├─ 07-asset-library.md    reusable library reference
-   ├─ 08-upgrade-report.md   upgrade QA log, defects fixed, performance, limits
+   ├─ 08-upgrade-report.md   upgrade QA log (revision 2), defects fixed, performance, limits
+   ├─ 09-visual-refinement.md revision 3 realism refinement: baseline defects, changes, before/after, performance, limits
+   ├─ refinement/            before/ after/ captures (30 viewpoints each), 11 compare_*.png sheets, walk_01..walk_11 headed screenshots
+   ├─ headed_walk.json       headed-browser walking inspection report + GPU timings
    ├─ licenses/              ATTRIBUTION.md, AUDIO_ATTRIBUTION.md, CC texts
    ├─ screenshots/           gameplay / memory stills from the production build
-   ├─ closeups/              49 close-up QA stills (incl. 9 first-person eye-level) + 23 post-off (_raw) comparisons + memory raw
+   ├─ closeups/              close-up QA stills (incl. fp eye-level set + landscape/yard group) + post-off (_raw) comparisons + memory raw
    ├─ audio/                 scene01_soundscape.webm (live headed-browser capture) + audio_capture.json
    ├─ performance.json       GPU frame-time + vsync + renderer stats per viewport
    ├─ library_check.json     runtime verification of lazy load / disposal / instancing / variants
-   └─ walkthrough.webm       uninterrupted browser walkthrough (1:09, video only)
+   └─ walkthrough.webm       uninterrupted browser walkthrough (1:11, video only)
 ```
 
 ---
@@ -171,17 +179,17 @@ F:\tshdworld
 | Check | Result |
 |---|---|
 | Build | `vite build` passes; main app + library showcase entries |
-| Frame rate — 1600×900 DPR 1 / 1920×1080 DPR 1 / 1600×900 DPR 1.5 | **60.01 / 60.14 / 60.03 fps** wide view; **60.0–60.2 fps** during memory (vsync-capped) — see `docs/performance.json` |
-| GPU frame time (EXT_disjoint_timer_query_webgl2, full render call) | median **6.13 ms** @1600×900 (post off 5.34 ms), **6.33 ms** @1920×1080, **6.60 ms** @DPR 1.5; bicycle 6.11–6.33 ms; memory 6.42–7.09 ms → ≈142–163 fps headroom at 60 Hz |
-| Wide view | 921 draw calls, 4.52 M triangles incl. shadow pass, 334 textures, 537 geometries; library 20/25 sets, 60 base maps, 141 transform variants, 847.8 MB unique-source GPU estimate |
+| Frame rate — 1600×900 DPR 1 / 1920×1080 DPR 1 / 1600×900 DPR 1.5 | **60.01 / 60.13 / 60.14 fps** wide view; **60.0–60.2 fps** during memory (vsync-capped) — see `docs/performance.json` |
+| GPU frame time (EXT_disjoint_timer_query_webgl2, full render call) | median **6.58 ms** @1600×900 (post off 5.94 ms), **6.82 ms** @1920×1080, **7.46 ms** @DPR 1.5; bicycle 5.57–5.97 ms; memory 6.69–7.89 ms → ≈134–152 fps headroom at 60 Hz (headed Chromium: 5.5–6.8 ms while walking) |
+| Wide view | 1,036 draw calls, 6.26 M triangles incl. shadow pass, 341 textures, 593 geometries, 94 programs; library 20/25 sets, 60 base maps, 150 transform variants, 847.8 MB unique-source GPU estimate |
 | Console errors / warnings | 0 in closeups, shoot, click-start, QA and library showcase runs |
 | Bicycle memory | prompt → E → memory → return with exact saved pose; Space skip works |
-| Audio (headed Chromium, real output) | AudioContext running @ 48 kHz, baseLatency 0.01 s, outputLatency 0.04 s, 6/6 recorded layers; ambient RMS −18.97 dBFS / peak −4.59 dBFS, memory RMS −25.12 dBFS / peak −10.71 dBFS; live capture `docs/audio/scene01_soundscape.webm` |
+| Audio (headed Chromium, real output) | AudioContext running @ 48 kHz, baseLatency 0.01 s, outputLatency 0.04 s, 6/6 recorded layers; ambient RMS −19.69 dBFS / peak −4.46 dBFS, memory RMS −25.16 dBFS / peak −10.21 dBFS (latest headed capture); live capture `docs/audio/scene01_soundscape.webm` |
 | Library runtime checks | `node tools/library_check.mjs` → `docs/library_check.json` (lazy load/dispose, shared textures, variant cache, safe variants, instancing, disposal; issues []) |
-| Close-up QA | `docs/closeups/` (49 stills incl. 9 first-person eye-level + 23 raw + memory raw), `node tools/closeups.mjs all` |
-| Walkthrough | `docs/walkthrough.webm` — 1:09.20, 1280×720 VP9, 23.2 MB, prompt true, final state playing |
+| Close-up QA | `docs/closeups/` (65 processed stills incl. first-person eye-level + landscape/yard group + memory, 33 post-off raw), `node tools/closeups.mjs all`; before/after sheets in `docs/refinement/compare_*.png` |
+| Walkthrough | `docs/walkthrough.webm` - 1:10.88, 1280x720 VP9, 22.4 MB, prompt true, final state playing |
 
-Full details and honest limits: `docs/08-upgrade-report.md`.
+Full details and honest limits: `docs/09-visual-refinement.md` (revision 3) and `docs/08-upgrade-report.md` (revision 2).
 
 ---
 

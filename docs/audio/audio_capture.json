@@ -1,17 +1,17 @@
 {
-  "generated": "2026-12-28T21:39:44.524Z",
+  "generated": "2026-12-29T13:39:47.848Z",
   "mode": "headed (visible Chromium window, real audio output)",
   "phases": {
     "ambient": {
       "blocks": 146,
-      "rmsDb": -18.97,
-      "peakDb": -4.59
+      "rmsDb": -19.69,
+      "peakDb": -4.46
     },
     "memoryState": "memory",
     "memory": {
       "blocks": 130,
-      "rmsDb": -25.12,
-      "peakDb": -10.71
+      "rmsDb": -25.16,
+      "peakDb": -10.21
     }
   },
   "issues": [],

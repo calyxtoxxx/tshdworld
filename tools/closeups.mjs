@@ -78,6 +78,17 @@ const SHOTS = [
   ['fp', '57_fp_gutter', [roadX(16) + 1.2, 1.62, 16.9, roadX(15) - 1.9, 0.0, 15.2]],
   ['fp', '58_fp_garden', [roadX(-20) - 2.1, 1.62, -18.6, roadX(-22) - 14.5, 2.6, -22.5]],
   ['fp', '59_fp_houseA', [roadX(16.5) + 1.2, 1.62, 16.2, roadX(19.5) - 6.2, 2.5, 19.5]],
+  // --- landscape / yards / ground transitions / distant tree line (revision 3 visual pass) ---
+  ['landscape', '60_yardC_wide', [roadX(-31.5) - 2.6, 2.3, -31.0, roadX(-38) - 12.0, 1.1, -38.0]],
+  ['landscape', '61_yardC_ground', [roadX(-34.5) - 7.0, 1.15, -33.0, roadX(-37.5) - 10.5, 0.15, -36.5]],
+  ['landscape', '62_yardC_garden', [roadX(-41) - 5.2, 1.5, -41.5, roadX(-43) - 12.5, 0.6, -43.5]],
+  ['landscape', '63_yardB_wide', [roadX(-12) - 2.4, 2.2, -12.0, roadX(-13) - 11.5, 1.0, -14.0]],
+  ['landscape', '64_yardA_wide', [roadX(18) - 2.4, 2.3, 15.5, roadX(19.5) - 9.0, 1.2, 20.0]],
+  ['landscape', '65_ground_transition', [roadX(-36) - 5.8, 1.05, -35.4, roadX(-37) - 8.6, 0.02, -37.4]],
+  ['landscape', '66_distant_treeline', [roadX(-14) + 0.8, 2.6, -14, roadX(-38) - 28, 5.0, -44]],
+  ['landscape', '67_vista_lod', [roadX(-30) + 0.4, 2.2, -30, roadX(-72) + 0.5, 4.5, -72]],
+  ['landscape', '68_yardC_from_wall', [roadX(-41.5) - 2.8, 2.1, -41.0, roadX(-39) - 11.5, 1.0, -39.5]],
+  ['landscape', '69_road_edge', [roadX(28) + 1.1, 1.0, 28.5, roadX(26) + 2.9, 0.15, 26.2]],
 ];
 
 let server = null;

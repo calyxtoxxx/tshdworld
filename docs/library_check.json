@@ -34,20 +34,20 @@
     "baseTextureSharedByDefaultTransform": true
   },
   "variantCache": {
-    "variantsBefore": 138,
-    "variantsAfter": 141,
+    "variantsBefore": 150,
+    "variantsAfter": 153,
     "delta": 3,
     "variantMaterialCached": true,
     "variantTextureShared": true,
     "variantTextureIsClone": true,
-    "cpuTextureObjects": 201
+    "cpuTextureObjects": 213
   },
   "releaseUnused": {
     "kept": 20,
     "sakuraBarkLoadedAfter": false
   },
   "safeVariants": {
-    "variants": 1,
+    "variants": 6,
     "variantIsClone": true,
     "originalUntouched": true,
     "variantTouched": true
@@ -62,20 +62,20 @@
   "disposal": {
     "loadedModelsBefore": 27,
     "loadedModelsAfter": 26,
-    "variantsAfter": 0,
+    "variantsAfter": 5,
     "cacheStillHasSlotLod2": false
   },
   "finalStats": {
     "materials": {
       "setsLoaded": 20,
       "setsTotal": 25,
-      "textures": 201,
+      "textures": 213,
       "baseMaps": 60,
-      "variantTextures": 141,
+      "variantTextures": 153,
       "bytes": 113727965,
-      "variants": 141,
+      "variants": 153,
       "gpuEstimateMB": 847.8,
-      "cpuTextureObjects": 201
+      "cpuTextureObjects": 213
     },
     "models": {
       "loadedModels": 26,

@@ -11,6 +11,7 @@ import { createTerrain } from './world/terrain.js';
 import { createBuildings } from './world/buildings.js';
 import { createProps } from './world/props.js';
 import { createVegetation } from './world/vegetation.js';
+import { createGrounds } from './world/grounds.js';
 import { createParkedBicycle } from './world/bicycle.js';
 import { createBicycleMemory } from './gameplay/memory.js';
 import { Soundscape } from './audio/soundscape.js';
@@ -34,7 +35,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // state
 // ---------------------------------------------------------------------------
 let state = 'loading'; // loading | title | playing | paused | memEnter | memory | memExit | pausedReturn
-let renderer, scene, camera, sky, terrain, buildings, props, vegetation, bike, memory, controller, postfx, audio;
+let renderer, scene, camera, sky, terrain, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio;
 let colliders = [];
 let interactables = [];
 let currentInteractable = null;
@@ -143,6 +144,7 @@ async function boot() {
       scene.add(bike.group);
     }],
     ['Growing the summer', async () => { vegetation = await createVegetation(scene); }],
+    ['Dressing the yards and gardens', async () => { grounds = await createGrounds(scene); }],
     ['Threading the memory', () => { memory = createBicycleMemory({ scene, camera, audio: null }); }],
     ['Tuning the silence', () => { audio = new Soundscape(); }],
   ];
@@ -515,6 +517,7 @@ function step(dt, t) {
   if (sky) sky.update(camera, t, dt);
   if (terrain && terrain.update) terrain.update(t, dt);
   if (vegetation && vegetation.update) vegetation.update(t, dt);
+  if (grounds && grounds.update) grounds.update(t, dt);
   if (props && props.update) props.update(t, dt);
   if (buildings && buildings.update) buildings.update(t, dt);
 
@@ -622,7 +625,7 @@ window.__TSHD__ = {
     };
   },
   get camera() { return camera; },
-  get modules() { return { sky, terrain, buildings, props, vegetation, bike, memory, controller, postfx, audio }; },
+  get modules() { return { sky, terrain, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio }; },
   setFade(opacity, color) { dom.fade.style.transitionDuration = '0ms'; if (color) dom.fade.style.background = color; dom.fade.style.opacity = String(opacity); },
   get library() { return { materials: Materials, models: Models }; },
   gpuProfile(on = true) { gpu.active = !!on; gpu.samples.length = 0; return gpu.supported; },

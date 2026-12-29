@@ -1011,17 +1011,17 @@ export async function createVegetation(scene) {
     // ===== NATIVE JAPANESE SPECIES =============================================
     // --- Japanese cedar / sugi sentinels (tree_fir_01 split: fir_a 18.8 m, fir_b 14.0 m, fir_c 14.5 m unscaled) ---
     // left belt behind House A: spire rising above the garden broadleaves
-    { slot: 'fir_a', lod: 2, z: 24.6,  lat: -22.4, s: 0.78, yaw: 0.6,  y: 0 },
+    { slot: 'fir_a', lod: 1, z: 24.6,  lat: -22.4, s: 0.78, yaw: 0.6,  y: 0 },
     // behind House C (roof + garden) and along the left belt edge (z -33..-47)
     { slot: 'fir_b', lod: 1, z: -35.6, lat: -20.8, s: 0.94, yaw: 2.2,  y: 0 },
-    { slot: 'fir_a', lod: 2, z: -40.2, lat: -23.6, s: 0.80, yaw: 4.0,  y: 0 },
+    { slot: 'fir_a', lod: 1, z: -40.2, lat: -23.6, s: 0.80, yaw: 4.0,  y: 0 },
     { slot: 'fir_c', lod: 1, z: -46.6, lat: -20.4, s: 0.95, yaw: 1.1,  y: 0 },
     // shrine-side backdrop (tall cedar at the end of the shrine gap, behind the bamboo)
     { slot: 'fir_a', lod: 1, z: -26.2, lat: -26.4, s: 0.86, yaw: 5.0,  y: 0 },
     // far-end vista tree line closing the road bend
-    { slot: 'fir_a', lod: 2, z: -62.6, lat: -7.8,  s: 0.90, yaw: 0.3,  y: 0 },
-    { slot: 'fir_b', lod: 2, z: -66.2, lat: 5.4,   s: 0.95, yaw: 1.8,  y: 0 },
-    { slot: 'fir_c', lod: 2, z: -70.4, lat: -5.4,  s: 0.95, yaw: 4.5,  y: 0 },
+    { slot: 'fir_a', lod: 1, z: -62.6, lat: -7.8,  s: 0.90, yaw: 0.3,  y: 0 },
+    { slot: 'fir_b', lod: 1, z: -66.2, lat: 5.4,   s: 0.95, yaw: 1.8,  y: 0 },
+    { slot: 'fir_c', lod: 1, z: -70.4, lat: -5.4,  s: 0.95, yaw: 4.5,  y: 0 },
     // far right beyond the paddies (breaks the rounded broadleaf belt horizon)
     { slot: 'fir_a', lod: 2, z: 30.6,  lat: 49.4,  s: 0.90, yaw: 1.2,  y: 0 },
     { slot: 'fir_b', lod: 2, z: -19.8, lat: 53.0,  s: 0.95, yaw: 3.9,  y: 0 },
@@ -1034,6 +1034,41 @@ export async function createVegetation(scene) {
     { slot: 'bamboo_clump', lod: 1, z: -19.9, lat: -14.6, s: 0.96, yaw: 0.4, y: 0 },
     { slot: 'bamboo_clump', lod: 0, z: -20.4, lat: -19.3, s: 1.02, yaw: 2.3, y: 0 },
     { slot: 'bamboo_clump', lod: 1, z: -29.0, lat: -12.8, s: 0.86, yaw: 5.4, y: 0 },
+    // ===== REV3: background belt in front of the card tree line (hides the flat horizon, adds age/species overlap) =====
+    { slot: 'tree_island_01', lod: 2, z: -50.5, lat: -24.5, s: 1.90, yaw: 0.9, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -40.0, lat: -28.5, s: 1.85, yaw: 2.4, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -33.5, lat: -30.5, s: 2.10, yaw: 4.1, y: -0.04 },
+    { slot: 'tree_jacaranda',   lod: 2, z: -24.0, lat: -31.0, s: 0.55, yaw: 1.3, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -12.0, lat: -26.5, s: 1.90, yaw: 5.0, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -3.0,  lat: -28.0, s: 2.00, yaw: 3.3, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 16.0,  lat: -26.0, s: 1.85, yaw: 1.7, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 29.0,  lat: -30.0, s: 2.05, yaw: 0.4, y: -0.04 },
+    { slot: 'tree_jacaranda',   lod: 2, z: -62.0, lat: -22.0, s: 0.48, yaw: 4.6, y: -0.04 },
+    // young saplings for age structure in the yards
+    { slot: 'tree_small_02', lod: 2, z: -43.5, lat: -19.5, s: 0.72, yaw: 1.0, y: -0.04 },
+    { slot: 'tree_small_02', lod: 2, z: -35.0, lat: -20.0, s: 0.85, yaw: 3.4, y: -0.04 },
+    { slot: 'tree_small_02', lod: 2, z: -8.5,  lat: -20.5, s: 0.78, yaw: 5.0, y: -0.04 },
+    { slot: 'tree_small_02', lod: 2, z: 23.0,  lat: -17.2, s: 0.80, yaw: 2.2, y: -0.04 },
+    { slot: 'tree_small_02', lod: 2, z: 7.5,   lat: -18.5, s: 0.90, yaw: 0.7, y: -0.04 },
+    // west / north-west backdrop behind House C garden (closes the pale horizon seen over the garden)
+    { slot: 'tree_island_01', lod: 2, z: -44.5, lat: -22.5, s: 2.00, yaw: 1.6, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -49.5, lat: -19.0, s: 1.90, yaw: 3.9, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -40.5, lat: -26.5, s: 2.15, yaw: 0.3, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -35.0, lat: -25.0, s: 1.85, yaw: 5.1, y: -0.04 },
+    { slot: 'tree_jacaranda',   lod: 2, z: -51.5, lat: -25.5, s: 0.50, yaw: 2.2, y: -0.04 },
+    // wider left backdrop belts (south of House A, mid garden, north-west behind House C) to bury the far pale horizon
+    { slot: 'tree_island_01', lod: 2, z: 27.8,  lat: -23.5, s: 2.00, yaw: 1.9, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 33.0,  lat: -21.0, s: 1.85, yaw: 4.3, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 36.5,  lat: -26.5, s: 2.05, yaw: 2.8, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 30.5,  lat: -31.0, s: 1.90, yaw: 0.9, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: 11.5,  lat: -22.5, s: 1.90, yaw: 3.1, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: 15.0,  lat: -27.5, s: 2.05, yaw: 1.2, y: -0.04 },
+    { slot: 'tree_jacaranda',   lod: 2, z: 6.5,   lat: -26.5, s: 0.50, yaw: 5.3, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -47.5, lat: -27.0, s: 1.95, yaw: 2.6, y: -0.04 },
+    { slot: 'tree_island_01', lod: 2, z: -54.0, lat: -21.0, s: 2.00, yaw: 4.9, y: -0.04 },
+    { slot: 'tree_island_02', lod: 2, z: -58.5, lat: -25.0, s: 1.90, yaw: 0.5, y: -0.04 },
+    { slot: 'fir_b', lod: 1, z: -52.5, lat: -29.5, s: 0.92, yaw: 1.4, y: 0 },
+    { slot: 'fir_a', lod: 1, z: 31.5,  lat: -28.5, s: 0.86, yaw: 3.3, y: 0 },
   ];
   // Trunk clearance check for scanned trees (skips anything that would root inside a building or on asphalt).
   for (let i = scannedTrees.length - 1; i >= 0; i--) {
@@ -1749,6 +1784,7 @@ export async function createVegetation(scene) {
             tiltX: (dz / off) * lean + rng.range(-0.018, 0.018),
             tiltZ: -(dx / off) * lean + rng.range(-0.018, 0.018),
             tint: [t.tint[0] * f * (1 + 0.05 * w), t.tint[1] * f, t.tint[2] * f * (0.95 - 0.055 * w)],
+            jx: rng.range(0.93, 1.07), jy: rng.range(0.95, 1.10), jz: rng.range(0.93, 1.07),
           });
         }
         return arr;
@@ -1790,7 +1826,7 @@ export async function createVegetation(scene) {
               _e.set(t.tiltX + d.tiltX, t.yaw + d.dyaw, t.tiltZ + d.tiltZ, 'YXZ');
               _q.setFromEuler(_e);
               _pos.set(roadX(t.z) + t.lat + d.x, (t.y ?? -0.04) + d.y, t.z + d.z);
-              _scl.set(t.s * (t.sx || 1) * d.sRel, t.s * t.sy * d.sRel, t.s * (t.sz || 1) * d.sRel);
+              _scl.set(t.s * (t.sx || 1) * d.sRel * d.jx, t.s * t.sy * d.sRel * d.jy, t.s * (t.sz || 1) * d.sRel * d.jz);
               _m4.compose(_pos, _q, _scl);
               cm.setMatrixAt(idx, _m4);
               col.setRGB(d.tint[0], d.tint[1], d.tint[2]);

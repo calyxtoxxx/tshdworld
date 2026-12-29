@@ -107,12 +107,14 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
     sun.castShadow = true;
     sun.shadow.mapSize.set(4096, 4096);
     const c = sun.shadow.camera;
-    c.left = -38; c.right = 38; c.top = 34; c.bottom = -34; c.near = 1; c.far = 190;
-    sun.shadow.bias = -0.00035;
-    sun.shadow.normalBias = 0.035;
+    // Cover the whole playable corridor (z -78..+42, x -45..+40) so House C, the yards and the far
+    // tree line receive real sun shadows too (earlier frustum stopped around z=-28).
+    c.left = -58; c.right = 58; c.top = 60; c.bottom = -60; c.near = 1; c.far = 250;
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.045;
   }
   const sunTarget = new THREE.Object3D();
-  sunTarget.position.set(roadX(8), 0, 6);
+  sunTarget.position.set(roadX(-16), 0, -15);
   scene.add(sunTarget);
   sun.target = sunTarget;
   scene.add(sun);
@@ -173,7 +175,7 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
 
     sun.color.copy(cur.sunColor);
     sun.intensity = lerp(a.sunInt, b.sunInt, m);
-    sun.position.copy(sunTarget.position).addScaledVector(cur.sunDir, 95);
+    sun.position.copy(sunTarget.position).addScaledVector(cur.sunDir, 128);
     hemi.color.copy(cur.hemiSky); hemi.groundColor.copy(cur.hemiGround);
     hemi.intensity = lerp(a.hemiInt, b.hemiInt, m);
     scene.environmentIntensity = lerp(a.envInt, b.envInt, m);

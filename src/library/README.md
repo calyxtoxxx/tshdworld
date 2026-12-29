@@ -22,7 +22,8 @@ Materials.disposeSet('worn_asphalt');               // free textures + variants 
 Materials.releaseUnused(['asphalt_02', 'grey_roof_tiles']); // after changing scene
 ```
 
-- Options: `tile, tint, roughness, metalness, normalScale, aoIntensity, env, vertexColors, side, transparent, opacity, alphaTest, polygonOffset, emissive, emissiveIntensity, clearcoat, clearcoatRoughness, repeatX/Y, offsetX/Y, rotation, roughnessClampMin/Max`.
+- Options: `tile, tint, roughness, metalness, normalScale, aoIntensity, env, vertexColors, side, transparent, opacity, alphaTest, polygonOffset, emissive, emissiveIntensity, clearcoat, clearcoatRoughness, repeatX/Y, offsetX/Y, rotation, roughnessClampMin/Max, macro`.
+- `macro: { scale, contrast, rough, moss, streak, warm }` (revision 3) injects world-space fbm brightness drift, weathering streaks and moss/weather tint into the shader to break tile repetition on roofs, walls, concrete, wood and asphalt (no extra textures/draw calls).
 - `tint` multiplies linearly (darken only); for dark scans lift `mat.color` with a gain on a clone.
 - Texture sets (25), scanned tile metres, licence and preload flags are listed in `docs/07-asset-library.md` §2.3 and `public/assets/textures/manifest.json`.
 - Measured at Scene 01 boot: 20/25 sets, 60 base maps, 141 transform variants, 201 CPU texture objects, unique-source GPU estimate 847.8 MB.
@@ -74,6 +75,18 @@ const col = wallCollider({ zMin: 1, zMax: 34.5, lateral: -2.95, height: 1.35 });
 - Scene 01 production usage: block walls/return wall/gate pillar (`buildBlockWall`), House C (`buildPlasterWall`, `buildGableWall`, `buildKawaraRoof`, 5× `buildSlidingWindow`, `buildSlidingDoor`, `buildRainGutter`), three distant filler houses (`buildKawaraRoof`, `buildSlidingWindow`, `buildSlidingDoor`), `wallCollider`.
 - `buildEngawa`, `buildCorrugatedAwning`, `buildEaveRafters` remain showcase/standalone.
 - Showcase: run `npm run dev` (or preview) and open `/library.html` (`#materials`, `#models`, `#kit`, `#wind`). `library.html` is a Vite entry in `vite.config.js` and is emitted to `dist/library.html`.
+
+## Ground dressing & valley terrain — `src/world/grounds.js`, `src/world/terrain.js`
+
+```js
+import { createGrounds } from './world/grounds.js';
+import { terrainGroundY, terrainYardOffset } from './world/terrain.js';
+const grounds = await createGrounds(scene);   // { group, stats, update() }: organic scanned-material ground patches,
+// stepping-stone paths, fenced kitchen garden + crops, firewood, leaves/pebbles/twigs, clustered understory instancing.
+```
+
+- `terrainGroundY(wx, wz)` gives the meadow height including the subtle left-side yard undulation; place ground props/plants with it.
+- `createSideHills()` (terrain.js) adds the west/east forested valley slopes behind the tree belts; the directional shadow frustum in `sky.js` covers the full playable corridor (z −78…+42).
 
 ## Wind & vegetation — `src/world/vegetation.js`
 
