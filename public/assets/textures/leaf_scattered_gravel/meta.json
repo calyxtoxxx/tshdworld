@@ -1,0 +1,28 @@
+{
+  "id": "leaf_scattered_gravel",
+  "name": "Leaf Scattered Gravel",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/leaf_scattered_gravel",
+  "authors": [
+    "Dimitrios Savva"
+  ],
+  "dimensions_mm": [
+    1800.0000715255737,
+    1800.0000715255737
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 3713229
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 5327258
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 3920551
+    }
+  }
+}

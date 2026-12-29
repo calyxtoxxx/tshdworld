@@ -1,0 +1,31 @@
+{
+  "species": "sakura",
+  "seed": 0,
+  "lods": [
+    {
+      "lod": 0,
+      "bark_tris": 16470,
+      "leaf_tris": 316140,
+      "leaves": 26345,
+      "verts_bark": 16444,
+      "verts_leaf": 316140
+    },
+    {
+      "lod": 1,
+      "bark_tris": 14850,
+      "leaf_tris": 71176,
+      "leaves": 8897,
+      "verts_bark": 15384,
+      "verts_leaf": 80073
+    },
+    {
+      "lod": 2,
+      "bark_tris": 6260,
+      "leaf_tris": 9380,
+      "leaves": 4690,
+      "verts_bark": 9137,
+      "verts_leaf": 18760
+    }
+  ],
+  "elapsed_s": 5.5
+}

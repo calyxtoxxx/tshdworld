@@ -1,0 +1,48 @@
+{
+  "slot": "rock_07",
+  "polyhaven_id": "rock_07",
+  "name": "Rock 07",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rock_07",
+  "authors": [
+    "Jenelle van Heerden"
+  ],
+  "source_polycount": 27830,
+  "dimensions_mm": [
+    169.10234838724136,
+    320.554181933403,
+    143.77418451476842
+  ],
+  "gltf": "rock_07.gltf",
+  "downloaded_bytes": 2181109,
+  "attribution": null,
+  "source_triangles": 14844,
+  "bounds": {
+    "min": [
+      -0.0875801146030426,
+      -0.00190715491771698,
+      -0.17797498404979706
+    ],
+    "max": [
+      0.08130179345607758,
+      0.1418129950761795,
+      0.14230197668075562
+    ]
+  },
+  "lods": [
+    {
+      "file": "rock_07_lod0.glb",
+      "triangles": 14844,
+      "bytes": 417700,
+      "ratio": 1
+    },
+    {
+      "file": "rock_07_lod1.glb",
+      "triangles": 6500,
+      "bytes": 340708,
+      "ratio": 0.4379
+    }
+  ],
+  "envIntensity": 0.45
+}

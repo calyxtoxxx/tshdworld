@@ -1,0 +1,28 @@
+{
+  "id": "pine_bark",
+  "name": "Pine Bark",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/pine_bark",
+  "authors": [
+    "Dimitrios Savva"
+  ],
+  "dimensions_mm": [
+    1999.9996423721313,
+    1999.9996423721313
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 837641
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1178440
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 810100
+    }
+  }
+}

@@ -705,5 +705,313 @@
         "bytes": 1191393
       }
     }
+  },
+  {
+    "id": "brown_mud_leaves_01",
+    "name": "Brown Mud Leaves 01",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1299.9998331069946,
+      1299.9998331069946
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 4539452
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 5688696
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 3697743
+      }
+    }
+  },
+  {
+    "id": "leaf_scattered_gravel",
+    "name": "Leaf Scattered Gravel",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/leaf_scattered_gravel",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      1800.0000715255737,
+      1800.0000715255737
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3713229
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 5327258
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 3920551
+      }
+    }
+  },
+  {
+    "id": "forest_leaves_04",
+    "name": "Forest Leaves 04",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/forest_leaves_04",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1500,
+      1500.0001192092896
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 1539210
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 2187173
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1292204
+      }
+    }
+  },
+  {
+    "id": "concrete_moss",
+    "name": "Concrete Moss",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/concrete_moss",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      3000.000238418579,
+      3000.000238418579
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 2777857
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 3713471
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1437824
+      }
+    }
+  },
+  {
+    "id": "roof_tiles_14",
+    "name": "Roof Tiles 14",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/roof_tiles_14",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1500,
+      1500
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 1389810
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1673189
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 696470
+      }
+    }
+  },
+  {
+    "id": "roof_tiles",
+    "name": "Roof Tiles",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/roof_tiles",
+    "authors": [
+      "Stephan Seeliger"
+    ],
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 4415733
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 3695438
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 4415995
+      }
+    }
+  },
+  {
+    "id": "japanese_camphor_bark",
+    "name": "Japanese Camphor Bark",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/japanese_camphor_bark",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      1799.9999523162842,
+      1799.9999523162842
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 1058720
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1283697
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 939803
+      }
+    }
+  },
+  {
+    "id": "japanese_cedar_bark",
+    "name": "Japanese Cedar Bark",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/japanese_cedar_bark",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "dimensions_mm": [
+      1000,
+      2000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 1371666
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 2053757
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 1461095
+      }
+    }
+  },
+  {
+    "id": "pine_bark",
+    "name": "Pine Bark",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/pine_bark",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "dimensions_mm": [
+      1999.9996423721313,
+      1999.9996423721313
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 837641
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 1178440
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 810100
+      }
+    }
+  },
+  {
+    "id": "grass_path_3",
+    "name": "Grass Path 3",
+    "resolution": "1k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/grass_path_3",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      1000,
+      1000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 646551
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 829401
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 347886
+      }
+    }
+  },
+  {
+    "id": "gravel_ground_01",
+    "name": "Gravel Ground 01",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/gravel_ground_01",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "dimensions_mm": [
+      3000,
+      3000
+    ],
+    "maps": {
+      "diff": {
+        "file": "diff.jpg",
+        "bytes": 3823037
+      },
+      "nor_gl": {
+        "file": "nor_gl.jpg",
+        "bytes": 5481185
+      },
+      "arm": {
+        "file": "arm.jpg",
+        "bytes": 704196
+      }
+    }
   }
 ]

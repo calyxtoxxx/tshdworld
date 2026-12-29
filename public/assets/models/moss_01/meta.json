@@ -1,0 +1,48 @@
+{
+  "slot": "moss_01",
+  "polyhaven_id": "moss_01",
+  "name": "Moss 01",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/moss_01",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "source_polycount": 246170,
+  "dimensions_mm": [
+    838.9523178339005,
+    300.28730630874634,
+    298.94982278347015
+  ],
+  "gltf": "moss_01.gltf",
+  "downloaded_bytes": 902622,
+  "attribution": null,
+  "source_triangles": 204,
+  "bounds": {
+    "min": [
+      -0.013785145245492458,
+      -0.003464906709268689,
+      -0.010091456584632397
+    ],
+    "max": [
+      0.01813471131026745,
+      0.036823973059654236,
+      0.019197257235646248
+    ]
+  },
+  "lods": [
+    {
+      "file": "moss_01_lod0.glb",
+      "triangles": 204,
+      "bytes": 143944,
+      "ratio": 1
+    },
+    {
+      "file": "moss_01_lod1.glb",
+      "triangles": 204,
+      "bytes": 143944,
+      "ratio": 1
+    }
+  ],
+  "envIntensity": 0.45
+}

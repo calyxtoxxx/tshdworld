@@ -1,0 +1,58 @@
+{
+  "slot": "tree_akamatsu",
+  "name": "Japanese Red Pine (Akamatsu) — Blender-built R4",
+  "license": "CC0-1.0",
+  "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+  "authors": [
+    "TSHDWORLD R4 (Blender procedural/geometry build)",
+    "Poly Haven bark texture (pine_bark)"
+  ],
+  "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+  "source_polycount": 55008,
+  "source_triangles": 55008,
+  "bounds": {
+    "min": [
+      -4.079216003417969,
+      -0.44230616092681885,
+      -5.557500839233398
+    ],
+    "max": [
+      6.448422908782959,
+      6.6459808349609375,
+      5.62479305267334
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_akamatsu_lod0.glb",
+      "triangles": 55008,
+      "bytes": 9301144,
+      "ratio": 1
+    },
+    {
+      "file": "tree_akamatsu_lod1.glb",
+      "triangles": 17116,
+      "bytes": 4239988,
+      "ratio": 0.3112
+    },
+    {
+      "file": "tree_akamatsu_lod2.glb",
+      "triangles": 12240,
+      "bytes": 3661164,
+      "ratio": 0.2225
+    }
+  ],
+  "envIntensity": 0.38,
+  "materials": [
+    "akamatsu_bark",
+    "akamatsu_leaf"
+  ],
+  "nodes": [
+    "akamatsu_bark_lod0",
+    "akamatsu_leaf_lod0",
+    "akamatsu_bark_lod1",
+    "akamatsu_leaf_lod1",
+    "akamatsu_bark_lod2",
+    "akamatsu_leaf_lod2"
+  ]
+}

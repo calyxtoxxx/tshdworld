@@ -1,31 +1,36 @@
 {
   "catalogue": {
-    "textureSets": 25,
-    "modelSlots": 18,
-    "textureSetsLoadedAtBoot": 20,
-    "gpuEstimateMB": 847.8,
-    "sourceMB": 108.5,
+    "textureSets": 36,
+    "modelSlots": 30,
+    "textureSetsLoadedAtBoot": 26,
+    "gpuEstimateMB": 1183.7,
+    "sourceMB": 153.8,
     "lazySets": [
       "worn_asphalt",
       "japanese_zelkova_bark",
       "sakura_bark",
       "sparse_grass",
-      "leafy_grass"
+      "leafy_grass",
+      "concrete_moss",
+      "roof_tiles",
+      "japanese_camphor_bark",
+      "japanese_cedar_bark",
+      "pine_bark"
     ]
   },
   "lazyLoadAndDispose": {
     "before": {
-      "loaded": 20,
-      "base": 60
+      "loaded": 26,
+      "base": 78
     },
     "afterLoad": {
-      "loaded": 21,
-      "base": 63,
+      "loaded": 27,
+      "base": 81,
       "hasMap": true
     },
     "afterDispose": {
-      "loaded": 20,
-      "base": 60,
+      "loaded": 26,
+      "base": 78,
       "isLoaded": false
     }
   },
@@ -34,20 +39,20 @@
     "baseTextureSharedByDefaultTransform": true
   },
   "variantCache": {
-    "variantsBefore": 150,
-    "variantsAfter": 153,
+    "variantsBefore": 147,
+    "variantsAfter": 150,
     "delta": 3,
     "variantMaterialCached": true,
     "variantTextureShared": true,
     "variantTextureIsClone": true,
-    "cpuTextureObjects": 213
+    "cpuTextureObjects": 228
   },
   "releaseUnused": {
-    "kept": 20,
+    "kept": 26,
     "sakuraBarkLoadedAfter": false
   },
   "safeVariants": {
-    "variants": 6,
+    "variants": 7,
     "variantIsClone": true,
     "originalUntouched": true,
     "variantTouched": true
@@ -60,28 +65,28 @@
     "usesVariantMaterial": true
   },
   "disposal": {
-    "loadedModelsBefore": 27,
-    "loadedModelsAfter": 26,
-    "variantsAfter": 5,
+    "loadedModelsBefore": 41,
+    "loadedModelsAfter": 40,
+    "variantsAfter": 6,
     "cacheStillHasSlotLod2": false
   },
   "finalStats": {
     "materials": {
-      "setsLoaded": 20,
-      "setsTotal": 25,
-      "textures": 213,
-      "baseMaps": 60,
-      "variantTextures": 153,
-      "bytes": 113727965,
-      "variants": 153,
-      "gpuEstimateMB": 847.8,
-      "cpuTextureObjects": 213
+      "setsLoaded": 26,
+      "setsTotal": 36,
+      "textures": 228,
+      "baseMaps": 78,
+      "variantTextures": 150,
+      "bytes": 161225206,
+      "variants": 150,
+      "gpuEstimateMB": 1183.7,
+      "cpuTextureObjects": 228
     },
     "models": {
-      "loadedModels": 26,
-      "cachedTriangles": 1264633,
+      "loadedModels": 40,
+      "cachedTriangles": 2055649,
       "variants": 0,
-      "instances": 6
+      "instances": 136
     }
   },
   "issues": []

@@ -1,0 +1,28 @@
+{
+  "id": "roof_tiles_14",
+  "name": "Roof Tiles 14",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/roof_tiles_14",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    1500,
+    1500
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 1389810
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 1673189
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 696470
+    }
+  }
+}

@@ -1,25 +1,52 @@
 // TSHDWORLD Environment & Lighting Preset Library
 // One data table drives sky colours, sun direction/intensity, hemisphere fill, IBL weight,
 // exposure, fog and (optionally) post-processing parameters for every location.
-// Scene 01 blends between 'present' (midsummer afternoon) and 'memory' (late afternoon).
-// The remaining presets are ready for the house interior, school, riverside and forest scenes.
+// Scene 01 blends between 'present' (summer daylight) and 'memory' (late afternoon).
 
 export const LIGHTING_PRESETS = {
-  // Scene 01 — present day, hot midsummer afternoon (sun ~48 deg, from ahead-left)
+  // Scene 01 — present day. R4 selected candidate A (soft late-morning summer daylight) with slightly raised
+  // cloud cover and a softer 5.0 shadow radius; see docs/r4/05-lighting.md for the A/B/C study.
   present: {
-    sunDir: [-0.62, 0.74, 0.30], sunColor: [1.0, 0.94, 0.83],
-    zenith: [0.055, 0.185, 0.52], horizon: [0.42, 0.63, 0.88], haze: [0.62, 0.76, 0.89], ground: [0.30, 0.33, 0.27],
-    sunInt: 4.15, hemiInt: 0.80, envInt: 0.96, exposure: 1.03, cloudAmt: 0.34,
-    fog: [0.62, 0.75, 0.88], fogDensity: 0.0024, hemiSky: 0xa6c9f5, hemiGround: 0x8f876a,
-    post: { heat: 1.0, vignette: 0.30, grain: 0.022, bloom: 0.10, memory: 0.0 },
+    sunDir: [-0.46, 0.79, 0.39], sunColor: [1.0, 0.95, 0.875],
+    zenith: [0.08, 0.215, 0.52], horizon: [0.51, 0.675, 0.855], haze: [0.69, 0.79, 0.895], ground: [0.34, 0.36, 0.29],
+    sunInt: 2.45, hemiInt: 1.14, envInt: 1.18, exposure: 1.01, cloudAmt: 0.36,
+    fog: [0.67, 0.78, 0.885], fogDensity: 0.00265, hemiSky: 0xb7d1f0, hemiGround: 0x8d8a70,
+    shadowRadius: 5.0, sunSoft: 1.0,
+    post: { heat: 0.7, vignette: 0.23, grain: 0.016, bloom: 0.07, memory: 0.0 },
   },
   // Scene 01 — bicycle memory, late afternoon golden light (sun ~19 deg, from ahead-left)
   memory: {
     sunDir: [-0.82, 0.33, 0.47], sunColor: [1.0, 0.54, 0.25],
     zenith: [0.075, 0.12, 0.34], horizon: [0.95, 0.46, 0.22], haze: [0.92, 0.55, 0.31], ground: [0.22, 0.16, 0.115],
-    sunInt: 3.7, hemiInt: 0.42, envInt: 0.58, exposure: 1.04, cloudAmt: 0.6,
+    sunInt: 3.1, hemiInt: 0.55, envInt: 0.66, exposure: 1.04, cloudAmt: 0.6,
     fog: [0.86, 0.54, 0.33], fogDensity: 0.0040, hemiSky: 0xf0a56e, hemiGround: 0x5e4834,
-    post: { heat: 0.7, vignette: 0.44, grain: 0.022, bloom: 0.26, memory: 1.0 },
+    shadowRadius: 5.0, sunSoft: 1.0,
+    post: { heat: 0.7, vignette: 0.42, grain: 0.020, bloom: 0.24, memory: 1.0 },
+  },
+  // R4 lighting investigation candidates (evaluated side by side; see docs/r4/05-lighting.md)
+  r4_soft_morning: {
+    sunDir: [-0.45, 0.80, 0.38], sunColor: [1.0, 0.955, 0.88],
+    zenith: [0.075, 0.21, 0.52], horizon: [0.50, 0.67, 0.86], haze: [0.68, 0.79, 0.90], ground: [0.34, 0.36, 0.29],
+    sunInt: 2.7, hemiInt: 1.05, envInt: 1.12, exposure: 1.0, cloudAmt: 0.30,
+    fog: [0.66, 0.78, 0.89], fogDensity: 0.0026, hemiSky: 0xb4d0f2, hemiGround: 0x8d8a70,
+    shadowRadius: 4.5, sunSoft: 1.0,
+    post: { heat: 0.8, vignette: 0.24, grain: 0.016, bloom: 0.07, memory: 0.0 },
+  },
+  r4_clouded: {
+    sunDir: [-0.52, 0.70, 0.48], sunColor: [1.0, 0.95, 0.89],
+    zenith: [0.12, 0.24, 0.47], horizon: [0.56, 0.68, 0.82], haze: [0.70, 0.79, 0.87], ground: [0.33, 0.35, 0.30],
+    sunInt: 1.85, hemiInt: 1.35, envInt: 1.30, exposure: 1.05, cloudAmt: 0.52,
+    fog: [0.70, 0.79, 0.86], fogDensity: 0.0028, hemiSky: 0xbdd2ea, hemiGround: 0x8a8975,
+    shadowRadius: 7.5, sunSoft: 1.0,
+    post: { heat: 0.5, vignette: 0.22, grain: 0.015, bloom: 0.06, memory: 0.0 },
+  },
+  r4_haze: {
+    sunDir: [-0.68, 0.62, 0.38], sunColor: [1.0, 0.89, 0.74],
+    zenith: [0.10, 0.20, 0.42], horizon: [0.60, 0.68, 0.78], haze: [0.76, 0.78, 0.80], ground: [0.32, 0.32, 0.27],
+    sunInt: 2.15, hemiInt: 1.25, envInt: 1.20, exposure: 1.02, cloudAmt: 0.42,
+    fog: [0.72, 0.77, 0.82], fogDensity: 0.0036, hemiSky: 0xc2d0e4, hemiGround: 0x8d8872,
+    shadowRadius: 6.0, sunSoft: 1.0,
+    post: { heat: 0.9, vignette: 0.24, grain: 0.016, bloom: 0.08, memory: 0.0 },
   },
   // --- presets for later locations (library, not yet wired into a scene) ---
   morning: {
@@ -27,6 +54,7 @@ export const LIGHTING_PRESETS = {
     zenith: [0.07, 0.21, 0.52], horizon: [0.62, 0.74, 0.86], haze: [0.72, 0.80, 0.88], ground: [0.27, 0.29, 0.24],
     sunInt: 3.3, hemiInt: 0.7, envInt: 0.8, exposure: 1.02, cloudAmt: 0.5,
     fog: [0.68, 0.77, 0.86], fogDensity: 0.0032, hemiSky: 0xa9c8ee, hemiGround: 0x858064,
+    shadowRadius: 4.0, sunSoft: 1.0,
     post: { heat: 0.3, vignette: 0.28, grain: 0.02, bloom: 0.10, memory: 0.0 },
   },
   overcast: {
@@ -34,6 +62,7 @@ export const LIGHTING_PRESETS = {
     zenith: [0.26, 0.31, 0.38], horizon: [0.58, 0.62, 0.66], haze: [0.64, 0.67, 0.70], ground: [0.24, 0.25, 0.23],
     sunInt: 1.1, hemiInt: 1.05, envInt: 1.0, exposure: 1.0, cloudAmt: 1.0,
     fog: [0.64, 0.67, 0.70], fogDensity: 0.0045, hemiSky: 0xc8d0da, hemiGround: 0x777466,
+    shadowRadius: 9.0, sunSoft: 1.0,
     post: { heat: 0.0, vignette: 0.26, grain: 0.02, bloom: 0.08, memory: 0.0 },
   },
   dusk: {
@@ -41,6 +70,7 @@ export const LIGHTING_PRESETS = {
     zenith: [0.04, 0.06, 0.18], horizon: [0.62, 0.28, 0.20], haze: [0.50, 0.28, 0.24], ground: [0.10, 0.08, 0.08],
     sunInt: 1.2, hemiInt: 0.32, envInt: 0.4, exposure: 1.05, cloudAmt: 0.55,
     fog: [0.42, 0.26, 0.26], fogDensity: 0.005, hemiSky: 0x8b7fa6, hemiGround: 0x3e322c,
+    shadowRadius: 5.0, sunSoft: 1.0,
     post: { heat: 0.0, vignette: 0.42, grain: 0.025, bloom: 0.22, memory: 0.0 },
   },
   night: {
@@ -48,6 +78,7 @@ export const LIGHTING_PRESETS = {
     zenith: [0.006, 0.010, 0.030], horizon: [0.030, 0.045, 0.085], haze: [0.040, 0.055, 0.085], ground: [0.02, 0.022, 0.025],
     sunInt: 0.35, hemiInt: 0.16, envInt: 0.25, exposure: 1.15, cloudAmt: 0.3,
     fog: [0.035, 0.05, 0.085], fogDensity: 0.005, hemiSky: 0x2a3a60, hemiGround: 0x15140f,
+    shadowRadius: 4.0, sunSoft: 1.0,
     post: { heat: 0.0, vignette: 0.45, grain: 0.03, bloom: 0.20, memory: 0.0 },
   },
 };
@@ -63,6 +94,7 @@ export function lerpPreset(a, b, t) {
     ground: mix3(a.ground, b.ground), fog: mix3(a.fog, b.fog),
     sunInt: mix(a.sunInt, b.sunInt), hemiInt: mix(a.hemiInt, b.hemiInt), envInt: mix(a.envInt, b.envInt),
     exposure: mix(a.exposure, b.exposure), cloudAmt: mix(a.cloudAmt, b.cloudAmt), fogDensity: mix(a.fogDensity, b.fogDensity),
+    shadowRadius: mix(a.shadowRadius ?? 4, b.shadowRadius ?? 4, t),
   };
   const l = Math.hypot(out.sunDir[0], out.sunDir[1], out.sunDir[2]) || 1;
   out.sunDir = out.sunDir.map((v) => v / l);

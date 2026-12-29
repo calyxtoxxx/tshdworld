@@ -54,6 +54,11 @@ try {
   // 3) approach the bicycle from the road with keyboard strafing; prompt should appear
   await page.evaluate(([zz, lat]) => { const g = window.__TSHD__; g.teleport(zz, lat, 0, 0); }, [15.35, -0.55]);
   await look(bikeX + 0.2, 0.72, bikeZ); await wait(1000);
+  // If the headed browser dropped pointer lock during automation (window focus loss), resume the walk.
+  const preState = await page.evaluate(() => ({ state: window.__TSHD__.state, locked: !!document.pointerLockElement }));
+  if (preState.state === 'paused') { await page.evaluate(() => window.__TSHD__.resume()); await wait(350); }
+  console.log('state before prompt:', JSON.stringify(preState));
+  await wait(250);
   const prompt = await page.evaluate(() => !document.getElementById('prompt').classList.contains('hidden'));
   console.log('prompt visible:', prompt);
   await shot('walk_03_bicycle_prompt');

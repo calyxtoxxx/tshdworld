@@ -1,0 +1,28 @@
+{
+  "id": "gravel_ground_01",
+  "name": "Gravel Ground 01",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/gravel_ground_01",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    3000,
+    3000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 3823037
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 5481185
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 704196
+    }
+  }
+}

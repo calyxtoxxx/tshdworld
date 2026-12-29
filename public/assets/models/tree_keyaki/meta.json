@@ -1,0 +1,58 @@
+{
+  "slot": "tree_keyaki",
+  "name": "Japanese Zelkova (Keyaki) — Blender-built R4",
+  "license": "CC0-1.0",
+  "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+  "authors": [
+    "TSHDWORLD R4 (Blender procedural/geometry build)",
+    "Poly Haven bark texture (japanese_zelkova_bark)"
+  ],
+  "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+  "source_polycount": 471060,
+  "source_triangles": 471060,
+  "bounds": {
+    "min": [
+      -3.558206558227539,
+      -0.3471008539199829,
+      -4.0001091957092285
+    ],
+    "max": [
+      5.005529403686523,
+      8.026178359985352,
+      3.4634177684783936
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_keyaki_lod0.glb",
+      "triangles": 471060,
+      "bytes": 26668864,
+      "ratio": 1
+    },
+    {
+      "file": "tree_keyaki_lod1.glb",
+      "triangles": 119994,
+      "bytes": 8962024,
+      "ratio": 0.2547
+    },
+    {
+      "file": "tree_keyaki_lod2.glb",
+      "triangles": 20930,
+      "bytes": 3933788,
+      "ratio": 0.0444
+    }
+  ],
+  "envIntensity": 0.38,
+  "materials": [
+    "keyaki_bark",
+    "keyaki_leaf"
+  ],
+  "nodes": [
+    "keyaki_bark_lod0",
+    "keyaki_leaf_lod0",
+    "keyaki_bark_lod1",
+    "keyaki_leaf_lod1",
+    "keyaki_bark_lod2",
+    "keyaki_leaf_lod2"
+  ]
+}

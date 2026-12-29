@@ -1,0 +1,28 @@
+{
+  "id": "grass_path_3",
+  "name": "Grass Path 3",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/grass_path_3",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    1000,
+    1000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 646551
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 829401
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 347886
+    }
+  }
+}

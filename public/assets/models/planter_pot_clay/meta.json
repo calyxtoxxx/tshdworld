@@ -1,0 +1,42 @@
+{
+  "slot": "planter_pot_clay",
+  "polyhaven_id": "planter_pot_clay",
+  "name": "Planter Pot Clay",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/planter_pot_clay",
+  "authors": [
+    "Amal Kumar"
+  ],
+  "source_polycount": 3080,
+  "dimensions_mm": [
+    265.9967243671417,
+    263.4630501270294,
+    221.87034250237048
+  ],
+  "gltf": "planter_pot_clay.gltf",
+  "downloaded_bytes": 1794345,
+  "attribution": null,
+  "source_triangles": 3080,
+  "bounds": {
+    "min": [
+      -0.13400615751743317,
+      0.00040199398063123226,
+      -0.12028281390666962
+    ],
+    "max": [
+      0.13199056684970856,
+      0.2222723364830017,
+      0.1431802362203598
+    ]
+  },
+  "lods": [
+    {
+      "file": "planter_pot_clay_lod0.glb",
+      "triangles": 3080,
+      "bytes": 206880,
+      "ratio": 1
+    }
+  ],
+  "envIntensity": 0.45
+}

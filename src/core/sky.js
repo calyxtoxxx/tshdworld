@@ -43,10 +43,13 @@ void main() {
   // vertical gradient, slightly brighter toward horizon
   vec3 col = mix(uHorizon, uZenith, pow(up, 0.52));
 
-  // sun disc + glow (HDR values)
+  // sun disc + multi-scale Mie-like glow (soft angular size, warm bloom around the sun)
   float sd = max(dot(dir, uSunDir), 0.0);
-  vec3 sun = uSunColor * (pow(sd, 2400.0) * 60.0 + pow(sd, 180.0) * 0.9 + pow(sd, 16.0) * 0.16 + pow(sd, 4.0) * 0.035);
+  vec3 sun = uSunColor * (pow(sd, 2200.0) * 26.0 + pow(sd, 420.0) * 0.55 + pow(sd, 90.0) * 0.42 + pow(sd, 14.0) * 0.20 + pow(sd, 3.5) * 0.055);
   col += sun * smoothstep(-0.05, 0.02, h);
+  // warm horizon scattering toward the sun azimuth
+  float sunAz = max(dot(normalize(vec3(dir.x, 0.0, dir.z)), normalize(vec3(uSunDir.x, 0.0, uSunDir.z))), 0.0);
+  col += uSunColor * pow(sunAz, 6.0) * (1.0 - smoothstep(0.0, 0.38, up)) * 0.085;
 
   // cumulus clouds on a virtual plane
   if (h > -0.02) {
@@ -54,18 +57,22 @@ void main() {
     p = p * 0.9 + vec2(uTime * 0.008, uTime * 0.003);
     float base = fbm(p);
     float detail = fbm(p * 2.7 + 4.2);
-    float cov = smoothstep(0.60 - uCloudAmt * 0.14, 0.82, base + detail * 0.20);
-    float dens = smoothstep(0.5, 0.95, base * 0.15 + detail * 0.85);
+    float wisp = fbm(p * 6.5 + 9.1);
+    float shape = base + detail * 0.24 + wisp * 0.06;
+    float cov = smoothstep(0.66 - uCloudAmt * 0.22, 0.86, shape);
     // cheap self-shadowing: compare density along sun direction
     vec2 so = normalize(uSunDir.xz) * 0.12;
     float base2 = fbm(p + so);
-    float lit = clamp(0.62 + (base - base2) * 3.2, 0.0, 1.0);
-    vec3 cloudShadow = mix(uHaze * 0.62, uHorizon * 0.8, 0.4);
-    vec3 cloudLit = mix(vec3(1.0), uSunColor * 1.15, 0.35 * (1.0 - uMemory * 0.4)) * (0.72 + 0.38 * lit);
-    vec3 cloudCol = mix(cloudShadow, cloudLit, clamp(lit + 0.25, 0.0, 1.0));
-    col = mix(col, cloudCol, cov * 0.90 * smoothstep(0.0, 0.11, h));
-    // horizon haze band
-    col = mix(col, uHaze, (1.0 - smoothstep(0.0, 0.16, h)) * 0.58);
+    float lit = clamp(0.60 + (shape - (base2 + detail * 0.18)) * 3.4, 0.0, 1.0);
+    // bright silver-lining rim where cloud edges face the sun
+    float rim = smoothstep(0.50, 0.70, shape) * (1.0 - smoothstep(0.72, 0.90, shape));
+    vec3 cloudShadow = mix(uHaze * 0.70, uHorizon * 0.86, 0.45);
+    vec3 cloudLit = mix(vec3(1.0), uSunColor * 1.08, 0.32 * (1.0 - uMemory * 0.4)) * (0.78 + 0.30 * lit) + vec3(0.06) * rim;
+    vec3 cloudCol = mix(cloudShadow, cloudLit, clamp(lit * 0.85 + rim * 0.35 + 0.18, 0.0, 1.0));
+    float cloudFade = smoothstep(0.0, 0.14, h);
+    col = mix(col, cloudCol, cov * 0.88 * cloudFade);
+    // thin high haze layer near the horizon for aerial perspective
+    col = mix(col, uHaze, (1.0 - smoothstep(0.0, 0.22, h)) * 0.62);
   }
   // below horizon: ground bounce colour
   col = mix(col, uGround, smoothstep(0.0, -0.12, h));
@@ -112,6 +119,7 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
     c.left = -58; c.right = 58; c.top = 60; c.bottom = -60; c.near = 1; c.far = 250;
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.045;
+    sun.shadow.radius = 4.5;
   }
   const sunTarget = new THREE.Object3D();
   sunTarget.position.set(roadX(-16), 0, -15);
@@ -144,14 +152,17 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
   const cur = {
     sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), zenith: new THREE.Color(), horizon: new THREE.Color(),
     haze: new THREE.Color(), ground: new THREE.Color(), fog: new THREE.Color(), hemiSky: new THREE.Color(), hemiGround: new THREE.Color(),
+    post: { heat: 0.6, vignette: 0.22, grain: 0.015, bloom: 0.06, memory: 0 },
   };
   const tmpA = new THREE.Color(), tmpB = new THREE.Color();
   let blend = 0;
   let targetBlend = 0;
-  let presetA = LIGHTING_PRESETS.present, presetB = LIGHTING_PRESETS.memory;
+  let presentName = 'present';
+  let presetB = LIGHTING_PRESETS.memory;
+  const present = () => LIGHTING_PRESETS[presentName] || LIGHTING_PRESETS.present;
 
   function applyBlend(m) {
-    const a = presetA, b = presetB;
+    const a = present(), b = presetB;
     toVec3(cur.sunDir, a.sunDir); tmpA.setRGB(...b.sunDir); tmpB.copy(cur.sunDir);
     cur.sunDir.lerp(new THREE.Vector3(...b.sunDir), m).normalize();
     lerpRGB([0], [0], [0], 0);
@@ -176,33 +187,47 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
     sun.color.copy(cur.sunColor);
     sun.intensity = lerp(a.sunInt, b.sunInt, m);
     sun.position.copy(sunTarget.position).addScaledVector(cur.sunDir, 128);
+    if (sun.shadow) sun.shadow.radius = lerp(a.shadowRadius ?? 4, b.shadowRadius ?? 4, m);
     hemi.color.copy(cur.hemiSky); hemi.groundColor.copy(cur.hemiGround);
     hemi.intensity = lerp(a.hemiInt, b.hemiInt, m);
     scene.environmentIntensity = lerp(a.envInt, b.envInt, m);
     renderer.toneMappingExposure = lerp(a.exposure, b.exposure, m);
     fog.color.copy(cur.fog);
     fog.density = lerp(a.fogDensity, b.fogDensity, m);
+    const pa = a.post || {}, pb = b.post || {};
+    cur.post.heat = lerp(pa.heat ?? 1, pb.heat ?? 1, m);
+    cur.post.vignette = lerp(pa.vignette ?? 0.30, pb.vignette ?? 0.44, m);
+    cur.post.grain = lerp(pa.grain ?? 0.02, pb.grain ?? 0.02, m);
+    cur.post.bloom = lerp(pa.bloom ?? 0.10, pb.bloom ?? 0.26, m);
+    cur.post.memory = m;
   }
   applyBlend(0);
   refreshEnv();
 
   return {
     mesh, sun, hemi, fog, uniforms, sunDir: cur.sunDir,
+    get post() { return cur.post; },
     get blend() { return blend; },
-    setMemoryTarget(v) { presetA = LIGHTING_PRESETS.present; presetB = LIGHTING_PRESETS.memory; targetBlend = v; },
-    snapMemory(v) { presetA = LIGHTING_PRESETS.present; presetB = LIGHTING_PRESETS.memory; blend = targetBlend = v; applyBlend(v); refreshEnv(); },
+    setMemoryTarget(v) { presetB = LIGHTING_PRESETS.memory; targetBlend = v; },
+    snapMemory(v) { presetB = LIGHTING_PRESETS.memory; blend = targetBlend = v; applyBlend(v); refreshEnv(); },
+    // R4: switch the present-day preset (e.g. lighting candidates) without touching memory blending.
+    setPresentPreset(name) {
+      if (!LIGHTING_PRESETS[name]) return false;
+      presentName = name; applyBlend(blend); refreshEnv(); return true;
+    },
+    get presentPresetName() { return presentName; },
     // Generic preset API for later scenes: blend from one named preset to another.
     setPresets(fromName, toName, { blend: b0 = 0, snap = false, target = null } = {}) {
-      presetA = LIGHTING_PRESETS[fromName] || LIGHTING_PRESETS.present;
+      if (LIGHTING_PRESETS[fromName]) presentName = fromName;
       presetB = LIGHTING_PRESETS[toName] || LIGHTING_PRESETS.memory;
       blend = b0; targetBlend = target == null ? 0 : target;
       applyBlend(blend); refreshEnv();
     },
     snapPreset(name) {
-      const p = LIGHTING_PRESETS[name] || LIGHTING_PRESETS.present;
-      presetA = presetB = p; blend = targetBlend = 0; applyBlend(0); refreshEnv();
+      if (LIGHTING_PRESETS[name]) { presentName = name; presetB = LIGHTING_PRESETS[name]; }
+      blend = targetBlend = 0; applyBlend(0); refreshEnv();
     },
-    get currentPresets() { return { from: presetA, to: presetB }; },
+    get currentPresets() { return { from: present(), to: presetB }; },
     update(camera, time, dt) {
       uniforms.uTime.value = time;
       mesh.position.copy(camera.position);

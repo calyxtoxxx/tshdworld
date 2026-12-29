@@ -1,0 +1,31 @@
+{
+  "species": "akamatsu",
+  "seed": 0,
+  "lods": [
+    {
+      "lod": 0,
+      "bark_tris": 1008,
+      "leaf_tris": 54000,
+      "leaves": 54000,
+      "verts_bark": 726,
+      "verts_leaf": 162000
+    },
+    {
+      "lod": 1,
+      "bark_tris": 616,
+      "leaf_tris": 16500,
+      "leaves": 16500,
+      "verts_bark": 481,
+      "verts_leaf": 49500
+    },
+    {
+      "lod": 2,
+      "bark_tris": 240,
+      "leaf_tris": 12000,
+      "leaves": 12000,
+      "verts_bark": 242,
+      "verts_leaf": 36000
+    }
+  ],
+  "elapsed_s": 1.9
+}

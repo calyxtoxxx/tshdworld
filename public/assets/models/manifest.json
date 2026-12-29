@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T20:37:52.757Z",
+  "generated": "2026-12-29T17:03:33.464Z",
   "models": [
     {
       "slot": "tree_jacaranda",
@@ -716,6 +716,539 @@
           "triangles": 10642,
           "bytes": 1049708,
           "ratio": 0.0267
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "moss_01",
+      "name": "Moss 01",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/moss_01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "attribution": null,
+      "source_polycount": 246170,
+      "source_triangles": 204,
+      "bounds": {
+        "min": [
+          -0.013785145245492458,
+          -0.003464906709268689,
+          -0.010091456584632397
+        ],
+        "max": [
+          0.01813471131026745,
+          0.036823973059654236,
+          0.019197257235646248
+        ]
+      },
+      "lods": [
+        {
+          "file": "moss_01_lod0.glb",
+          "triangles": 204,
+          "bytes": 143944,
+          "ratio": 1
+        },
+        {
+          "file": "moss_01_lod1.glb",
+          "triangles": 204,
+          "bytes": 143944,
+          "ratio": 1
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "rock_moss_set_01",
+      "name": "Rock Moss Set 01",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "authors": [
+        "Kless Gyzen"
+      ],
+      "attribution": null,
+      "source_polycount": 63127,
+      "source_triangles": 63127,
+      "bounds": {
+        "min": [
+          -1.2730549573898315,
+          -0.6609705686569214,
+          -1.701040267944336
+        ],
+        "max": [
+          1.3823258876800537,
+          1.1073492765426636,
+          1.6677640676498413
+        ]
+      },
+      "lods": [
+        {
+          "file": "rock_moss_set_01_lod0.glb",
+          "triangles": 35994,
+          "bytes": 602808,
+          "ratio": 0.5702
+        },
+        {
+          "file": "rock_moss_set_01_lod1.glb",
+          "triangles": 8992,
+          "bytes": 374116,
+          "ratio": 0.1424
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "rock_07",
+      "name": "Rock 07",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/rock_07",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "attribution": null,
+      "source_polycount": 27830,
+      "source_triangles": 14844,
+      "bounds": {
+        "min": [
+          -0.0875801146030426,
+          -0.00190715491771698,
+          -0.17797498404979706
+        ],
+        "max": [
+          0.08130179345607758,
+          0.1418129950761795,
+          0.14230197668075562
+        ]
+      },
+      "lods": [
+        {
+          "file": "rock_07_lod0.glb",
+          "triangles": 14844,
+          "bytes": 417700,
+          "ratio": 1
+        },
+        {
+          "file": "rock_07_lod1.glb",
+          "triangles": 6500,
+          "bytes": 340708,
+          "ratio": 0.4379
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "rock_09",
+      "name": "Rock 09",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/rock_09",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "attribution": null,
+      "source_polycount": 23280,
+      "source_triangles": 12416,
+      "bounds": {
+        "min": [
+          -0.036732789129018784,
+          -0.0005740977358072996,
+          -0.06106271967291832
+        ],
+        "max": [
+          0.03727707266807556,
+          0.03229531645774841,
+          0.08356179296970367
+        ]
+      },
+      "lods": [
+        {
+          "file": "rock_09_lod0.glb",
+          "triangles": 12416,
+          "bytes": 358284,
+          "ratio": 1
+        },
+        {
+          "file": "rock_09_lod1.glb",
+          "triangles": 5500,
+          "bytes": 303592,
+          "ratio": 0.443
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "weed_plant_02",
+      "name": "Weed Plant 02",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/weed_plant_02",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 17062,
+      "source_triangles": 11116,
+      "bounds": {
+        "min": [
+          -0.08561167120933533,
+          -0.00856288243085146,
+          -0.11112131178379059
+        ],
+        "max": [
+          0.13378866016864777,
+          0.06651004403829575,
+          0.17979809641838074
+        ]
+      },
+      "lods": [
+        {
+          "file": "weed_plant_02_lod0.glb",
+          "triangles": 11116,
+          "bytes": 362232,
+          "ratio": 1
+        },
+        {
+          "file": "weed_plant_02_lod1.glb",
+          "triangles": 4196,
+          "bytes": 294700,
+          "ratio": 0.3775
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "planter_pot_clay",
+      "name": "Planter Pot Clay",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/planter_pot_clay",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "attribution": null,
+      "source_polycount": 3080,
+      "source_triangles": 3080,
+      "bounds": {
+        "min": [
+          -0.13400615751743317,
+          0.00040199398063123226,
+          -0.12028281390666962
+        ],
+        "max": [
+          0.13199056684970856,
+          0.2222723364830017,
+          0.1431802362203598
+        ]
+      },
+      "lods": [
+        {
+          "file": "planter_pot_clay_lod0.glb",
+          "triangles": 3080,
+          "bytes": 206880,
+          "ratio": 1
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "shrub_02",
+      "name": "Shrub 02",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/shrub_02",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "attribution": null,
+      "source_polycount": 52317,
+      "source_triangles": 27254,
+      "bounds": {
+        "min": [
+          -1.051486849784851,
+          -0.2947101294994354,
+          -1.22649085521698
+        ],
+        "max": [
+          1.287977695465088,
+          1.6821810007095337,
+          0.5660104751586914
+        ]
+      },
+      "lods": [
+        {
+          "file": "shrub_02_lod0.glb",
+          "triangles": 27254,
+          "bytes": 435080,
+          "ratio": 1
+        },
+        {
+          "file": "shrub_02_lod1.glb",
+          "triangles": 11991,
+          "bytes": 309188,
+          "ratio": 0.44
+        }
+      ],
+      "envIntensity": 0.45
+    },
+    {
+      "slot": "tree_keyaki",
+      "name": "Japanese Zelkova (Keyaki) — Blender-built R4",
+      "license": "CC0-1.0",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (japanese_zelkova_bark)"
+      ],
+      "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+      "source_polycount": 471060,
+      "source_triangles": 471060,
+      "bounds": {
+        "min": [
+          -3.558206558227539,
+          -0.3471008539199829,
+          -4.0001091957092285
+        ],
+        "max": [
+          5.005529403686523,
+          8.026178359985352,
+          3.4634177684783936
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_keyaki_lod0.glb",
+          "triangles": 471060,
+          "bytes": 26668864,
+          "ratio": 1
+        },
+        {
+          "file": "tree_keyaki_lod1.glb",
+          "triangles": 119994,
+          "bytes": 8962024,
+          "ratio": 0.2547
+        },
+        {
+          "file": "tree_keyaki_lod2.glb",
+          "triangles": 20930,
+          "bytes": 3933788,
+          "ratio": 0.0444
+        }
+      ],
+      "envIntensity": 0.38,
+      "materials": [
+        "keyaki_bark",
+        "keyaki_leaf"
+      ],
+      "nodes": [
+        "keyaki_bark_lod0",
+        "keyaki_leaf_lod0",
+        "keyaki_bark_lod1",
+        "keyaki_leaf_lod1",
+        "keyaki_bark_lod2",
+        "keyaki_leaf_lod2"
+      ]
+    },
+    {
+      "slot": "tree_sakura",
+      "name": "Sakura (Somei Yoshino) — Blender-built R4",
+      "license": "CC0-1.0",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (sakura_bark)"
+      ],
+      "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+      "source_polycount": 332610,
+      "source_triangles": 332610,
+      "bounds": {
+        "min": [
+          -4.644437789916992,
+          -0.30215102434158325,
+          -4.555312633514404
+        ],
+        "max": [
+          5.484064102172852,
+          4.465610027313232,
+          5.0673699378967285
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_sakura_lod0.glb",
+          "triangles": 332610,
+          "bytes": 19497484,
+          "ratio": 1
+        },
+        {
+          "file": "tree_sakura_lod1.glb",
+          "triangles": 86026,
+          "bytes": 7063100,
+          "ratio": 0.2586
+        },
+        {
+          "file": "tree_sakura_lod2.glb",
+          "triangles": 15640,
+          "bytes": 3511320,
+          "ratio": 0.047
+        }
+      ],
+      "envIntensity": 0.38,
+      "materials": [
+        "sakura_bark",
+        "sakura_leaf"
+      ],
+      "nodes": [
+        "sakura_bark_lod0",
+        "sakura_leaf_lod0",
+        "sakura_bark_lod1",
+        "sakura_leaf_lod1",
+        "sakura_bark_lod2",
+        "sakura_leaf_lod2"
+      ]
+    },
+    {
+      "slot": "tree_sugi",
+      "name": "Japanese Cedar (Sugi) — Blender-built R4",
+      "license": "CC0-1.0",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (japanese_cedar_bark)"
+      ],
+      "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+      "source_polycount": 127978,
+      "source_triangles": 127978,
+      "bounds": {
+        "min": [
+          -5.638664722442627,
+          -0.3176419734954834,
+          -4.525846481323242
+        ],
+        "max": [
+          4.189731597900391,
+          16.7666072845459,
+          4.345945835113525
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_sugi_lod0.glb",
+          "triangles": 127978,
+          "bytes": 18990316,
+          "ratio": 1
+        },
+        {
+          "file": "tree_sugi_lod1.glb",
+          "triangles": 35052,
+          "bytes": 7146204,
+          "ratio": 0.2739
+        },
+        {
+          "file": "tree_sugi_lod2.glb",
+          "triangles": 17966,
+          "bytes": 5499548,
+          "ratio": 0.1404
+        }
+      ],
+      "envIntensity": 0.38,
+      "materials": [
+        "sugi_bark",
+        "sugi_leaf"
+      ],
+      "nodes": [
+        "sugi_bark_lod0",
+        "sugi_leaf_lod0",
+        "sugi_bark_lod1",
+        "sugi_leaf_lod1",
+        "sugi_bark_lod2",
+        "sugi_leaf_lod2"
+      ]
+    },
+    {
+      "slot": "tree_akamatsu",
+      "name": "Japanese Red Pine (Akamatsu) — Blender-built R4",
+      "license": "CC0-1.0",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (pine_bark)"
+      ],
+      "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+      "source_polycount": 55008,
+      "source_triangles": 55008,
+      "bounds": {
+        "min": [
+          -4.079216003417969,
+          -0.44230616092681885,
+          -5.557500839233398
+        ],
+        "max": [
+          6.448422908782959,
+          6.6459808349609375,
+          5.62479305267334
+        ]
+      },
+      "lods": [
+        {
+          "file": "tree_akamatsu_lod0.glb",
+          "triangles": 55008,
+          "bytes": 9301144,
+          "ratio": 1
+        },
+        {
+          "file": "tree_akamatsu_lod1.glb",
+          "triangles": 17116,
+          "bytes": 4239988,
+          "ratio": 0.3112
+        },
+        {
+          "file": "tree_akamatsu_lod2.glb",
+          "triangles": 12240,
+          "bytes": 3661164,
+          "ratio": 0.2225
+        }
+      ],
+      "envIntensity": 0.38,
+      "materials": [
+        "akamatsu_bark",
+        "akamatsu_leaf"
+      ],
+      "nodes": [
+        "akamatsu_bark_lod0",
+        "akamatsu_leaf_lod0",
+        "akamatsu_bark_lod1",
+        "akamatsu_leaf_lod1",
+        "akamatsu_bark_lod2",
+        "akamatsu_leaf_lod2"
+      ]
+    },
+    {
+      "slot": "stone_lantern",
+      "name": "Japanese stone lantern (toro) — Sculta-built R4",
+      "license": "CC0-1.0",
+      "source": "project-generated: tools/r4/sculta/stone_lantern.sc (Sculta 0.6.0 Sculta-Pipe CSG)",
+      "authors": [
+        "TSHDWORLD R4 (Sculta-Pipe hard-surface build)"
+      ],
+      "attribution": "Generated for this project; geometry built with Sculta-Pipe.",
+      "source_polycount": 1776,
+      "source_triangles": 1776,
+      "bounds": {
+        "min": [
+          -0.43,
+          -0.0036592318,
+          -0.37239093
+        ],
+        "max": [
+          0.43,
+          1.955,
+          0.37239093
+        ]
+      },
+      "lods": [
+        {
+          "file": "stone_lantern_lod0.glb",
+          "triangles": 1776,
+          "bytes": 97944,
+          "ratio": 1
         }
       ],
       "envIntensity": 0.45

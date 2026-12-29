@@ -1,0 +1,33 @@
+{
+  "slot": "stone_lantern",
+  "name": "Japanese stone lantern (toro) — Sculta-built R4",
+  "license": "CC0-1.0",
+  "source": "project-generated: tools/r4/sculta/stone_lantern.sc (Sculta 0.6.0 Sculta-Pipe CSG)",
+  "authors": [
+    "TSHDWORLD R4 (Sculta-Pipe hard-surface build)"
+  ],
+  "attribution": "Generated for this project; geometry built with Sculta-Pipe.",
+  "source_polycount": 1776,
+  "source_triangles": 1776,
+  "bounds": {
+    "min": [
+      -0.43,
+      -0.0036592318,
+      -0.37239093
+    ],
+    "max": [
+      0.43,
+      1.955,
+      0.37239093
+    ]
+  },
+  "lods": [
+    {
+      "file": "stone_lantern_lod0.glb",
+      "triangles": 1776,
+      "bytes": 97944,
+      "ratio": 1
+    }
+  ],
+  "envIntensity": 0.45
+}

@@ -1,0 +1,58 @@
+{
+  "slot": "tree_sakura",
+  "name": "Sakura (Somei Yoshino) — Blender-built R4",
+  "license": "CC0-1.0",
+  "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+  "authors": [
+    "TSHDWORLD R4 (Blender procedural/geometry build)",
+    "Poly Haven bark texture (sakura_bark)"
+  ],
+  "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+  "source_polycount": 332610,
+  "source_triangles": 332610,
+  "bounds": {
+    "min": [
+      -4.644437789916992,
+      -0.30215102434158325,
+      -4.555312633514404
+    ],
+    "max": [
+      5.484064102172852,
+      4.465610027313232,
+      5.0673699378967285
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_sakura_lod0.glb",
+      "triangles": 332610,
+      "bytes": 19497484,
+      "ratio": 1
+    },
+    {
+      "file": "tree_sakura_lod1.glb",
+      "triangles": 86026,
+      "bytes": 7063100,
+      "ratio": 0.2586
+    },
+    {
+      "file": "tree_sakura_lod2.glb",
+      "triangles": 15640,
+      "bytes": 3511320,
+      "ratio": 0.047
+    }
+  ],
+  "envIntensity": 0.38,
+  "materials": [
+    "sakura_bark",
+    "sakura_leaf"
+  ],
+  "nodes": [
+    "sakura_bark_lod0",
+    "sakura_leaf_lod0",
+    "sakura_bark_lod1",
+    "sakura_leaf_lod1",
+    "sakura_bark_lod2",
+    "sakura_leaf_lod2"
+  ]
+}

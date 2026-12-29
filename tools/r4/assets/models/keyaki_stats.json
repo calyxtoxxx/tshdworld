@@ -1,0 +1,31 @@
+{
+  "species": "keyaki",
+  "seed": 0,
+  "lods": [
+    {
+      "lod": 0,
+      "bark_tris": 19788,
+      "leaf_tris": 451272,
+      "leaves": 37606,
+      "verts_bark": 19737,
+      "verts_leaf": 451272
+    },
+    {
+      "lod": 1,
+      "bark_tris": 17874,
+      "leaf_tris": 102120,
+      "leaves": 12765,
+      "verts_bark": 18486,
+      "verts_leaf": 114885
+    },
+    {
+      "lod": 2,
+      "bark_tris": 7476,
+      "leaf_tris": 13454,
+      "leaves": 6727,
+      "verts_bark": 10935,
+      "verts_leaf": 26908
+    }
+  ],
+  "elapsed_s": 7.1
+}

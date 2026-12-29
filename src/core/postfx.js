@@ -102,13 +102,14 @@ export function createPostFX(renderer, scene, camera, { samples = 4 } = {}) {
   return {
     composer, bloom, grade, renderPass,
     uniforms: grade.uniforms,
-    render(time, dt, { memory = 0, flash = 0, heat = 1 } = {}) {
+    render(time, dt, { memory = 0, flash = 0, heat = 1, post = null } = {}) {
       grade.uniforms.uTime.value = time;
       grade.uniforms.uMemory.value = memory;
       grade.uniforms.uFlash.value = flash;
-      grade.uniforms.uHeat.value = heat;
-      grade.uniforms.uVignette.value = 0.30 + 0.14 * memory;
-      bloom.strength = baseBloom + 0.16 * memory;
+      grade.uniforms.uHeat.value = post ? post.heat : heat;
+      grade.uniforms.uVignette.value = post ? post.vignette : 0.30 + 0.14 * memory;
+      grade.uniforms.uGrain.value = post ? post.grain : 0.022;
+      bloom.strength = post ? post.bloom : baseBloom + 0.16 * memory;
       composer.render(dt);
     },
     setSize(w, h) {

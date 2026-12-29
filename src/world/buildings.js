@@ -891,7 +891,8 @@ function makeMaterials() {
   libc('woodSiding', 'weathered_plank_siding', { tint: 0xf4ece2, env: 0.34, macro: { scale: 0.5, contrast: 0.10, rough: 0.06, moss: 0.35, streak: 0.25 } }, [1.55, 1.5, 1.45]);
 
   // roofs / metal
-  lib('roofTile', 'grey_roof_tiles', { tile: [3.0, 2.5], tint: 0xdfe2e2, env: 0.42, normalScale: 1.0, roughnessClampMin: 0.72, macro: { scale: 0.28, contrast: 0.14, rough: 0.12, moss: 0.60, streak: 0.22 } });
+  // R4: roof_tiles_14 (Poly Haven CC0, 1.5 m scan) — irregular dark-grey kawara with per-tile tonal variation and deep relief
+  lib('roofTile', 'roof_tiles_14', { tile: [1.5, 1.5], tint: 0xdfe2e4, env: 0.46, normalScale: 1.35, roughnessClampMin: 0.66, macro: { scale: 0.28, contrast: 0.16, rough: 0.12, moss: 0.52, streak: 0.22 } });
   lib('roofTile2', 'grey_roof_tiles_02', { tile: [2.6, 2.1], tint: 0xd2d6d8, env: 0.44, normalScale: 1.0, roughnessClampMin: 0.74, macro: { scale: 0.28, contrast: 0.14, rough: 0.12, moss: 0.60, streak: 0.22 } });
   lib('roofCap', 'grey_roof_tiles_02', { tile: 0.75, tint: 0xacb2b7, env: 0.55, normalScale: 0.5, roughnessClampMin: 0.72 });
   lib('corrugated', 'worn_corrugated_iron', { tint: 0xd2d6d3, env: 0.45, normalScale: 1.2, roughnessClampMin: 0.68 });

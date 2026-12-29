@@ -1,0 +1,28 @@
+{
+  "id": "japanese_cedar_bark",
+  "name": "Japanese Cedar Bark",
+  "resolution": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/japanese_cedar_bark",
+  "authors": [
+    "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+    1000,
+    2000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 1371666
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 2053757
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1461095
+    }
+  }
+}

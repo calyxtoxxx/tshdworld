@@ -1,0 +1,28 @@
+{
+  "id": "brown_mud_leaves_01",
+  "name": "Brown Mud Leaves 01",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    1299.9998331069946,
+    1299.9998331069946
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 4539452
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 5688696
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 3697743
+    }
+  }
+}

@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-29T13:41:49.466Z",
+  "generated": "2026-12-29T17:07:36.150Z",
   "mode": "headed Chromium window, real pointer lock + keyboard walking",
   "steps": {
     "start": {
       "state": "playing",
-      "locked": true,
+      "locked": false,
       "audio": true,
       "info": {
         "state": "playing",
@@ -14,47 +14,47 @@
           "yaw": 0,
           "pitch": -0.03
         },
-        "calls": 1036,
-        "tris": 6264126,
+        "calls": 1030,
+        "tris": 8919352,
         "memoryActive": false,
         "memoryBlend": 0,
         "colliders": 45,
-        "geometries": 593,
-        "textures": 334,
-        "programs": 94,
+        "geometries": 581,
+        "textures": 303,
+        "programs": 95,
         "pixelRatio": 1,
         "size": [
           1440,
           860
         ],
         "library": {
-          "setsLoaded": 20,
-          "setsTotal": 25,
-          "baseMaps": 60,
-          "variants": 150,
-          "sourceMB": 108.5,
-          "gpuEstimateMB": 847.8,
-          "modelsLoaded": 27,
-          "modelVariants": 5
+          "setsLoaded": 26,
+          "setsTotal": 36,
+          "baseMaps": 78,
+          "variants": 147,
+          "sourceMB": 153.8,
+          "gpuEstimateMB": 1183.7,
+          "modelsLoaded": 41,
+          "modelVariants": 6
         }
       }
     },
     "walkFromEntrance": {
       "pose": {
-        "x": 3.898729834560605,
-        "z": 27.03022909554698,
-        "yaw": -1.3418999999999988,
-        "pitch": 0.43199999999999994
+        "x": 1.879084391795859,
+        "z": 29.57763859571416,
+        "yaw": 0,
+        "pitch": -0.03
       },
       "gpu": {
         "supported": true,
-        "samples": 180,
-        "avgMs": 5.57,
-        "medianMs": 5.28,
-        "p95Ms": 7.76,
-        "minMs": 4.19,
-        "maxMs": 14.46,
-        "impliedFpsAtMedian": 189.3
+        "samples": 18,
+        "avgMs": 9.24,
+        "medianMs": 9.14,
+        "p95Ms": 9.91,
+        "minMs": 8.19,
+        "maxMs": 11.17,
+        "impliedFpsAtMedian": 109.4
       }
     },
     "memory": {
@@ -63,55 +63,55 @@
     },
     "houseCWalk": {
       "pose": {
-        "x": -3.856403567624774,
-        "z": -33.77365955934974,
-        "yaw": -0.12503234355274304,
-        "pitch": -0.007282587701203738
+        "x": -0.1307947978743735,
+        "z": -27.74559792126163,
+        "yaw": 0.059086452122041465,
+        "pitch": -0.005261802033366994
       },
       "gpu": {
         "supported": true,
-        "samples": 180,
-        "avgMs": 5.55,
-        "medianMs": 5.44,
-        "p95Ms": 6.56,
-        "minMs": 4.61,
-        "maxMs": 7.64,
-        "impliedFpsAtMedian": 183.8
+        "samples": 25,
+        "avgMs": 7.67,
+        "medianMs": 7.73,
+        "p95Ms": 8.2,
+        "minMs": 6.27,
+        "maxMs": 8.59,
+        "impliedFpsAtMedian": 129.3
       },
       "info": {
-        "calls": 597,
-        "tris": 4617158
+        "calls": 606,
+        "tris": 6814022
       }
     },
     "southWalk": {
       "pose": {
-        "x": -1.2252476233384302,
-        "z": -6.026286976643685,
-        "yaw": -3.0710639283478263,
-        "pitch": -0.003756591032197645
+        "x": -0.7694835099076405,
+        "z": -15.516891103538455,
+        "yaw": -3.0957222134555638,
+        "pitch": -0.0036911016697117067
       },
       "gpu": {
         "supported": true,
-        "samples": 180,
-        "avgMs": 6.67,
-        "medianMs": 6.61,
-        "p95Ms": 7.77,
-        "minMs": 5.24,
-        "maxMs": 8.93,
-        "impliedFpsAtMedian": 151.2
+        "samples": 26,
+        "avgMs": 8.86,
+        "medianMs": 8.32,
+        "p95Ms": 10.05,
+        "minMs": 6.84,
+        "maxMs": 19.82,
+        "impliedFpsAtMedian": 120.2
       },
       "info": {
-        "calls": 861,
-        "tris": 6024851,
+        "calls": 916,
+        "tris": 8562887,
         "library": {
-          "setsLoaded": 20,
-          "setsTotal": 25,
-          "baseMaps": 60,
-          "variants": 150,
-          "sourceMB": 108.5,
-          "gpuEstimateMB": 847.8,
-          "modelsLoaded": 27,
-          "modelVariants": 5
+          "setsLoaded": 26,
+          "setsTotal": 36,
+          "baseMaps": 78,
+          "variants": 147,
+          "sourceMB": 153.8,
+          "gpuEstimateMB": 1183.7,
+          "modelsLoaded": 41,
+          "modelVariants": 6
         }
       }
     }

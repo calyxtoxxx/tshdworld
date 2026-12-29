@@ -1,0 +1,58 @@
+{
+  "slot": "tree_sugi",
+  "name": "Japanese Cedar (Sugi) — Blender-built R4",
+  "license": "CC0-1.0",
+  "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+  "authors": [
+    "TSHDWORLD R4 (Blender procedural/geometry build)",
+    "Poly Haven bark texture (japanese_cedar_bark)"
+  ],
+  "attribution": "Bark: Poly Haven CC0; all tree geometry, branching, leaf/needle meshes generated in Blender for this project (no AI-generated images).",
+  "source_polycount": 127978,
+  "source_triangles": 127978,
+  "bounds": {
+    "min": [
+      -5.638664722442627,
+      -0.3176419734954834,
+      -4.525846481323242
+    ],
+    "max": [
+      4.189731597900391,
+      16.7666072845459,
+      4.345945835113525
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_sugi_lod0.glb",
+      "triangles": 127978,
+      "bytes": 18990316,
+      "ratio": 1
+    },
+    {
+      "file": "tree_sugi_lod1.glb",
+      "triangles": 35052,
+      "bytes": 7146204,
+      "ratio": 0.2739
+    },
+    {
+      "file": "tree_sugi_lod2.glb",
+      "triangles": 17966,
+      "bytes": 5499548,
+      "ratio": 0.1404
+    }
+  ],
+  "envIntensity": 0.38,
+  "materials": [
+    "sugi_bark",
+    "sugi_leaf"
+  ],
+  "nodes": [
+    "sugi_bark_lod0",
+    "sugi_leaf_lod0",
+    "sugi_bark_lod1",
+    "sugi_leaf_lod1",
+    "sugi_bark_lod2",
+    "sugi_leaf_lod2"
+  ]
+}

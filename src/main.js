@@ -8,6 +8,7 @@ import { Models } from './library/models.js';
 import { createSky } from './core/sky.js';
 import { createPostFX } from './core/postfx.js';
 import { createTerrain } from './world/terrain.js';
+import { createYardGround } from './world/yard.js';
 import { createBuildings } from './world/buildings.js';
 import { createProps } from './world/props.js';
 import { createVegetation } from './world/vegetation.js';
@@ -35,7 +36,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // state
 // ---------------------------------------------------------------------------
 let state = 'loading'; // loading | title | playing | paused | memEnter | memory | memExit | pausedReturn
-let renderer, scene, camera, sky, terrain, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio;
+let renderer, scene, camera, sky, terrain, yard, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio;
 let colliders = [];
 let interactables = [];
 let currentInteractable = null;
@@ -133,7 +134,11 @@ async function boot() {
 
   const stages = [
     ['Warming the afternoon light', () => { sky = createSky(scene, renderer); }],
-    ['Laying the road and paddies', () => { terrain = createTerrain(scene); }],
+    ['Laying the road and paddies', async () => {
+      terrain = createTerrain(scene);
+      // R4: displaced, multi-layer PBR splat ground over the house-side yards (replaces flat decal blobs)
+      try { yard = await createYardGround(terrain.group); } catch (e) { console.warn('[yard] splat ground unavailable', e); }
+    }],
     ['Raising the houses and shop', () => { buildings = createBuildings(scene); }],
     ['Stringing the poles and wires', () => { props = createProps(scene); }],
     ['Leaning the bicycle by the wall', () => {
@@ -548,7 +553,7 @@ function step(dt, t) {
   renderer.info.reset();
   gpuBegin();
   if (postfx && postEnabled) {
-    postfx.render(t, dt, { memory: memBlend, flash: flashNow, heat: state === 'memory' ? 0.75 : 1.0 });
+    postfx.render(t, dt, { memory: memBlend, flash: flashNow, heat: state === 'memory' ? 0.75 : 1.0, post: sky ? sky.post : null });
   } else {
     renderer.render(scene, camera);
   }
@@ -608,6 +613,9 @@ window.__TSHD__ = {
   releaseCam() { freeCam = null; },
   setPost(on) { postEnabled = !!on; },
   get postEnabled() { return postEnabled; },
+  // R4 visual comparison helper: switch the present-day lighting preset live.
+  setPresentPreset(name) { return sky ? sky.setPresentPreset(name) : false; },
+  get presentPreset() { return sky ? sky.presentPresetName : null; },
   hideUI() { dom.hud.classList.add('hidden'); dom.cinema.classList.add('hidden'); dom.resumeHint.classList.add('hidden'); dom.pauseScreen.classList.add('hidden'); },
   hideTransient() { dom.placeLabel.classList.remove('show'); dom.toast.classList.add('hidden'); dom.toast.classList.remove('show'); dom.hud.classList.remove('hidden'); },
   info() {
@@ -625,7 +633,7 @@ window.__TSHD__ = {
     };
   },
   get camera() { return camera; },
-  get modules() { return { sky, terrain, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio }; },
+  get modules() { return { sky, terrain, yard, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio }; },
   setFade(opacity, color) { dom.fade.style.transitionDuration = '0ms'; if (color) dom.fade.style.background = color; dom.fade.style.opacity = String(opacity); },
   get library() { return { materials: Materials, models: Models }; },
   gpuProfile(on = true) { gpu.active = !!on; gpu.samples.length = 0; return gpu.supported; },

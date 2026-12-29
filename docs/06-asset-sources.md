@@ -340,3 +340,9 @@ A web search for CC0 scanned Japanese trees surfaced the floraZia.com / ffish.as
 ### Audio (already shipped in the first upgrade pass, re-verified in revision 2)
 
 The six Wikimedia Commons recordings listed in `docs/licenses/AUDIO_ATTRIBUTION.md` are shipped in `public/assets/audio/` and were re-captured in a visible Chromium window with the system audio output (`tools/audio_capture.mjs`, `docs/audio/scene01_soundscape.webm`, `docs/audio/audio_capture.json`). See `docs/08-upgrade-report.md` §Second pass for the measured levels.
+
+
+## R4 asset additions (2026-12-30)
+
+See docs/r4/04-assets-and-tools.md for the complete R4 source/licence table (new Poly Haven CC0 models/textures, Blender-built Japanese trees, Sculta-built stone lantern, generated leaf/splat textures) and docs/r4/01-asset-quality-audit.md for the per-asset inspection decisions.
+

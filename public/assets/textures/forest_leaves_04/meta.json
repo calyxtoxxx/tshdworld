@@ -1,0 +1,28 @@
+{
+  "id": "forest_leaves_04",
+  "name": "Forest Leaves 04",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/forest_leaves_04",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    1500,
+    1500.0001192092896
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 1539210
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 2187173
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1292204
+    }
+  }
+}

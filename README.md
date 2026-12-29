@@ -4,7 +4,10 @@
 
 A quiet Japanese countryside in midsummer, inspired by the atmosphere and environmental storytelling of *The Summer Hikaru Died*. Jay and Sunghoon are never in the present-day world; they only come back inside the memories held by the objects they left behind.
 
-![Village entrance — present day](docs/closeups/01_entrance_start.png)
+![Village entrance — present day (R4)](docs/r4/after/01_entrance_start.png)
+
+
+> **R4 Hyperrealism Reconstruction (branch `r4-hyperrealism`)** — asset-quality audit, Blender-built Japanese trees (keyaki, sakura, sugi, akamatsu) with real 3D leaves/needles, Sculta-built stone lantern, displaced multi-layer PBR yard ground (retiring the R3 decal blobs), scanned natural stepping stones/roof tiles/props, redesigned soft summer daylight and a full before/after verification set. Start with [docs/r4/R4-REPORT.md](docs/r4/R4-REPORT.md).
 
 ---
 

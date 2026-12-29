@@ -25,6 +25,8 @@ export const SCENE01_PRELOAD = [
   'weathered_plank_siding', 'dark_wooden_planks', 'japanese_cedar_planks', 'japanese_wooden_wall',
   'farm_soil', 'grass_ground', 'gravel_road', 'worn_corrugated_iron', 'rusty_painted_metal',
   'painted_metal_shutter', 'rough_linen',
+  // R4 additions
+  'roof_tiles_14', 'brown_mud_leaves_01', 'leaf_scattered_gravel', 'forest_leaves_04', 'grass_path_3', 'gravel_ground_01',
 ];
 
 class MaterialLibrary {

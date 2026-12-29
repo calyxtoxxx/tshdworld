@@ -1,0 +1,120 @@
+{
+  "generated": "2026-12-29T17:07:36.150Z",
+  "mode": "headed Chromium window, real pointer lock + keyboard walking",
+  "steps": {
+    "start": {
+      "state": "playing",
+      "locked": false,
+      "audio": true,
+      "info": {
+        "state": "playing",
+        "pose": {
+          "x": 1.879084391795859,
+          "z": 31,
+          "yaw": 0,
+          "pitch": -0.03
+        },
+        "calls": 1030,
+        "tris": 8919352,
+        "memoryActive": false,
+        "memoryBlend": 0,
+        "colliders": 45,
+        "geometries": 581,
+        "textures": 303,
+        "programs": 95,
+        "pixelRatio": 1,
+        "size": [
+          1440,
+          860
+        ],
+        "library": {
+          "setsLoaded": 26,
+          "setsTotal": 36,
+          "baseMaps": 78,
+          "variants": 147,
+          "sourceMB": 153.8,
+          "gpuEstimateMB": 1183.7,
+          "modelsLoaded": 41,
+          "modelVariants": 6
+        }
+      }
+    },
+    "walkFromEntrance": {
+      "pose": {
+        "x": 1.879084391795859,
+        "z": 29.57763859571416,
+        "yaw": 0,
+        "pitch": -0.03
+      },
+      "gpu": {
+        "supported": true,
+        "samples": 18,
+        "avgMs": 9.24,
+        "medianMs": 9.14,
+        "p95Ms": 9.91,
+        "minMs": 8.19,
+        "maxMs": 11.17,
+        "impliedFpsAtMedian": 109.4
+      }
+    },
+    "memory": {
+      "prompt": true,
+      "stateAfterSkip": "pausedReturn"
+    },
+    "houseCWalk": {
+      "pose": {
+        "x": -0.1307947978743735,
+        "z": -27.74559792126163,
+        "yaw": 0.059086452122041465,
+        "pitch": -0.005261802033366994
+      },
+      "gpu": {
+        "supported": true,
+        "samples": 25,
+        "avgMs": 7.67,
+        "medianMs": 7.73,
+        "p95Ms": 8.2,
+        "minMs": 6.27,
+        "maxMs": 8.59,
+        "impliedFpsAtMedian": 129.3
+      },
+      "info": {
+        "calls": 606,
+        "tris": 6814022
+      }
+    },
+    "southWalk": {
+      "pose": {
+        "x": -0.7694835099076405,
+        "z": -15.516891103538455,
+        "yaw": -3.0957222134555638,
+        "pitch": -0.0036911016697117067
+      },
+      "gpu": {
+        "supported": true,
+        "samples": 26,
+        "avgMs": 8.86,
+        "medianMs": 8.32,
+        "p95Ms": 10.05,
+        "minMs": 6.84,
+        "maxMs": 19.82,
+        "impliedFpsAtMedian": 120.2
+      },
+      "info": {
+        "calls": 916,
+        "tris": 8562887,
+        "library": {
+          "setsLoaded": 26,
+          "setsTotal": 36,
+          "baseMaps": 78,
+          "variants": 147,
+          "sourceMB": 153.8,
+          "gpuEstimateMB": 1183.7,
+          "modelsLoaded": 41,
+          "modelVariants": 6
+        }
+      }
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": "concrete_moss",
+  "name": "Concrete Moss",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/concrete_moss",
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+    3000.000238418579,
+    3000.000238418579
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 2777857
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 3713471
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 1437824
+    }
+  }
+}

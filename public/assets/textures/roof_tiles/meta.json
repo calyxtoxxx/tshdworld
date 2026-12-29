@@ -1,0 +1,28 @@
+{
+  "id": "roof_tiles",
+  "name": "Roof Tiles",
+  "resolution": "2k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/roof_tiles",
+  "authors": [
+    "Stephan Seeliger"
+  ],
+  "dimensions_mm": [
+    2000,
+    2000
+  ],
+  "maps": {
+    "diff": {
+      "file": "diff.jpg",
+      "bytes": 4415733
+    },
+    "nor_gl": {
+      "file": "nor_gl.jpg",
+      "bytes": 3695438
+    },
+    "arm": {
+      "file": "arm.jpg",
+      "bytes": 4415995
+    }
+  }
+}

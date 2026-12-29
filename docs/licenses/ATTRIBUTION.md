@@ -119,3 +119,13 @@ Changes: textures were downloaded from the Poly Haven API at 1k or 2k (diffuse, 
 ## 5. No AI-generated imagery
 
 No AI-generated or AI-upscaled images, textures, sky panoramas or audio are used in this project. All imagery in the build is procedural or in-engine code, CC0 (Poly Haven; ambientCG if adopted later), CC BY 4.0 (Asia 3D Assets, credited above) or in-engine captures of our own world.
+---
+
+## 6. R4 additions (2026-12-30)
+
+**New Poly Haven models (CC0 1.0, https://polyhaven.com):** rock_07, rock_09, rock_moss_set_01, weed_plant_02, planter_pot_clay, shrub_02, moss_01 (not placed).**New Poly Haven textures (CC0 1.0):** brown_mud_leaves_01, gravel_ground_01, forest_leaves_04, grass_path_3, roof_tiles_14, roof_tiles (not used), japanese_camphor_bark (not used), japanese_cedar_bark, pine_bark, leaf_scattered_gravel (not used), concrete_moss (not used).
+
+**New project-generated assets (CC0 1.0):** tree_keyaki, tree_sakura, tree_sugi, tree_akamatsu (Blender 5.3 procedural geometry; bark scans Poly Haven CC0), stone_lantern (Sculta-Pipe CSG), generated leaf textures and yard splat map. No AI-generated imagery is used.
+
+**Reference photographs** in docs/r4/references (not shipped in the application build): Drew Avery (CC BY 2.0), F. D. Richards (CC BY-SA 2.0), goonmirk (CC BY 2.0), Dakiny (CC BY 2.0); see docs/r4/references/sources.json.
+

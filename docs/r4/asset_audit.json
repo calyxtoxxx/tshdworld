@@ -1,0 +1,1801 @@
+{
+  "generated": "2026-12-29T17:02:54.685Z",
+  "notes": "Asset quality register for R4. Every model and texture set has been inspected in the actual scene and/or isolated Cycles studies; decisions state what was actually done (kept, modified, replaced, rejected).",
+  "models": [
+    {
+      "slot": "tree_jacaranda",
+      "name": "Jacaranda Tree",
+      "category": "vegetation/tree",
+      "source": "https://polyhaven.com/a/jacaranda_tree",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "REPLACED (removed from placements; kept in library)",
+      "notes": "Poly Haven CC0 scan. 3.86M source tris reduced to 219k/79k/37k LODs, 1k/2k textures. Non-Japanese species with flat bipinnate leaf cards and angular silhouettes; read as generic cut-out foliage in R3 close-ups (docs/refinement/before/30_canopy_leaves.png). Scale 19.5 m; species/environment mismatch. Replaced by Blender-built tree_keyaki / tree_sakura / tree_akamatsu with true 3D leaves.",
+      "lods": [
+        {
+          "file": "tree_jacaranda_lod0.glb",
+          "triangles": 218829,
+          "bytes": 7489504
+        },
+        {
+          "file": "tree_jacaranda_lod1.glb",
+          "triangles": 79088,
+          "bytes": 3559840
+        },
+        {
+          "file": "tree_jacaranda_lod2.glb",
+          "triangles": 37397,
+          "bytes": 2120248
+        }
+      ],
+      "bounds": {
+        "min": [
+          -12.92025089263916,
+          -0.146615132689476,
+          -9.953813552856445
+        ],
+        "max": [
+          11.496798515319824,
+          19.3222599029541,
+          9.200760841369629
+        ]
+      }
+    },
+    {
+      "slot": "tree_island_01",
+      "name": "Island Tree 01",
+      "category": "vegetation/tree",
+      "source": "https://polyhaven.com/a/island_tree_01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "REPLACED (removed from placements; kept in library)",
+      "notes": "Poly Haven CC0 scan, 1.60M source tris -> 215k/69k/18k, 1k textures. Generic tropical \"island\" broadleaf, 5.0 m tall previously scaled 2.0-2.75x, making leaves visibly large/flat and trunks chunky; failed close-up and regional-species checks. Replaced by R4 Blender trees.",
+      "lods": [
+        {
+          "file": "tree_island_01_lod0.glb",
+          "triangles": 215034,
+          "bytes": 5356628
+        },
+        {
+          "file": "tree_island_01_lod1.glb",
+          "triangles": 69381,
+          "bytes": 3045212
+        },
+        {
+          "file": "tree_island_01_lod2.glb",
+          "triangles": 17875,
+          "bytes": 1618680
+        }
+      ],
+      "bounds": {
+        "min": [
+          -2.3444457054138184,
+          -0.020327899605035782,
+          -2.583538055419922
+        ],
+        "max": [
+          2.4107038974761963,
+          5.0071187019348145,
+          2.2341415882110596
+        ]
+      }
+    },
+    {
+      "slot": "tree_island_02",
+      "name": "Island Tree 02",
+      "category": "vegetation/tree",
+      "source": "https://polyhaven.com/a/island_tree_02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "REPLACED (removed from placements; kept in library)",
+      "notes": "Poly Haven CC0 scan, 1.07M source tris -> 158k/49k/12k, 1k textures. Same issues as island_01 (3.4 m shrubby tree scaled up 1.6-1.9x, flat cut-out leaf clusters). Replaced by R4 Blender trees.",
+      "lods": [
+        {
+          "file": "tree_island_02_lod0.glb",
+          "triangles": 157877,
+          "bytes": 4058896
+        },
+        {
+          "file": "tree_island_02_lod1.glb",
+          "triangles": 48674,
+          "bytes": 2434476
+        },
+        {
+          "file": "tree_island_02_lod2.glb",
+          "triangles": 11760,
+          "bytes": 1359324
+        }
+      ],
+      "bounds": {
+        "min": [
+          -2.052337884902954,
+          -0.017011718824505806,
+          -1.1141542196273804
+        ],
+        "max": [
+          2.155407428741455,
+          3.389594078063965,
+          2.956543207168579
+        ]
+      }
+    },
+    {
+      "slot": "tree_small_02",
+      "name": "Tree Small 02",
+      "category": "vegetation/tree",
+      "source": "https://polyhaven.com/a/tree_small_02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "REPLACED in placements (kept in library)",
+      "notes": "Poly Haven CC0 scan, 2.06M source tris -> 179k/55k/14k, 1k. Leaf cards readable as flat cutouts at <3 m; generic sapling habit. Replaced by LOD2 sakura/akamatsu saplings in yards.",
+      "lods": [
+        {
+          "file": "tree_small_02_lod0.glb",
+          "triangles": 179383,
+          "bytes": 4252772
+        },
+        {
+          "file": "tree_small_02_lod1.glb",
+          "triangles": 54740,
+          "bytes": 2107672
+        },
+        {
+          "file": "tree_small_02_lod2.glb",
+          "triangles": 14118,
+          "bytes": 1319872
+        }
+      ],
+      "bounds": {
+        "min": [
+          -1.3089934587478638,
+          -0.02410384640097618,
+          -1.3826267719268799
+        ],
+        "max": [
+          1.6077065467834473,
+          4.532637119293213,
+          2.9098503589630127
+        ]
+      }
+    },
+    {
+      "slot": "grass_clump_set",
+      "name": "Grass Medium 02",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/grass_medium_02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 Grass Medium 02, 7.8k/3k tris, 1k. Real blades, fine at 1-3 m; used in clusters, not as lawn filler.",
+      "lods": [
+        {
+          "file": "grass_clump_set_lod0.glb",
+          "triangles": 7842,
+          "bytes": 183324
+        },
+        {
+          "file": "grass_clump_set_lod1.glb",
+          "triangles": 7842,
+          "bytes": 183324
+        },
+        {
+          "file": "grass_clump_set_lod2.glb",
+          "triangles": 2998,
+          "bytes": 127508
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.21328848600387573,
+          -0.005509789101779461,
+          -0.1754019558429718
+        ],
+        "max": [
+          0.14228084683418274,
+          0.3998044431209564,
+          0.25784459710121155
+        ]
+      }
+    },
+    {
+      "slot": "fern_set",
+      "name": "Fern 02",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/fern_02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 Fern 02, 6.2k tris, 1k. Arching fronds with real silhouette; passes close-up.",
+      "lods": [
+        {
+          "file": "fern_set_lod0.glb",
+          "triangles": 6232,
+          "bytes": 205784
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5281425714492798,
+          -0.030510280281305313,
+          -0.421874463558197
+        ],
+        "max": [
+          0.4616048336029053,
+          0.39718443155288696,
+          0.4718152582645416
+        ]
+      }
+    },
+    {
+      "slot": "potted_plant_01",
+      "name": "Potted Plant 01",
+      "category": "prop",
+      "source": "https://polyhaven.com/a/potted_plant_01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0, 61k/15k tris. Terracotta pot with real foliage; passes close-up.",
+      "lods": [
+        {
+          "file": "potted_plant_01_lod0.glb",
+          "triangles": 61008,
+          "bytes": 1232944
+        },
+        {
+          "file": "potted_plant_01_lod1.glb",
+          "triangles": 14865,
+          "bytes": 739016
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.33836793899536133,
+          0,
+          -0.36367878317832947
+        ],
+        "max": [
+          0.24901919066905975,
+          1.336457371711731,
+          0.2698860168457031
+        ]
+      }
+    },
+    {
+      "slot": "potted_plant_02",
+      "name": "Potted Plant 02",
+      "category": "prop",
+      "source": "https://polyhaven.com/a/potted_plant_02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0, 45k/10k. Small potted plant; passes at 1-3 m.",
+      "lods": [
+        {
+          "file": "potted_plant_02_lod0.glb",
+          "triangles": 44683,
+          "bytes": 852792
+        },
+        {
+          "file": "potted_plant_02_lod1.glb",
+          "triangles": 10487,
+          "bytes": 531324
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.3937562108039856,
+          -0.09663186967372894,
+          -0.4209985136985779
+        ],
+        "max": [
+          0.3351912200450897,
+          0.535942018032074,
+          0.33649539947509766
+        ]
+      }
+    },
+    {
+      "slot": "shrub_03",
+      "name": "Shrub 03",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/shrub_03",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0, 8.3k tris. Small leafy stems; good understory filler.",
+      "lods": [
+        {
+          "file": "shrub_03_lod0.glb",
+          "triangles": 8287,
+          "bytes": 284460
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.09265579283237457,
+          -0.0018257149495184422,
+          -0.07270558923482895
+        ],
+        "max": [
+          0.1270800232887268,
+          0.4009580910205841,
+          0.07849743962287903
+        ]
+      }
+    },
+    {
+      "slot": "shrub_04",
+      "name": "Shrub 04",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/shrub_04",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0, 25k tris. Low dense shrub cushion; good garden bed mass.",
+      "lods": [
+        {
+          "file": "shrub_04_lod0.glb",
+          "triangles": 24999,
+          "bytes": 402412
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.5347539782524109,
+          -0.005937241483479738,
+          -0.07500956952571869
+        ],
+        "max": [
+          0.048936210572719574,
+          0.2132624387741089,
+          0.07108771800994873
+        ]
+      }
+    },
+    {
+      "slot": "nettle_plant",
+      "name": "Nettle Plant",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/nettle_plant",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0, 20k tris. Weed accent around bamboo/field edges; appropriate.",
+      "lods": [
+        {
+          "file": "nettle_plant_lod0.glb",
+          "triangles": 19991,
+          "bytes": 490768
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.05262836813926697,
+          -0.0055817291140556335,
+          -0.04856731742620468
+        ],
+        "max": [
+          0.05096288397908211,
+          0.21283993124961853,
+          0.04611610248684883
+        ]
+      }
+    },
+    {
+      "slot": "grass_bermuda",
+      "name": "Grass Bermuda 01",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/grass_bermuda_01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0, 941 tris. Low single tuft; used for crack weeds and cluster filler.",
+      "lods": [
+        {
+          "file": "grass_bermuda_lod0.glb",
+          "triangles": 941,
+          "bytes": 254200
+        },
+        {
+          "file": "grass_bermuda_lod1.glb",
+          "triangles": 941,
+          "bytes": 254200
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.04856491461396217,
+          -0.008790871128439903,
+          -0.06629224121570587
+        ],
+        "max": [
+          0.0563385970890522,
+          0.1500704288482666,
+          0.06886784732341766
+        ]
+      }
+    },
+    {
+      "slot": "rice_growing",
+      "name": "rice_growing",
+      "category": "vegetation/crop",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/rice_growing",
+      "license": "CC-BY-4.0",
+      "authors": [],
+      "decision": "RETAINED",
+      "notes": "Asia 3D Assets CC-BY-4.0, 128k/19k/3.9k tris. Close-up rice blades are real geometry; appropriate for paddy rows.",
+      "lods": [
+        {
+          "file": "rice_growing_lod0.glb",
+          "triangles": 127834,
+          "bytes": 2552976
+        },
+        {
+          "file": "rice_growing_lod1.glb",
+          "triangles": 18635,
+          "bytes": 843608
+        },
+        {
+          "file": "rice_growing_lod2.glb",
+          "triangles": 3853,
+          "bytes": 426172
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.7762985229492188,
+          -0.062392644584178925,
+          -0.8357191681861877
+        ],
+        "max": [
+          0.7963991165161133,
+          0.7809715867042542,
+          0.8153840899467468
+        ]
+      }
+    },
+    {
+      "slot": "rice_plants",
+      "name": "rice_plants",
+      "category": "vegetation/crop",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/rice_plants",
+      "license": "CC-BY-4.0",
+      "authors": [],
+      "decision": "RETAINED",
+      "notes": "Asia 3D Assets CC-BY-4.0, 199k/50k. Higher-detail paddy accents; good density and colour.",
+      "lods": [
+        {
+          "file": "rice_plants_lod0.glb",
+          "triangles": 198836,
+          "bytes": 4634912
+        },
+        {
+          "file": "rice_plants_lod1.glb",
+          "triangles": 49667,
+          "bytes": 2282220
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.8081257939338684,
+          -0.0007697804248891771,
+          -0.7492981553077698
+        ],
+        "max": [
+          0.7507001757621765,
+          1.0854554176330566,
+          0.7777490019798279
+        ]
+      }
+    },
+    {
+      "slot": "bamboo_clump",
+      "name": "bamboo_clump",
+      "category": "vegetation/tree",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/nature/bamboo_clump",
+      "license": "CC-BY-4.0",
+      "authors": [],
+      "decision": "RETAINED",
+      "notes": "Asia 3D Assets CC-BY-4.0, 55k/38k tris. 8.4 m clump, real leaf geometry with alpha mask, good close-up silhouette. Species appropriate.",
+      "lods": [
+        {
+          "file": "bamboo_clump_lod0.glb",
+          "triangles": 55664,
+          "bytes": 1346328
+        },
+        {
+          "file": "bamboo_clump_lod1.glb",
+          "triangles": 37820,
+          "bytes": 1169476
+        }
+      ],
+      "bounds": {
+        "min": [
+          -3.4836995601654053,
+          -0.020880622789263725,
+          -3.1575472354888916
+        ],
+        "max": [
+          3.2229883670806885,
+          8.391082763671875,
+          3.063345193862915
+        ]
+      }
+    },
+    {
+      "slot": "plastic_stool",
+      "name": "plastic_stool",
+      "category": "prop",
+      "source": "https://github.com/PandhuWibowo/asia-3d-assets/tree/main/assets/furniture/plastic_stool",
+      "license": "CC-BY-4.0",
+      "authors": [],
+      "decision": "RETAINED",
+      "notes": "Asia 3D Assets CC-BY-4.0, 18.6k. Shop forecourt prop, unchanged.",
+      "lods": [
+        {
+          "file": "plastic_stool_lod0.glb",
+          "triangles": 18598,
+          "bytes": 434184
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.1850000023841858,
+          -0.0006846528267487884,
+          -0.1850000023841858
+        ],
+        "max": [
+          0.1850014626979828,
+          0.46000000834465027,
+          0.1850014626979828
+        ]
+      }
+    },
+    {
+      "slot": "tree_fir_01",
+      "name": "Fir Tree 01",
+      "category": "vegetation/tree",
+      "source": "https://polyhaven.com/a/fir_tree_01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "RETAINED (selective backdrop use)",
+      "notes": "Poly Haven CC0 \"Fir Tree 01\" (3 bundled conifers), 248k/84k/22k tris, 2k textures, 18.9 m. Dense needle twig geometry and convincing bark; reads as a tall conifer close to sugi. Not native Japanese cedar in botany, but passes silhouette/material checks at >15 m; kept for tall background spires alongside the R4 sugi. LOD2 rejected for near use (sticks) - only LOD1 near, LOD2 far.",
+      "lods": [
+        {
+          "file": "tree_fir_01_lod0.glb",
+          "triangles": 248581,
+          "bytes": 9536592
+        },
+        {
+          "file": "tree_fir_01_lod1.glb",
+          "triangles": 83953,
+          "bytes": 4807708
+        },
+        {
+          "file": "tree_fir_01_lod2.glb",
+          "triangles": 21962,
+          "bytes": 2310900
+        }
+      ],
+      "bounds": {
+        "min": [
+          -3.2191364765167236,
+          -0.09382282942533493,
+          -3.540762424468994
+        ],
+        "max": [
+          3.558908462524414,
+          18.84490394592285,
+          2.9699645042419434
+        ]
+      }
+    },
+    {
+      "slot": "tree_pine_sapling",
+      "name": "Pine Sapling Small",
+      "category": "vegetation/tree",
+      "source": "https://polyhaven.com/a/pine_sapling_small",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "REPLACED in placements (kept in library)",
+      "notes": "Poly Haven CC0 1.0-1.3 m sapling, 130k/42k/11k. Scaled 3.9-4.2x in R3 to fake a pine, producing distorted proportions and skinny limbs. Replaced by R4 Blender-built akamatsu with needle pads.",
+      "lods": [
+        {
+          "file": "tree_pine_sapling_lod0.glb",
+          "triangles": 130114,
+          "bytes": 3217136
+        },
+        {
+          "file": "tree_pine_sapling_lod1.glb",
+          "triangles": 41850,
+          "bytes": 1795812
+        },
+        {
+          "file": "tree_pine_sapling_lod2.glb",
+          "triangles": 10642,
+          "bytes": 1049708
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.36030644178390503,
+          -0.015484155155718327,
+          -0.3713758885860443
+        ],
+        "max": [
+          0.4273671805858612,
+          1.283473253250122,
+          0.39897364377975464
+        ]
+      }
+    },
+    {
+      "slot": "moss_01",
+      "name": "Moss 01",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/moss_01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "decision": "REJECTED (not used)",
+      "notes": "Poly Haven CC0. Downloaded for moss patches but the GLB contains only 204 tris of tiny 3 cm cards; unsuitable as a ground cover at yard scale. Not placed.",
+      "lods": [
+        {
+          "file": "moss_01_lod0.glb",
+          "triangles": 204,
+          "bytes": 143944
+        },
+        {
+          "file": "moss_01_lod1.glb",
+          "triangles": 204,
+          "bytes": 143944
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.013785145245492458,
+          -0.003464906709268689,
+          -0.010091456584632397
+        ],
+        "max": [
+          0.01813471131026745,
+          0.036823973059654236,
+          0.019197257235646248
+        ]
+      }
+    },
+    {
+      "slot": "rock_moss_set_01",
+      "name": "Rock Moss Set 01",
+      "category": "rock/prop",
+      "source": "https://polyhaven.com/a/rock_moss_set_01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kless Gyzen"
+      ],
+      "decision": "ADOPTED (LOD1)",
+      "notes": "Poly Haven CC0, 63k source -> 36k/9k tris, 1k. A 2.6 m cluster of mossy boulders; placed partly sunk in shady garden corners. Texture/material quality good; 9k LOD1 holds up at 2-5 m.",
+      "lods": [
+        {
+          "file": "rock_moss_set_01_lod0.glb",
+          "triangles": 35994,
+          "bytes": 602808
+        },
+        {
+          "file": "rock_moss_set_01_lod1.glb",
+          "triangles": 8992,
+          "bytes": 374116
+        }
+      ],
+      "bounds": {
+        "min": [
+          -1.2730549573898315,
+          -0.6609705686569214,
+          -1.701040267944336
+        ],
+        "max": [
+          1.3823258876800537,
+          1.1073492765426636,
+          1.6677640676498413
+        ]
+      }
+    },
+    {
+      "slot": "rock_07",
+      "name": "Rock 07",
+      "category": "rock/prop",
+      "source": "https://polyhaven.com/a/rock_07",
+      "license": "CC0-1.0",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "decision": "ADOPTED (repurposed, LOD1)",
+      "notes": "Poly Haven CC0 single rock, 14.8k/6.5k tris, 1k. 17x32x14 cm natural stone; squashed/embedded and scaled 2-4x as chunky stepping stones and loose garden stones. Passes close-up; replaces R3 procedural 10-gon discs.",
+      "lods": [
+        {
+          "file": "rock_07_lod0.glb",
+          "triangles": 14844,
+          "bytes": 417700
+        },
+        {
+          "file": "rock_07_lod1.glb",
+          "triangles": 6500,
+          "bytes": 340708
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.0875801146030426,
+          -0.00190715491771698,
+          -0.17797498404979706
+        ],
+        "max": [
+          0.08130179345607758,
+          0.1418129950761795,
+          0.14230197668075562
+        ]
+      }
+    },
+    {
+      "slot": "rock_09",
+      "name": "Rock 09",
+      "category": "rock/prop",
+      "source": "https://polyhaven.com/a/rock_09",
+      "license": "CC0-1.0",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "decision": "ADOPTED (repurposed, LOD1)",
+      "notes": "Poly Haven CC0 flat stone, 12.4k/5.5k tris, 1k. 7x14x3 cm; stretched and scaled ~4.4x as flat flagstones in stepping-stone paths. Natural irregular outline and scanned surface; passes at 1-3 m.",
+      "lods": [
+        {
+          "file": "rock_09_lod0.glb",
+          "triangles": 12416,
+          "bytes": 358284
+        },
+        {
+          "file": "rock_09_lod1.glb",
+          "triangles": 5500,
+          "bytes": 303592
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.036732789129018784,
+          -0.0005740977358072996,
+          -0.06106271967291832
+        ],
+        "max": [
+          0.03727707266807556,
+          0.03229531645774841,
+          0.08356179296970367
+        ]
+      }
+    },
+    {
+      "slot": "weed_plant_02",
+      "name": "Weed Plant 02",
+      "category": "vegetation/weed",
+      "source": "https://polyhaven.com/a/weed_plant_02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "decision": "ADOPTED with material correction (LOD1)",
+      "notes": "Poly Haven CC0 rosette, 11k/4.2k tris, 1k. Inspection found base albedo is very dark (mean sRGB ~39/42/18) and rendered near-black at first; fixed with a bright linear colour multiplier (5.6,6.4,3.4) in a shared material variant. Now reads green at gutter edges, pots and bed edges.",
+      "lods": [
+        {
+          "file": "weed_plant_02_lod0.glb",
+          "triangles": 11116,
+          "bytes": 362232
+        },
+        {
+          "file": "weed_plant_02_lod1.glb",
+          "triangles": 4196,
+          "bytes": 294700
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.08561167120933533,
+          -0.00856288243085146,
+          -0.11112131178379059
+        ],
+        "max": [
+          0.13378866016864777,
+          0.06651004403829575,
+          0.17979809641838074
+        ]
+      }
+    },
+    {
+      "slot": "planter_pot_clay",
+      "name": "Planter Pot Clay",
+      "category": "prop",
+      "source": "https://polyhaven.com/a/planter_pot_clay",
+      "license": "CC0-1.0",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "decision": "ADOPTED",
+      "notes": "Poly Haven CC0, 3.1k tris, 1k. 26 cm clay pot; paired with a weed rosette as planted pots by House C and House B. Passes close-up.",
+      "lods": [
+        {
+          "file": "planter_pot_clay_lod0.glb",
+          "triangles": 3080,
+          "bytes": 206880
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.13400615751743317,
+          0.00040199398063123226,
+          -0.12028281390666962
+        ],
+        "max": [
+          0.13199056684970856,
+          0.2222723364830017,
+          0.1431802362203598
+        ]
+      }
+    },
+    {
+      "slot": "shrub_02",
+      "name": "Shrub 02",
+      "category": "vegetation/groundcover",
+      "source": "https://polyhaven.com/a/shrub_02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "decision": "ADDED to library, NOT PLACED",
+      "notes": "Poly Haven CC0, 52k/12k tris, 1k. 2.3 m shrub; inspected and registered for later use, not placed this pass (existing fern/shrub clusters retained).",
+      "lods": [
+        {
+          "file": "shrub_02_lod0.glb",
+          "triangles": 27254,
+          "bytes": 435080
+        },
+        {
+          "file": "shrub_02_lod1.glb",
+          "triangles": 11991,
+          "bytes": 309188
+        }
+      ],
+      "bounds": {
+        "min": [
+          -1.051486849784851,
+          -0.2947101294994354,
+          -1.22649085521698
+        ],
+        "max": [
+          1.287977695465088,
+          1.6821810007095337,
+          0.5660104751586914
+        ]
+      }
+    },
+    {
+      "slot": "tree_keyaki",
+      "name": "Japanese Zelkova (Keyaki) — Blender-built R4",
+      "category": "vegetation/tree (R4 built)",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "license": "CC0-1.0",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (japanese_zelkova_bark)"
+      ],
+      "decision": "NEW - BUILT IN BLENDER",
+      "notes": "Project-generated in Blender 5.3 (tools/r4/blender/build_japanese_trees.py): vase-shaped multi-lead crown, 5 buttress roots, 37.6k curved 3D leaves (12 tris each, real vertex-colour variation), scanned Poly Haven japanese_zelkova_bark (1k). LODs 471k/120k/20.9k tris. 8.0 m tall. Rendered in Cycles via Angelo and inspected in Baku; placed as the two hero shade trees + mid/background belts.",
+      "lods": [
+        {
+          "file": "tree_keyaki_lod0.glb",
+          "triangles": 471060,
+          "bytes": 26668864
+        },
+        {
+          "file": "tree_keyaki_lod1.glb",
+          "triangles": 119994,
+          "bytes": 8962024
+        },
+        {
+          "file": "tree_keyaki_lod2.glb",
+          "triangles": 20930,
+          "bytes": 3933788
+        }
+      ],
+      "bounds": {
+        "min": [
+          -3.558206558227539,
+          -0.3471008539199829,
+          -4.0001091957092285
+        ],
+        "max": [
+          5.005529403686523,
+          8.026178359985352,
+          3.4634177684783936
+        ]
+      }
+    },
+    {
+      "slot": "tree_sakura",
+      "name": "Sakura (Somei Yoshino) — Blender-built R4",
+      "category": "vegetation/tree (R4 built)",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "license": "CC0-1.0",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (sakura_bark)"
+      ],
+      "decision": "NEW - BUILT IN BLENDER",
+      "notes": "Project-generated Blender 5.3. Spreading low-branched umbrella habit, 26.3k curved 3D leaves, sakura_bark scan (1k). LODs 333k/86k/15.6k tris. 4.5 m tall; placed in yards and background belt.",
+      "lods": [
+        {
+          "file": "tree_sakura_lod0.glb",
+          "triangles": 332610,
+          "bytes": 19497484
+        },
+        {
+          "file": "tree_sakura_lod1.glb",
+          "triangles": 86026,
+          "bytes": 7063100
+        },
+        {
+          "file": "tree_sakura_lod2.glb",
+          "triangles": 15640,
+          "bytes": 3511320
+        }
+      ],
+      "bounds": {
+        "min": [
+          -4.644437789916992,
+          -0.30215102434158325,
+          -4.555312633514404
+        ],
+        "max": [
+          5.484064102172852,
+          4.465610027313232,
+          5.0673699378967285
+        ]
+      }
+    },
+    {
+      "slot": "tree_sugi",
+      "name": "Japanese Cedar (Sugi) — Blender-built R4",
+      "category": "vegetation/tree (R4 built)",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "license": "CC0-1.0",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (japanese_cedar_bark)"
+      ],
+      "decision": "NEW - BUILT IN BLENDER",
+      "notes": "Project-generated Blender 5.3. Straight tapering trunk, whorled drooping branches, 112.8k real 3D awl needles, japanese_cedar_bark scan. LODs 128k/35k/18k tris. 16.8 m; placed in the background belt. Note: needle mats remain airier than a mature forest sugi; Poly Haven fir spires retained where denser silhouettes are needed.",
+      "lods": [
+        {
+          "file": "tree_sugi_lod0.glb",
+          "triangles": 127978,
+          "bytes": 18990316
+        },
+        {
+          "file": "tree_sugi_lod1.glb",
+          "triangles": 35052,
+          "bytes": 7146204
+        },
+        {
+          "file": "tree_sugi_lod2.glb",
+          "triangles": 17966,
+          "bytes": 5499548
+        }
+      ],
+      "bounds": {
+        "min": [
+          -5.638664722442627,
+          -0.3176419734954834,
+          -4.525846481323242
+        ],
+        "max": [
+          4.189731597900391,
+          16.7666072845459,
+          4.345945835113525
+        ]
+      }
+    },
+    {
+      "slot": "tree_akamatsu",
+      "name": "Japanese Red Pine (Akamatsu) — Blender-built R4",
+      "category": "vegetation/tree (R4 built)",
+      "source": "project-generated: tools/r4/blender/build_japanese_trees.py (Blender 5.3) + Blender Cycles studies",
+      "license": "CC0-1.0",
+      "authors": [
+        "TSHDWORLD R4 (Blender procedural/geometry build)",
+        "Poly Haven bark texture (pine_bark)"
+      ],
+      "decision": "NEW - BUILT IN BLENDER",
+      "notes": "Project-generated Blender 5.3. Leaning S-curved trunk, 4 scaffold limbs with layered needle pads, 54k paired needle blades, pine_bark scan. LODs 55k/17k/12k tris. 6.6 m; placed in the gap garden, House C yard and right strip.",
+      "lods": [
+        {
+          "file": "tree_akamatsu_lod0.glb",
+          "triangles": 55008,
+          "bytes": 9301144
+        },
+        {
+          "file": "tree_akamatsu_lod1.glb",
+          "triangles": 17116,
+          "bytes": 4239988
+        },
+        {
+          "file": "tree_akamatsu_lod2.glb",
+          "triangles": 12240,
+          "bytes": 3661164
+        }
+      ],
+      "bounds": {
+        "min": [
+          -4.079216003417969,
+          -0.44230616092681885,
+          -5.557500839233398
+        ],
+        "max": [
+          6.448422908782959,
+          6.6459808349609375,
+          5.62479305267334
+        ]
+      }
+    },
+    {
+      "slot": "stone_lantern",
+      "name": "Japanese stone lantern (toro) — Sculta-built R4",
+      "category": "prop/architecture (R4 built)",
+      "source": "project-generated: tools/r4/sculta/stone_lantern.sc (Sculta 0.6.0 Sculta-Pipe CSG)",
+      "license": "CC0-1.0",
+      "authors": [
+        "TSHDWORLD R4 (Sculta-Pipe hard-surface build)"
+      ],
+      "decision": "NEW - BUILT IN SCULTA-PIPE",
+      "notes": "Sculta 0.6.0 CSG build (tools/r4/sculta/stone_lantern.sc): 1.78k tris, watertight, 1.96 m hexagonal toro with cut-out fire box, curved roof, finial and mossy foot. Placed in House C and House A gardens; Cycles study rendered via Angelo.",
+      "lods": [
+        {
+          "file": "stone_lantern_lod0.glb",
+          "triangles": 1776,
+          "bytes": 97944
+        }
+      ],
+      "bounds": {
+        "min": [
+          -0.43,
+          -0.0036592318,
+          -0.37239093
+        ],
+        "max": [
+          0.43,
+          1.955,
+          0.37239093
+        ]
+      }
+    }
+  ],
+  "textures": [
+    {
+      "id": "asphalt_02",
+      "name": "Asphalt 02",
+      "category": "road",
+      "source": "https://polyhaven.com/a/asphalt_02",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        3000.000238418579,
+        3000
+      ],
+      "decision": "RETAINED (primary road surface)",
+      "notes": "Poly Haven CC0 2k, 3 m scan. Fine aggregate detail passes close-up; macro shader prevents tiling.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "asphalt_06",
+      "name": "Asphalt 06",
+      "category": "road",
+      "source": "https://polyhaven.com/a/asphalt_06",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        3000,
+        3000
+      ],
+      "decision": "RETAINED (patch decal)",
+      "notes": "Poly Haven CC0 1k, 3 m. Used for darker repair patches.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "worn_asphalt",
+      "name": "Worn Asphalt",
+      "category": "road",
+      "source": "https://polyhaven.com/a/worn_asphalt",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "decision": "RETAINED in library",
+      "notes": "Poly Haven CC0 1k. Not central after road rebuild.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "brushed_concrete",
+      "name": "Brushed Concrete ",
+      "category": "concrete",
+      "source": "https://polyhaven.com/a/brushed_concrete",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        2500,
+        2500
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 2k, 2.5 m. Gutters/channel/stepping plinths; pores and stains read well.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "concrete_floor_worn_001",
+      "name": "Concrete Floor Worn 001",
+      "category": "concrete",
+      "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        3000,
+        3000.000238418579
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 1k. Supporting concrete surfaces.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "concrete_block_wall_03",
+      "name": "Concrete Block Wall 03",
+      "category": "masonry",
+      "source": "https://polyhaven.com/a/concrete_block_wall_03",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1809.999942779541,
+        1809.999942779541
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 2k, 1.81 m. Retiled to 390x190 mm CB; block texture passes at 1-3 m, macro shader breaks repetition.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "white_plaster_rough_01",
+      "name": "White Plaster Rough 01",
+      "category": "plaster",
+      "source": "https://polyhaven.com/a/white_plaster_rough_01",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1000,
+        1000
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 2k, 1 m. Rough plaster base; macro streaks/moss added.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "worn_plaster_wall",
+      "name": "Worn Plaster Wall",
+      "category": "plaster",
+      "source": "https://polyhaven.com/a/worn_plaster_wall",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1800.0000715255737,
+        1800.0000715255737
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 2k, 1.8 m. Weathered filler-house plaster.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "grey_roof_tiles",
+      "name": "Grey Roof Tiles",
+      "category": "roof",
+      "source": "https://polyhaven.com/a/grey_roof_tiles",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        3000,
+        3000
+      ],
+      "decision": "RETAINED in library (no longer primary roofTile)",
+      "notes": "Poly Haven CC0 2k, 3 m. Tile pattern too regular/clean for the main roofs; replaced on main roofs by roof_tiles_14.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "grey_roof_tiles_02",
+      "name": "Grey Roof Tiles 02",
+      "category": "roof",
+      "source": "https://polyhaven.com/a/grey_roof_tiles_02",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1500,
+        1500
+      ],
+      "decision": "RETAINED (secondary roofs + ridge/caps)",
+      "notes": "Poly Haven CC0 1k, 1.5 m. Still used for roofTile2 (skirt roofs) and roof caps.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "weathered_plank_siding",
+      "name": "Weathered Plank Siding",
+      "category": "wood",
+      "source": "https://polyhaven.com/a/weathered_plank_siding",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1570.0000524520874,
+        1570.0000524520874
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 2k. Aged timber walls; good grain.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "dark_wooden_planks",
+      "name": "Dark Wooden Planks",
+      "category": "wood",
+      "source": "https://polyhaven.com/a/dark_wooden_planks",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 2k, 2 m. Fences, trim, floorboards.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "japanese_cedar_planks",
+      "name": "Japanese Cedar Planks",
+      "category": "wood",
+      "source": "https://polyhaven.com/a/japanese_cedar_planks",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1130.000114440918,
+        1130.000114440918
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 1k. Veranda/engawa timber.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "japanese_wooden_wall",
+      "name": "Japanese Wooden Wall",
+      "category": "wood",
+      "source": "https://polyhaven.com/a/japanese_wooden_wall",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1820.0000524520874,
+        1820.0000524520874
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 1k. Shed/filler cladding.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "japanese_zelkova_bark",
+      "name": "Japanese Zelkova Bark",
+      "category": "bark",
+      "source": "https://polyhaven.com/a/japanese_zelkova_bark",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1799.999713897705,
+        1799.999713897705
+      ],
+      "decision": "RETAINED + ADOPTED into tree_keyaki",
+      "notes": "Poly Haven CC0 1k, 1.8 m. Used for the R4 Blender keyaki GLB.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "sakura_bark",
+      "name": "Sakura Bark",
+      "category": "bark",
+      "source": "https://polyhaven.com/a/sakura_bark",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1599.9999046325684,
+        1599.9999046325684
+      ],
+      "decision": "RETAINED + ADOPTED into tree_sakura",
+      "notes": "Poly Haven CC0 1k, 1.6 m. Used for R4 Blender sakura GLB.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "farm_soil",
+      "name": "Farm Soil",
+      "category": "ground",
+      "source": "https://polyhaven.com/a/farm_soil",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1999.9992847442627,
+        2000.000238418579
+      ],
+      "decision": "RETAINED in library (yard soil layer now uses brown_mud_leaves_01)",
+      "notes": "Poly Haven CC0 2k. Dark farm soil; replaced for splat layer because it lacks fine organic litter.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "grass_ground",
+      "name": "Grass Ground",
+      "category": "ground",
+      "source": "https://polyhaven.com/a/grass_ground",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        2509.999990463257,
+        2509.999990463257
+      ],
+      "decision": "RETAINED (base grass layer)",
+      "notes": "Poly Haven CC0 2k, 2.51 m. Base layer of the R4 yard splat and meadow.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "sparse_grass",
+      "name": "Sparse Grass",
+      "category": "ground",
+      "source": "https://polyhaven.com/a/sparse_grass",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "decision": "RETAINED in library",
+      "notes": "Poly Haven CC0 1k. Dry lawn accents.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "leafy_grass",
+      "name": "Leafy Grass",
+      "category": "ground",
+      "source": "https://polyhaven.com/a/leafy_grass",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "decision": "RETAINED in library",
+      "notes": "Poly Haven CC0 1k.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "gravel_road",
+      "name": "Gravel Road",
+      "category": "ground",
+      "source": "https://polyhaven.com/a/gravel_road",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "decision": "REPLACED in yard path layer",
+      "notes": "Poly Haven CC0 1k. Red-brown packed earth (not clean gravel); first splat attempt read as a terracotta path, so replaced by gravel_ground_01.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "worn_corrugated_iron",
+      "name": "Worn Corrugated Iron",
+      "category": "metal",
+      "source": "https://polyhaven.com/a/worn_corrugated_iron",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1799.9995946884155,
+        1799.9995946884155
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 2k. Shed roofs/walls; reads well.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "rusty_painted_metal",
+      "name": "Rusty Painted Metal",
+      "category": "metal",
+      "source": "https://polyhaven.com/a/rusty_painted_metal",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        2200.000047683716,
+        2200.000047683716
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 1k.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "painted_metal_shutter",
+      "name": "Painted Metal Shutter",
+      "category": "metal",
+      "source": "https://polyhaven.com/a/painted_metal_shutter",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 1k. Shop shutters.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "rough_linen",
+      "name": "Rough Linen",
+      "category": "fabric",
+      "source": "https://polyhaven.com/a/rough_linen",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        270.7081392676629,
+        271.29998803138733
+      ],
+      "decision": "RETAINED",
+      "notes": "Poly Haven CC0 1k. Curtains/laundry.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "brown_mud_leaves_01",
+      "name": "Brown Mud Leaves 01",
+      "category": "ground (new)",
+      "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1299.9998331069946,
+        1299.9998331069946
+      ],
+      "decision": "ADOPTED (yard soil layer)",
+      "notes": "Poly Haven CC0 2k, 1.3 m. Red-brown soil with tiny green sprouts; tuned via shader tint to warm earth; used in R4 yard splat.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "leaf_scattered_gravel",
+      "name": "Leaf Scattered Gravel",
+      "category": "ground (new)",
+      "source": "https://polyhaven.com/a/leaf_scattered_gravel",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1800.0000715255737,
+        1800.0000715255737
+      ],
+      "decision": "INSPECTED, NOT USED in final layer",
+      "notes": "Poly Haven CC0 2k, 1.8 m. Dark pebble/mulch appearance read as asphalt/mulch on paths; rejected from path layer (kept in library).",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "forest_leaves_04",
+      "name": "Forest Leaves 04",
+      "category": "ground (new)",
+      "source": "https://polyhaven.com/a/forest_leaves_04",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1500,
+        1500.0001192092896
+      ],
+      "decision": "ADOPTED (leaf-litter layer)",
+      "notes": "Poly Haven CC0 2k, 1.5 m. Brown fallen leaves; used under trees/bamboo in yard splat.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "concrete_moss",
+      "name": "Concrete Moss",
+      "category": "wall/concrete (new)",
+      "source": "https://polyhaven.com/a/concrete_moss",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        3000.000238418579,
+        3000.000238418579
+      ],
+      "decision": "ADDED to library, NOT YET USED",
+      "notes": "Poly Haven CC0 2k, 3 m. Dense green moss; inspected as moss reference, not applied this pass.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "roof_tiles_14",
+      "name": "Roof Tiles 14",
+      "category": "roof (new)",
+      "source": "https://polyhaven.com/a/roof_tiles_14",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        1500,
+        1500
+      ],
+      "decision": "ADOPTED (main roofTile)",
+      "notes": "Poly Haven CC0 2k, 1.5 m. Irregular dark grey kawara-like tiles with strong relief and per-tile tone variation; replaces grey_roof_tiles on House A/B/C and filler roofs.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "roof_tiles",
+      "name": "Roof Tiles",
+      "category": "roof (new)",
+      "source": "https://polyhaven.com/a/roof_tiles",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        2000,
+        2000
+      ],
+      "decision": "INSPECTED, NOT USED",
+      "notes": "Poly Haven CC0 2k, 2 m. Beige clay tiles; wrong colour for Japanese kawara, rejected.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "japanese_camphor_bark",
+      "name": "Japanese Camphor Bark",
+      "category": "bark (new)",
+      "source": "https://polyhaven.com/a/japanese_camphor_bark",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1799.9999523162842,
+        1799.9999523162842
+      ],
+      "decision": "ADDED to library, NOT USED in final",
+      "notes": "Poly Haven CC0 1k, 1.8 m. Good grey-brown camphor bark; kept for future camphor tree, keyaki uses japanese_zelkova_bark.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "japanese_cedar_bark",
+      "name": "Japanese Cedar Bark",
+      "category": "bark (new)",
+      "source": "https://polyhaven.com/a/japanese_cedar_bark",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1000,
+        2000
+      ],
+      "decision": "ADOPTED into tree_sugi",
+      "notes": "Poly Haven CC0 1k, 1x2 m. Red-brown fibrous cedar bark used in R4 sugi GLB.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "pine_bark",
+      "name": "Pine Bark",
+      "category": "bark (new)",
+      "source": "https://polyhaven.com/a/pine_bark",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1999.9996423721313,
+        1999.9996423721313
+      ],
+      "decision": "ADOPTED into tree_akamatsu",
+      "notes": "Poly Haven CC0 1k, 2 m. Flaking red-brown pine bark used in R4 akamatsu GLB.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "grass_path_3",
+      "name": "Grass Path 3",
+      "category": "ground (new)",
+      "source": "https://polyhaven.com/a/grass_path_3",
+      "license": "CC0-1.0",
+      "resolution": "1k",
+      "dimensions_mm": [
+        1000,
+        1000
+      ],
+      "decision": "ADOPTED (dry/worn grass layer)",
+      "notes": "Poly Haven CC0 1k. Dry sparse grass/trodden earth layer in yard splat.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    },
+    {
+      "id": "gravel_ground_01",
+      "name": "Gravel Ground 01",
+      "category": "ground (new)",
+      "source": "https://polyhaven.com/a/gravel_ground_01",
+      "license": "CC0-1.0",
+      "resolution": "2k",
+      "dimensions_mm": [
+        3000,
+        3000
+      ],
+      "decision": "ADOPTED (yard gravel layer)",
+      "notes": "Poly Haven CC0 2k, 3 m. Fine pale sandy gravel; replaced gravel_road in splat paths and eave aprons.",
+      "maps": [
+        "diff",
+        "nor_gl",
+        "arm"
+      ]
+    }
+  ]
+}

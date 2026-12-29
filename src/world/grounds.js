@@ -7,6 +7,7 @@ import { roadX, LANDMARKS } from '../core/layout.js';
 import { Materials } from '../library/materials.js';
 import { Models } from '../library/models.js';
 import { terrainGroundY } from './terrain.js';
+import { yardGroundHeight } from './yard.js';
 import { RNG, clamp, lerp, smoothstep, vfbm, pfbm } from '../core/rng.js';
 import { makeCanvas, canvasTex } from '../core/textures.js';
 
@@ -170,17 +171,11 @@ export async function createGrounds(scene) {
   const rng = new RNG(20261229);
   const stats = { patches: 0, stones: 0, pebbles: 0, leaves: 0, twigs: 0, logs: 0, crops: 0, ferns: 0, shrubs: 0, nettles: 0, clumps: 0, bermuda: 0, fencePosts: 0 };
   const patchInstances = new Map();  // matKey -> [{x,y,z,sx,sz,yaw}]
-  const addPatch = (matKey, z, lat, sx, sz, yaw = rng.range(0, TAU)) => {
-    const x = roadX(z) + lat;
-    if (!patchInstances.has(matKey)) patchInstances.set(matKey, []);
-    patchInstances.get(matKey).push({ x, y: terrainGroundY(x, z) + 0.016, z, sx, sz, yaw });
-    stats.patches++;
-  };
-  const addPatchW = (matKey, x, z, sx, sz, yaw = rng.range(0, TAU)) => {
-    if (!patchInstances.has(matKey)) patchInstances.set(matKey, []);
-    patchInstances.get(matKey).push({ x, y: terrainGroundY(x, z) + 0.016, z, sx, sz, yaw });
-    stats.patches++;
-  };
+  // R4: the R3 alpha-masked decal blobs are retired. All ground transitions are now authored inside the
+  // continuous multi-layer PBR splat material in src/world/yard.js (yard_ground_splat). Keep the helpers as
+  // no-ops so the documented placement calls remain readable history without creating flat painted ellipses.
+  const addPatch = () => {};
+  const addPatchW = () => {};
 
   // ---------------------------------------------------------------- A. ground patches
   // A1. House C yard foundation earth, gravel eave border, paths, garden plot, shade zones
@@ -290,29 +285,34 @@ export async function createGrounds(scene) {
   addStonePath([[19.55, -3.3], [19.7, -4.15], [19.85, -5.0], [19.95, -5.75]], 0.58);
   addStonePath([[-28.9, -4.4], [-28.6, -5.4], [-28.2, -6.2], [-27.8, -7.0]], 0.6);   // stepping stones from road into House C yard toward pine
   {
-    // irregular flat stone geometry (flattened, jittered 10-gon)
-    const geo = new THREE.CylinderGeometry(0.5, 0.56, 0.11, 10, 1);
-    const pa = geo.attributes.position;
-    for (let i = 0; i < pa.count; i++) {
-      const x = pa.getX(i), z = pa.getZ(i), y = pa.getY(i);
-      const ang = Math.atan2(z, x), rr = 1 + 0.12 * Math.sin(ang * 2 + 1.3) + 0.08 * Math.sin(ang * 3 + 0.4);
-      pa.setXYZ(i, x * rr, y + (y > 0 ? 0.012 * Math.sin(x * 9 + z * 7) : 0), z * rr);
-    }
-    geo.computeVertexNormals();
-    const mat = Materials.clone('brushed_concrete', { tile: 0.55, tint: 0xe6e0d3, env: 0.32, normalScale: 1.15, roughness: 1.0, vertexColors: false });
-    mat.color.multiply(new THREE.Color().setRGB(1.42, 1.38, 1.28));
-    const mesh = new THREE.InstancedMesh(geo, mat, stonePts.length);
+    // R4: natural scanned stepping stones (Poly Haven rock_07 / rock_09, CC0) replace the R3 flattened 10-gon discs.
+    // Alternating flat flagstones (rock_09, stretched into an irregular slab) and chunkier rocks (rock_07, squashed
+    // and sunk into the soil). Per-stone yaw, tilt, scale and slight embedding break up any repetition.
+    const flatT = [], chunkT = [];
     for (let i = 0; i < stonePts.length; i++) {
       const st = stonePts[i];
-      _e.set(rng.range(-0.03, 0.03), st.yaw, rng.range(-0.03, 0.03)); _q.setFromEuler(_e);
-      _p.set(st.x, terrainGroundY(st.x, st.z) + 0.028, st.z); _s.set(st.s * 0.66, 1, st.s * 0.52);
-      mesh.setMatrixAt(i, _m4.compose(_p, _q, _s));
-      const v = rng.range(0.9, 1.1); _c.setRGB(v, v * rng.range(0.96, 1.0), v * rng.range(0.9, 0.96)); mesh.setColorAt(i, _c);
+      const gy = terrainGroundY(st.x, st.z);
+      if (i % 4 === 2) {
+        chunkT.push({ x: st.x + rng.range(-0.04, 0.04), y: gy - 0.045, z: st.z + rng.range(-0.04, 0.04), yaw: st.yaw + rng.range(-0.6, 0.6),
+          pitch: rng.range(-0.05, 0.05), roll: rng.range(-0.05, 0.05), s: st.s * rng.range(1.9, 2.35), sx: 1.25, sy: 0.52, sz: 1.05 });
+      } else {
+        flatT.push({ x: st.x, y: gy - 0.018, z: st.z, yaw: st.yaw + rng.range(-0.35, 0.35),
+          pitch: rng.range(-0.025, 0.025), roll: rng.range(-0.025, 0.025), s: st.s * rng.range(3.9, 4.7), sx: rng.range(1.0, 1.3), sy: rng.range(0.72, 0.92), sz: rng.range(0.82, 1.02) });
+      }
     }
-    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'stepping_stones';
-    group.add(mesh);
-    stats.stones += stonePts.length;
+    try {
+      if (flatT.length) {
+        const a = await Models.createInstanced('rock_09', { lod: 1, transforms: flatT, castShadow: true, receiveShadow: true, name: 'stepping_stones_flat' });
+        a.group.name = 'stepping_stones_flat'; group.add(a.group);
+      }
+      if (chunkT.length) {
+        const b = await Models.createInstanced('rock_07', { lod: 1, transforms: chunkT, castShadow: true, receiveShadow: true, name: 'stepping_stones_chunky' });
+        b.group.name = 'stepping_stones_chunky'; group.add(b.group);
+      }
+      stats.stones += stonePts.length;
+    } catch (e) {
+      console.warn('[grounds] scanned stepping stones unavailable', e && e.message);
+    }
   }
 
   // ---------------------------------------------------------------- C. pebbles, leaves, twigs
@@ -700,6 +700,79 @@ export async function createGrounds(scene) {
       }
     }
   }
+
+
+  // ---------------------------------------------------------------- E. R4 scanned garden props (Poly Haven CC0)
+  // Clay pots with weeds, mossy rock clusters, loose stones and roadside weed rosettes replace generic filler.
+  try {
+    const gy = (x, z) => yardGroundHeight(x, z);
+    // clay pots (planter_pot_clay) + a weed rosette planted in each
+    const potSpecs = [[-7.45, -34.35, 1.0, 0.4], [-7.35, -37.65, 0.92, 2.1], [-4.95, -7.65, 0.88, 1.3], [-5.05, -12.9, 0.95, 3.4], [-6.0, 15.8, 0.9, 5.0]];
+    const potT = [], potPlantT = [];
+    for (const [lat, z, s, yaw] of potSpecs) {
+      const x = roadX(z) + lat; if (groundsBlocked(x, z, 0.05)) continue;
+      const y = gy(x, z);
+      potT.push({ x, y: y - 0.01, z, yaw, s });
+      potPlantT.push({ x, y: y + 0.155 * s, z, yaw: yaw + 1.2, s: 1.35 * s, sy: 1.25 * s });
+    }
+    if (potT.length) {
+      const p = await Models.createInstanced('planter_pot_clay', { lod: 0, transforms: potT, castShadow: true, receiveShadow: true, name: 'clay_pots' });
+      group.add(p.group);
+      const pp = await Models.createInstanced('weed_plant_02', { lod: 1, transforms: potPlantT, castShadow: false, receiveShadow: true, name: 'pot_weeds',
+        materialVariant: { key: 'bright-r4', setup: (m) => { m.color.setRGB(5.6, 6.4, 3.4); m.roughness = 0.82; m.envMapIntensity = 0.5; m.needsUpdate = true; } } });
+      group.add(pp.group);
+    }
+    // mossy rock clusters (rock_moss_set_01) in shady garden corners + loose stones (rock_07)
+    const mossRocks = [[-15.2, -45.6, 0.42, 0.6], [-12.4, -18.2, 0.36, 2.1], [-12.8, 23.8, 0.40, 4.0], [1.0, -19.6, 0.35, 1.2], [-23.6, 8.2, 0.44, 3.0], [-24.0, -40.0, 0.40, 0.2]];
+    const mrT = [];
+    for (const [lat, z, s, yaw] of mossRocks) {
+      const x = roadX(z) + lat; if (groundsBlocked(x, z, 0.1)) continue;
+      mrT.push({ x, y: gy(x, z) - 0.05, z, yaw, s, sy: s * 0.85 });
+    }
+    if (mrT.length) {
+      const mr = await Models.createInstanced('rock_moss_set_01', { lod: 1, transforms: mrT, castShadow: true, receiveShadow: true, name: 'mossy_rock_clusters' });
+      group.add(mr.group);
+    }
+    const loose = [];
+    const loosePts = [[-6.9, -33.6, 1.6], [-8.2, -37.9, 1.9], [-5.2, -35.2, 1.4], [-4.1, -39.2, 1.8], [-9.4, -43.8, 1.5], [-10.9, -45.5, 2.0], [-4.3, -6.2, 1.7], [-6.3, -1.2, 1.6], [-9.8, 4.8, 2.0], [-12.9, 5.8, 1.8], [-6.4, 20.2, 1.7], [-12.4, 25.0, 2.1], [25.4, 4.9, 1.6], [18.6, 4.6, 1.5], [-22.0, -27.4, 2.2], [-20.4, -35.0, 2.0]];
+    for (const [lat, z, s] of loosePts) {
+      const x = roadX(z) + lat + rng.range(-0.2, 0.2), zz = z + rng.range(-0.3, 0.3);
+      if (groundsBlocked(x, zz, 0.05)) continue;
+      loose.push({ x, y: gy(x, zz) - 0.02 * s, z: zz, yaw: rng.range(0, TAU), pitch: rng.range(-0.08, 0.08), s, sy: s * rng.range(0.65, 0.95) });
+    }
+    if (loose.length) {
+      const ls = await Models.createInstanced('rock_07', { lod: 1, transforms: loose, castShadow: true, receiveShadow: true, name: 'loose_garden_stones' });
+      group.add(ls.group);
+    }
+    // roadside / wall-foot weed rosettes (weed_plant_02): clusters along the gutter edges and garden edges
+    const weeds = [];
+    const addWeed = (x, z, s) => { if (groundsBlocked(x, z, -0.04)) return; weeds.push({ x, y: gy(x, z) - 0.012, z, yaw: rng.range(0, TAU), pitch: rng.range(-0.08, 0.08), s, sy: s * rng.range(0.85, 1.25) }); };
+    for (let z = -52; z <= 40; z += 2.35) {
+      if (rng.chance(0.28)) continue;
+      const lat = -3.72 - rng.range(0, 0.45);
+      if (lat < -3.9 || rng.chance(0.5)) addWeed(roadX(z) + lat, z + rng.range(-0.7, 0.7), rng.range(1.5, 2.5));
+      const latR = 2.80 + rng.range(0, 0.16);
+      if (rng.chance(0.75)) addWeed(roadX(z) + latR, z + rng.range(-0.7, 0.7), rng.range(1.2, 2.0));
+    }
+    for (const [lat, z, s] of [[-4.05, -34.8, 2.2], [-4.1, -36.4, 2.4], [-4.0, -43.9, 2.3], [-4.2, -44.6, 2.0], [-7.6, -45.7, 2.3], [-11.8, -43.0, 2.2], [-12.1, -45.4, 2.4], [-17.0, -33.2, 2.0], [-15.6, -43.0, 2.2], [-5.9, -0.8, 2.1], [-5.5, -2.0, 1.9], [-7.0, 13.9, 2.0], [-7.1, 25.2, 2.1], [-15.4, 14.8, 2.2], [-21.0, 20.5, 2.0], [-8.0, -22.8, 2.1], [-11.0, -24.6, 2.0], [5.1, 20.0, 1.9], [5.4, 25.0, 2.1], [5.2, 29.4, 1.8], [-18.0, -3.2, 2.1], [-15.5, -1.8, 2.0]]) addWeed(roadX(z) + lat, z, s);
+    if (weeds.length) {
+      const wk = await Models.createInstanced('weed_plant_02', { lod: 1, transforms: weeds, castShadow: false, receiveShadow: true, name: 'weeds',
+        materialVariant: { key: 'bright-r4', setup: (m) => { m.color.setRGB(5.6, 6.4, 3.4); m.roughness = 0.82; m.envMapIntensity = 0.5; m.needsUpdate = true; } } });
+      group.add(wk.group);
+      stats.weeds = weeds.length;
+    }
+    // Sculta-built Japanese stone lanterns (toro) as garden focal points in the House C and House A gardens
+    const lanternT = [];
+    for (const [lat, z, s, yaw] of [[-13.0, -43.9, 0.98, 0.5], [-13.6, 22.6, 0.94, 2.4]]) {
+      const x = roadX(z) + lat; if (groundsBlocked(x, z, 0.25)) continue;
+      lanternT.push({ x, y: gy(x, z) - 0.02, z, yaw, s });
+    }
+    if (lanternT.length) {
+      const lt = await Models.createInstanced('stone_lantern', { lod: 0, transforms: lanternT, castShadow: true, receiveShadow: true, name: 'stone_lanterns' });
+      group.add(lt.group);
+    }
+    stats.pots = potT.length; stats.mossRocks = mrT.length; stats.looseStones = loose.length; stats.lanterns = lanternT.length;
+  } catch (e) { console.warn('[grounds] R4 scanned props unavailable', e && e.message); }
 
   return {
     group,

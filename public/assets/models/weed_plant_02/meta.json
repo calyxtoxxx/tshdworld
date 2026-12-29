@@ -1,0 +1,49 @@
+{
+  "slot": "weed_plant_02",
+  "polyhaven_id": "weed_plant_02",
+  "name": "Weed Plant 02",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/weed_plant_02",
+  "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+  ],
+  "source_polycount": 17062,
+  "dimensions_mm": [
+    2125.253051519394,
+    290.9194082021713,
+    75.0729264691472
+  ],
+  "gltf": "weed_plant_02.gltf",
+  "downloaded_bytes": 2039331,
+  "attribution": null,
+  "source_triangles": 11116,
+  "bounds": {
+    "min": [
+      -0.08561167120933533,
+      -0.00856288243085146,
+      -0.11112131178379059
+    ],
+    "max": [
+      0.13378866016864777,
+      0.06651004403829575,
+      0.17979809641838074
+    ]
+  },
+  "lods": [
+    {
+      "file": "weed_plant_02_lod0.glb",
+      "triangles": 11116,
+      "bytes": 362232,
+      "ratio": 1
+    },
+    {
+      "file": "weed_plant_02_lod1.glb",
+      "triangles": 4196,
+      "bytes": 294700,
+      "ratio": 0.3775
+    }
+  ],
+  "envIntensity": 0.45
+}

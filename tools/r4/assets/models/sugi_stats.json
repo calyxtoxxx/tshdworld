@@ -1,0 +1,31 @@
+{
+  "species": "sugi",
+  "seed": 0,
+  "lods": [
+    {
+      "lod": 0,
+      "bark_tris": 15132,
+      "leaf_tris": 112846,
+      "leaves": 112846,
+      "verts_bark": 11764,
+      "verts_leaf": 338538
+    },
+    {
+      "lod": 1,
+      "bark_tris": 10896,
+      "leaf_tris": 24156,
+      "leaves": 24156,
+      "verts_bark": 8974,
+      "verts_leaf": 72468
+    },
+    {
+      "lod": 2,
+      "bark_tris": 3944,
+      "leaf_tris": 14022,
+      "leaves": 14022,
+      "verts_bark": 4396,
+      "verts_leaf": 42066
+    }
+  ],
+  "elapsed_s": 3.3
+}

@@ -273,6 +273,23 @@ const TREE_SLOTS = {
     height: 0.98, sway: 0.065, flutter: 0.055, backlight: 0.42, leafTint: [0.84, 0.95, 0.70],
     roles: { pine_sapling_small_twig: 'leaf', pine_sapling_small_bark: 'trunk' },
   },
+  // --- R4 Blender-built native Japanese trees (real 3D leaf / needle geometry, no alpha cards) ---
+  tree_keyaki: {
+    barkTint: [0.82, 0.82, 0.78], height: 8.03, sway: 0.082, flutter: 0.050, backlight: 0.42, leafTint: [1.0, 1.0, 0.97],
+    roles: { keyaki_leaf: 'leaf', keyaki_bark: 'trunk' },
+  },
+  tree_sakura: {
+    barkTint: [0.86, 0.83, 0.80], height: 4.47, sway: 0.075, flutter: 0.056, backlight: 0.44, leafTint: [0.99, 1.0, 0.94],
+    roles: { sakura_leaf: 'leaf', sakura_bark: 'trunk' },
+  },
+  tree_sugi: {
+    barkTint: [0.88, 0.84, 0.80], height: 16.77, sway: 0.052, flutter: 0.030, wave: 0.26, backlight: 0.20, leafTint: [0.90, 1.0, 0.94],
+    roles: { sugi_leaf: 'leaf', sugi_bark: 'trunk' },
+  },
+  tree_akamatsu: {
+    barkTint: [0.92, 0.88, 0.84], height: 6.65, sway: 0.060, flutter: 0.040, backlight: 0.30, leafTint: [0.94, 1.0, 0.93],
+    roles: { akamatsu_leaf: 'leaf', akamatsu_bark: 'trunk' },
+  },
   // --- bamboo grove (Asia 3D Assets, CC BY 4.0): culms bend with the leaf canopy, leaves flutter ---
   bamboo_clump: {
     height: 8.41, sway: 0.085, flutter: 0.065, wave: 0.55, backlight: 0.36, leafTint: [0.74, 0.90, 0.56], cut: 0.36,
@@ -454,6 +471,9 @@ export async function createVegetation(scene) {
     ['tree_jacaranda', 0], ['tree_jacaranda', 1], ['tree_jacaranda', 2],
     ['tree_island_01', 0], ['tree_island_01', 1], ['tree_island_01', 2], ['tree_island_02', 0], ['tree_island_02', 1], ['tree_island_02', 2], ['tree_small_02', 1], ['tree_small_02', 2],
     ['tree_fir_01', 1], ['tree_fir_01', 2], ['tree_pine_sapling', 1], ['bamboo_clump', 0], ['bamboo_clump', 1],
+    // R4 Blender-built Japanese trees (multi-LOD)
+    ['tree_keyaki', 0], ['tree_keyaki', 1], ['tree_keyaki', 2],
+    ['tree_sakura', 1], ['tree_sakura', 2], ['tree_sugi', 2], ['tree_akamatsu', 1], ['tree_akamatsu', 2],
     ['grass_clump_set', 0], ['grass_clump_set', 2], ['grass_bermuda', 0], ['fern_set', 0], ['shrub_03', 0], ['nettle_plant', 0],
     ['rice_growing', 1], ['rice_growing', 2],
   ];
@@ -966,107 +986,100 @@ export async function createVegetation(scene) {
   // Trunks behind the left block wall (lat <= -4.2) for the big jacarandas; yaw ~PI puts the low limbs into the
   // garden and the dense crown over the road. LOD0 only for the two wall heroes; LOD1 for close companions; LOD2 elsewhere.
   const scannedTrees = [
-    // --- hero shade trees (left, behind the block wall; dense scanned crowns overhang road + garden) ---
-    { slot: 'tree_island_01', lod: 0, z: 8.6,   lat: -5.5,  s: 2.05, yaw: 1.1,  y: -0.04, copies: 1 },
-    { slot: 'tree_island_02', lod: 0, z: 30.25, lat: -5.65, s: 2.75, yaw: 3.5,  y: -0.04, copies: 1 },
+    // --- hero shade trees: Japanese zelkova (keyaki), Blender-built with real 3D leaf geometry (LOD0) ---
+    { slot: 'tree_keyaki', lod: 0, z: 8.6,   lat: -5.5,  s: 1.28, yaw: 1.1,  y: -0.04 },
+    { slot: 'tree_keyaki', lod: 0, z: 30.25, lat: -5.65, s: 1.38, yaw: 3.5,  y: -0.04 },
     // --- Field B far edge (lat 47..51, beyond the paddy) ---
-    { slot: 'tree_jacaranda', lod: 2, z: 29.2,  lat: 49.8,  s: 0.50, yaw: 0.40, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 21.6,  lat: 48.2,  s: 1.95, yaw: 5.6,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 36.2,  lat: 47.6,  s: 1.85, yaw: 2.4,  y: -0.04 },
+    { slot: 'tree_keyaki',  lod: 2, z: 29.2,  lat: 49.8,  s: 1.35, yaw: 0.40, y: -0.04 },
+    { slot: 'tree_sakura',  lod: 2, z: 21.6,  lat: 48.2,  s: 1.50, yaw: 5.6,  y: -0.04 },
+    { slot: 'tree_keyaki',  lod: 2, z: 36.2,  lat: 47.6,  s: 1.45, yaw: 2.4,  y: -0.04 },
     // --- behind House A (backdrop in the garden, keeps the facade / eave close-ups unobstructed) ---
-    { slot: 'tree_small_02',  lod: 1, z: 20.6,  lat: -19.0, s: 1.35, yaw: 2.5,  y: -0.04, copies: 1 },
-    { slot: 'tree_island_02', lod: 2, z: 14.8,  lat: -20.5, s: 1.70, yaw: 4.4,  y: -0.04, copies: 1 },
+    { slot: 'tree_sakura',  lod: 1, z: 20.6,  lat: -19.0, s: 1.25, yaw: 2.5,  y: -0.04 },
+    { slot: 'tree_keyaki',  lod: 2, z: 14.8,  lat: -20.5, s: 1.35, yaw: 4.4,  y: -0.04 },
     // --- gap between House A and B (z 2..13, lat -10..-30) ---
-    { slot: 'tree_island_01', lod: 1, z: 9.6,   lat: -10.8, s: 1.80, yaw: 1.2,  y: -0.04, copies: 1 },
-    { slot: 'tree_island_01', lod: 2, z: 3.0,   lat: -13.8, s: 1.95, yaw: 0.6,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 6.6,   lat: -15.6, s: 1.72, yaw: 4.1,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 1, z: 9.6,   lat: -10.8, s: 1.25, yaw: 1.2,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 3.0,   lat: -13.8, s: 1.35, yaw: 0.6,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 2, z: 6.6,   lat: -15.6, s: 1.20, yaw: 4.1,  y: -0.04 },
     // --- garden around House B / House C ---
-    { slot: 'tree_island_01', lod: 1, z: -21.2, lat: -12.8, s: 1.85, yaw: 2.1,  y: -0.04, copies: 1 },
-    { slot: 'tree_island_02', lod: 2, z: -18.9, lat: -5.95, s: 1.62, yaw: 0.8,  y: -0.04, copies: 1 },
-    { slot: 'tree_small_02',  lod: 2, z: -24.0, lat: -8.0,  s: 1.45, yaw: 5.0,  y: -0.04, copies: 1 },
-    { slot: 'tree_island_02', lod: 2, z: -30.1, lat: -6.0,  s: 1.60, yaw: 3.0,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: -47.6, lat: -13.4, s: 1.90, yaw: 1.3,  y: -0.04 },
-    // mid-distance jacaranda in the left garden belt (feathery second canopy texture), densified with a leaf copy
-    { slot: 'tree_jacaranda', lod: 2, z: -53.6, lat: -15.8, s: 0.82, yaw: 3.6,  y: -0.04, copies: 1 },
-    { slot: 'tree_island_01', lod: 2, z: -59.2, lat: -8.8,  s: 1.95, yaw: 1.9,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 1, z: -21.2, lat: -12.8, s: 1.15, yaw: 2.1,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 1, z: -18.9, lat: -5.95, s: 1.35, yaw: 0.8,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 1, z: -24.0, lat: -8.0,  s: 1.00, yaw: 5.0,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 1, z: -30.4, lat: -14.6, s: 1.12, yaw: 3.0,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: -47.6, lat: -13.4, s: 1.55, yaw: 1.3,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -53.6, lat: -15.8, s: 1.60, yaw: 3.6,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: -59.2, lat: -8.8,  s: 1.65, yaw: 1.9,  y: -0.04 },
     // --- right strip behind the low wall (lat 3.8..5.6, clear of paddy) ---
-    { slot: 'tree_small_02',  lod: 2, z: 19.6,  lat: 4.72,  s: 1.04, yaw: 0.5,  y: -0.04 },
-    { slot: 'tree_small_02',  lod: 2, z: 24.6,  lat: 5.20,  s: 0.96, yaw: 3.8,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 28.9,  lat: 4.76,  s: 1.22, yaw: 5.1,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 19.6,  lat: 4.72,  s: 0.85, yaw: 0.5,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 2, z: 24.6,  lat: 5.20,  s: 0.82, yaw: 3.8,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 28.9,  lat: 4.76,  s: 0.90, yaw: 5.1,  y: -0.04 },
     // --- right beyond the low wall / along Field A (lat 5.2..6.0) ---
-    { slot: 'tree_island_01', lod: 2, z: 41.2,  lat: 6.50,  s: 1.68, yaw: 2.9,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -49.8, lat: 5.45,  s: 1.55, yaw: 0.9,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: 41.2,  lat: 6.50,  s: 1.35, yaw: 2.9,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -49.8, lat: 5.45,  s: 1.35, yaw: 0.9,  y: -0.04 },
     // --- south approach wall behind the viewer start (z 39..47; closes the corridor when looking back) ---
-    { slot: 'tree_island_02', lod: 1, z: 41.6, lat: -2.3,  s: 1.72, yaw: 1.9,  y: -0.04, copies: 1 },
-    { slot: 'tree_island_01', lod: 1, z: 44.4, lat: 2.7,   s: 1.92, yaw: 4.2,  y: -0.04, copies: 1 },
-    { slot: 'tree_small_02',  lod: 2, z: 39.4, lat: -6.0,  s: 1.25, yaw: 0.5,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 42.6, lat: 7.6,   s: 1.55, yaw: 3.0,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 46.4, lat: -7.6,  s: 1.90, yaw: 2.2,  y: -0.04 },
-    { slot: 'tree_small_02',  lod: 2, z: 38.9, lat: 2.2,   s: 1.32, yaw: 4.0,  y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 47.2, lat: 3.6,   s: 1.75, yaw: 2.7,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 1, z: 41.6, lat: -2.3,  s: 1.20, yaw: 1.9,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 1, z: 44.4, lat: 2.7,   s: 1.50, yaw: 4.2,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 2, z: 39.4, lat: -6.0,  s: 0.85, yaw: 0.5,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: 42.6, lat: 7.6,   s: 1.35, yaw: 3.0,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: 46.4, lat: -7.6,  s: 1.50, yaw: 2.2,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 38.9, lat: 2.2,   s: 1.00, yaw: 4.0,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: 47.2, lat: 3.6,   s: 1.40, yaw: 2.7,  y: -0.04 },
     // --- garden backdrop behind House A (fills the lawn / horizon seen over the wall) ---
-    { slot: 'tree_island_01', lod: 2, z: 27.5, lat: -25.5, s: 2.00, yaw: 0.7,  y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 20.0, lat: -27.0, s: 1.90, yaw: 2.9,  y: -0.04 },
-
+    { slot: 'tree_keyaki',   lod: 2, z: 27.5, lat: -25.5, s: 1.55, yaw: 0.7,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 20.0, lat: -27.0, s: 1.70, yaw: 2.9,  y: -0.04 },
     // ===== NATIVE JAPANESE SPECIES =============================================
-    // --- Japanese cedar / sugi sentinels (tree_fir_01 split: fir_a 18.8 m, fir_b 14.0 m, fir_c 14.5 m unscaled) ---
-    // left belt behind House A: spire rising above the garden broadleaves
+    // --- Japanese cedar / sugi sentinels (Poly Haven fir kept for the tall background spires) ---
     { slot: 'fir_a', lod: 1, z: 24.6,  lat: -22.4, s: 0.78, yaw: 0.6,  y: 0 },
-    // behind House C (roof + garden) and along the left belt edge (z -33..-47)
     { slot: 'fir_b', lod: 1, z: -35.6, lat: -20.8, s: 0.94, yaw: 2.2,  y: 0 },
     { slot: 'fir_a', lod: 1, z: -40.2, lat: -23.6, s: 0.80, yaw: 4.0,  y: 0 },
     { slot: 'fir_c', lod: 1, z: -46.6, lat: -20.4, s: 0.95, yaw: 1.1,  y: 0 },
-    // shrine-side backdrop (tall cedar at the end of the shrine gap, behind the bamboo)
     { slot: 'fir_a', lod: 1, z: -26.2, lat: -26.4, s: 0.86, yaw: 5.0,  y: 0 },
-    // far-end vista tree line closing the road bend
     { slot: 'fir_a', lod: 1, z: -62.6, lat: -7.8,  s: 0.90, yaw: 0.3,  y: 0 },
     { slot: 'fir_b', lod: 1, z: -66.2, lat: 5.4,   s: 0.95, yaw: 1.8,  y: 0 },
     { slot: 'fir_c', lod: 1, z: -70.4, lat: -5.4,  s: 0.95, yaw: 4.5,  y: 0 },
-    // far right beyond the paddies (breaks the rounded broadleaf belt horizon)
     { slot: 'fir_a', lod: 2, z: 30.6,  lat: 49.4,  s: 0.90, yaw: 1.2,  y: 0 },
     { slot: 'fir_b', lod: 2, z: -19.8, lat: 53.0,  s: 0.95, yaw: 3.9,  y: 0 },
-    // --- Japanese red pine accents (tree_pine_sapling 0.98-1.30 m; scaled 3.9-4.2x -> 4.1-5.1 m) ---
-    { slot: 'pine_a', lod: 1, z: 4.4,   lat: -12.3, s: 3.9, yaw: 1.2,  y: 0 },   // gap garden pair
-    { slot: 'pine_b', lod: 1, z: 5.7,   lat: -13.9, s: 4.0, yaw: 4.0,  y: 0 },
-    { slot: 'pine_a', lod: 1, z: 26.4,  lat: 5.35,  s: 3.9, yaw: 2.6,  y: 0 },   // right strip behind the low wall
-    { slot: 'pine_b', lod: 1, z: -31.2, lat: -10.8, s: 4.1, yaw: 0.5,  y: 0 },   // House C / bamboo garden
+    // --- Japanese red pine accents: R4 Blender-built akamatsu (layered needle pads) ---
+    { slot: 'tree_akamatsu', lod: 1, z: 4.4,   lat: -12.3, s: 0.95, yaw: 1.2,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 1, z: 5.7,   lat: -13.9, s: 0.88, yaw: 4.0,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 1, z: 26.4,  lat: 5.35,  s: 0.82, yaw: 2.6,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 1, z: -31.2, lat: -10.8, s: 0.92, yaw: 0.5,  y: -0.04 },
     // --- bamboo grove (left garden behind House B / toward the shrine gap) ---
     { slot: 'bamboo_clump', lod: 1, z: -19.9, lat: -14.6, s: 0.96, yaw: 0.4, y: 0 },
     { slot: 'bamboo_clump', lod: 0, z: -20.4, lat: -19.3, s: 1.02, yaw: 2.3, y: 0 },
     { slot: 'bamboo_clump', lod: 1, z: -29.0, lat: -12.8, s: 0.86, yaw: 5.4, y: 0 },
-    // ===== REV3: background belt in front of the card tree line (hides the flat horizon, adds age/species overlap) =====
-    { slot: 'tree_island_01', lod: 2, z: -50.5, lat: -24.5, s: 1.90, yaw: 0.9, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -40.0, lat: -28.5, s: 1.85, yaw: 2.4, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: -33.5, lat: -30.5, s: 2.10, yaw: 4.1, y: -0.04 },
-    { slot: 'tree_jacaranda',   lod: 2, z: -24.0, lat: -31.0, s: 0.55, yaw: 1.3, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -12.0, lat: -26.5, s: 1.90, yaw: 5.0, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: -3.0,  lat: -28.0, s: 2.00, yaw: 3.3, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 16.0,  lat: -26.0, s: 1.85, yaw: 1.7, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 29.0,  lat: -30.0, s: 2.05, yaw: 0.4, y: -0.04 },
-    { slot: 'tree_jacaranda',   lod: 2, z: -62.0, lat: -22.0, s: 0.48, yaw: 4.6, y: -0.04 },
+    // ===== R4 background belt in front of the card tree line (replaces the R3 island/jacaranda fillers) =====
+    { slot: 'tree_keyaki',   lod: 2, z: -50.5, lat: -24.5, s: 1.55, yaw: 0.9,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -40.0, lat: -28.5, s: 1.50, yaw: 2.4,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: -33.5, lat: -30.5, s: 1.70, yaw: 4.1,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 2, z: -24.0, lat: -31.0, s: 0.95, yaw: 1.3,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -12.0, lat: -26.5, s: 1.55, yaw: 5.0,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: -3.0,  lat: -28.0, s: 1.60, yaw: 3.3,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 16.0,  lat: -26.0, s: 1.50, yaw: 1.7,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: 29.0,  lat: -30.0, s: 1.65, yaw: 0.4,  y: -0.04 },
+    { slot: 'tree_sugi',     lod: 2, z: -62.0, lat: -22.0, s: 0.80, yaw: 4.6,  y: 0 },
     // young saplings for age structure in the yards
-    { slot: 'tree_small_02', lod: 2, z: -43.5, lat: -19.5, s: 0.72, yaw: 1.0, y: -0.04 },
-    { slot: 'tree_small_02', lod: 2, z: -35.0, lat: -20.0, s: 0.85, yaw: 3.4, y: -0.04 },
-    { slot: 'tree_small_02', lod: 2, z: -8.5,  lat: -20.5, s: 0.78, yaw: 5.0, y: -0.04 },
-    { slot: 'tree_small_02', lod: 2, z: 23.0,  lat: -17.2, s: 0.80, yaw: 2.2, y: -0.04 },
-    { slot: 'tree_small_02', lod: 2, z: 7.5,   lat: -18.5, s: 0.90, yaw: 0.7, y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -43.5, lat: -19.5, s: 0.65, yaw: 1.0,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -35.0, lat: -20.0, s: 0.72, yaw: 3.4,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 2, z: -8.5,  lat: -20.5, s: 0.55, yaw: 5.0,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 23.0,  lat: -17.2, s: 0.70, yaw: 2.2,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 7.5,   lat: -18.5, s: 0.75, yaw: 0.7,  y: -0.04 },
     // west / north-west backdrop behind House C garden (closes the pale horizon seen over the garden)
-    { slot: 'tree_island_01', lod: 2, z: -44.5, lat: -22.5, s: 2.00, yaw: 1.6, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -49.5, lat: -19.0, s: 1.90, yaw: 3.9, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: -40.5, lat: -26.5, s: 2.15, yaw: 0.3, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -35.0, lat: -25.0, s: 1.85, yaw: 5.1, y: -0.04 },
-    { slot: 'tree_jacaranda',   lod: 2, z: -51.5, lat: -25.5, s: 0.50, yaw: 2.2, y: -0.04 },
-    // wider left backdrop belts (south of House A, mid garden, north-west behind House C) to bury the far pale horizon
-    { slot: 'tree_island_01', lod: 2, z: 27.8,  lat: -23.5, s: 2.00, yaw: 1.9, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 33.0,  lat: -21.0, s: 1.85, yaw: 4.3, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 36.5,  lat: -26.5, s: 2.05, yaw: 2.8, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 30.5,  lat: -31.0, s: 1.90, yaw: 0.9, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: 11.5,  lat: -22.5, s: 1.90, yaw: 3.1, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: 15.0,  lat: -27.5, s: 2.05, yaw: 1.2, y: -0.04 },
-    { slot: 'tree_jacaranda',   lod: 2, z: 6.5,   lat: -26.5, s: 0.50, yaw: 5.3, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -47.5, lat: -27.0, s: 1.95, yaw: 2.6, y: -0.04 },
-    { slot: 'tree_island_01', lod: 2, z: -54.0, lat: -21.0, s: 2.00, yaw: 4.9, y: -0.04 },
-    { slot: 'tree_island_02', lod: 2, z: -58.5, lat: -25.0, s: 1.90, yaw: 0.5, y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: -44.5, lat: -22.5, s: 1.60, yaw: 1.6,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -49.5, lat: -19.0, s: 1.50, yaw: 3.9,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: -40.5, lat: -26.5, s: 1.70, yaw: 0.3,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -35.0, lat: -25.0, s: 1.50, yaw: 5.1,  y: -0.04 },
+    { slot: 'tree_sugi',     lod: 2, z: -51.5, lat: -25.5, s: 0.82, yaw: 2.2,  y: 0 },
+    // wider left backdrop belts (south of House A, mid garden, north-west behind House C)
+    { slot: 'tree_keyaki',   lod: 2, z: 27.8,  lat: -23.5, s: 1.60, yaw: 1.9,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 33.0,  lat: -21.0, s: 1.45, yaw: 4.3,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: 36.5,  lat: -26.5, s: 1.65, yaw: 2.8,  y: -0.04 },
+    { slot: 'tree_sugi',     lod: 2, z: 30.5,  lat: -31.0, s: 0.85, yaw: 0.9,  y: 0 },
+    { slot: 'tree_sakura',   lod: 2, z: 11.5,  lat: -22.5, s: 1.50, yaw: 3.1,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: 15.0,  lat: -27.5, s: 1.65, yaw: 1.2,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 2, z: 6.5,   lat: -26.5, s: 0.95, yaw: 5.3,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -47.5, lat: -27.0, s: 1.55, yaw: 2.6,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 2, z: -54.0, lat: -21.0, s: 1.60, yaw: 4.9,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: -58.5, lat: -25.0, s: 1.50, yaw: 0.5,  y: -0.04 },
     { slot: 'fir_b', lod: 1, z: -52.5, lat: -29.5, s: 0.92, yaw: 1.4, y: 0 },
     { slot: 'fir_a', lod: 1, z: 31.5,  lat: -28.5, s: 0.86, yaw: 3.3, y: 0 },
   ];
@@ -1731,6 +1744,7 @@ export async function createVegetation(scene) {
       mat.side = THREE.DoubleSide;
       mat.roughness = 0.94;
       mat.envMapIntensity = 0.32;
+      if (cfg.barkTint) mat.color.setRGB(cfg.barkTint[0], cfg.barkTint[1], cfg.barkTint[2]);
       attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter * (role === 'branch' ? 0.2 : 0.06), wave: cfg.wave || 0, backlight: 0 });
     }
     mat.needsUpdate = true;

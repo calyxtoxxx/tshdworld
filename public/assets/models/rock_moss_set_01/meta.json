@@ -1,0 +1,48 @@
+{
+  "slot": "rock_moss_set_01",
+  "polyhaven_id": "rock_moss_set_01",
+  "name": "Rock Moss Set 01",
+  "texture_res": "1k",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rock_moss_set_01",
+  "authors": [
+    "Kless Gyzen"
+  ],
+  "source_polycount": 63127,
+  "dimensions_mm": [
+    8004.603862762451,
+    6948.764801025391,
+    1768.319845199585
+  ],
+  "gltf": "rock_moss_set_01.gltf",
+  "downloaded_bytes": 1927078,
+  "attribution": null,
+  "source_triangles": 63127,
+  "bounds": {
+    "min": [
+      -1.2730549573898315,
+      -0.6609705686569214,
+      -1.701040267944336
+    ],
+    "max": [
+      1.3823258876800537,
+      1.1073492765426636,
+      1.6677640676498413
+    ]
+  },
+  "lods": [
+    {
+      "file": "rock_moss_set_01_lod0.glb",
+      "triangles": 35994,
+      "bytes": 602808,
+      "ratio": 0.5702
+    },
+    {
+      "file": "rock_moss_set_01_lod1.glb",
+      "triangles": 8992,
+      "bytes": 374116,
+      "ratio": 0.1424
+    }
+  ],
+  "envIntensity": 0.45
+}
