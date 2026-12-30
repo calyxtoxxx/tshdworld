@@ -6,6 +6,7 @@ import { setMaxAnisotropy } from './core/textures.js';
 import { Materials } from './library/materials.js';
 import { Models } from './library/models.js';
 import { createSky } from './core/sky.js';
+import { createHouseCGlassProbe } from './core/reflections.js';
 import { createPostFX } from './core/postfx.js';
 import { createTerrain } from './world/terrain.js';
 import { createYardGround } from './world/yard.js';
@@ -36,7 +37,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // state
 // ---------------------------------------------------------------------------
 let state = 'loading'; // loading | title | playing | paused | memEnter | memory | memExit | pausedReturn
-let renderer, scene, camera, sky, terrain, yard, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio;
+let renderer, scene, camera, sky, terrain, yard, buildings, props, vegetation, grounds, reflections, bike, memory, controller, postfx, audio;
 let colliders = [];
 let interactables = [];
 let currentInteractable = null;
@@ -133,7 +134,10 @@ async function boot() {
   placeTitleCamera(0);
 
   const stages = [
-    ['Warming the afternoon light', () => { sky = createSky(scene, renderer); }],
+    ['Warming the afternoon light', async () => {
+      sky = createSky(scene, renderer);
+      await sky.loadHDRI();
+    }],
     ['Laying the road and paddies', async () => {
       terrain = createTerrain(scene);
       // R4: displaced, multi-layer PBR splat ground over the house-side yards (replaces flat decal blobs)
@@ -150,6 +154,9 @@ async function boot() {
     }],
     ['Growing the summer', async () => { vegetation = await createVegetation(scene); }],
     ['Dressing the yards and gardens', async () => { grounds = await createGrounds(scene); }],
+    ['Resolving House C reflections', () => {
+      try { reflections = createHouseCGlassProbe({ scene, renderer, buildings }); } catch (e) { console.warn('[reflections] House C glass probe unavailable', e); }
+    }],
     ['Threading the memory', () => { memory = createBicycleMemory({ scene, camera, audio: null }); }],
     ['Tuning the silence', () => { audio = new Soundscape(); }],
   ];
@@ -633,7 +640,7 @@ window.__TSHD__ = {
     };
   },
   get camera() { return camera; },
-  get modules() { return { sky, terrain, yard, buildings, props, vegetation, grounds, bike, memory, controller, postfx, audio }; },
+  get modules() { return { sky, terrain, yard, buildings, props, vegetation, grounds, reflections, bike, memory, controller, postfx, audio }; },
   setFade(opacity, color) { dom.fade.style.transitionDuration = '0ms'; if (color) dom.fade.style.background = color; dom.fade.style.opacity = String(opacity); },
   get library() { return { materials: Materials, models: Models }; },
   gpuProfile(on = true) { gpu.active = !!on; gpu.samples.length = 0; return gpu.supported; },

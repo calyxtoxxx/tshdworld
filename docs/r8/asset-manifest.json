@@ -1,0 +1,93 @@
+{
+  "project": "TSHDWORLD",
+  "revision": "R8",
+  "generated_on": "2026-12-30",
+  "branch": "r4-hyperrealism",
+  "base_commit": "7891b9938e1cdfa29d2fe5ab9afa9e8e47a33db6",
+  "assets": [
+    {
+      "name": "Poly Haven Kloofendal 48d Partly Cloudy (Pure Sky) 2K HDRI",
+      "repo_path": "public/assets/r8/sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
+      "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "authors": [
+        "Greg Zaal (original)",
+        "Jarod Guest (sky edits)"
+      ],
+      "license": "CC0-1.0",
+      "intended_use": "Real HDR sky background and PBR environment lighting/reflections for present-day Scene 01; memory sequence falls back to procedural golden-hour sky.",
+      "condition": "Downloaded 2048x1024 half-float .hdr (5,451,493 bytes) and inspected via runtime experiments docs/r8/experiments/hdri and hdri_tuned. Brightest-pixel direction computed and used to align present sunDir; outliers/limits noted in docs/r8/REPORT.md.",
+      "action": "retain; may be tone/atmosphere tuned further",
+      "integration_status": "integrated via src/core/sky.js loadHDRI and environment preset",
+      "evidence": [
+        "src/core/sky.js",
+        "src/library/environment.js",
+        "docs/r8/REPORT.md",
+        "docs/r8/final/yardC_wide.png",
+        "docs/r8/final/houseC_facade.png"
+      ]
+    },
+    {
+      "name": "R8 present HDRI sky/IBL + sun alignment",
+      "repo_path": "src/core/sky.js",
+      "source": "project-generated rendering code + Poly Haven CC0 HDRI",
+      "intended_use": "Loads real HDR sky, samples it in the sky shader for present daylight, blends to procedural memory sky, uses PMREM HDRI for present environment and aligns directional light with measured HDRI sun.",
+      "condition": "Integrated and captured; sky/cloud structure and environment response visibly differ from R7; memory fallback validated by tools/r8_memory_check.mjs and docs/r8/final/memory_golden_hour.png.",
+      "license": "project-generated code; HDRI CC0-1.0",
+      "action": "retain; next add/test deeper GI/contact occlusion",
+      "integration_status": "integrated",
+      "evidence": [
+        "src/core/sky.js",
+        "docs/r8/REPORT.md",
+        "docs/r8/final/memory_golden_hour.png",
+        "docs/r8/performance.json"
+      ]
+    },
+    {
+      "name": "R8 House C local glass reflection probe",
+      "repo_path": "src/core/reflections.js",
+      "source": "project-generated Three.js CubeCamera + PMREM probe",
+      "intended_use": "Captures House C surroundings once after scene construction and assigns a local prefiltered reflection environment to House C clear/frosted glass materials only.",
+      "condition": "Integrated after grounds stage in src/main.js; tested in docs/r8/experiments/probe and glass_tune; glass now darker and locally reflective; one-time capture, no per-frame extra pass. Static probe, not SSR.",
+      "license": "project-generated code",
+      "action": "retain; static probe limits noted",
+      "integration_status": "integrated",
+      "evidence": [
+        "src/core/reflections.js",
+        "src/main.js",
+        "docs/r8/experiments/probe/hdri_probe_yardC_ground.png",
+        "docs/r8/final/yardC_ground.png"
+      ]
+    },
+    {
+      "name": "R8 SMAA anti-aliasing pass",
+      "repo_path": "src/core/postfx.js",
+      "source": "Three.js addons/postprocessing/SMAAPass",
+      "intended_use": "Linear-light SMAA before OutputPass to reduce foliage and edge aliasing while retaining existing 4x MSAA, ACES, bloom and grade chain.",
+      "condition": "Tested docs/r8/experiments/post/*smaa*; retained after review. Subtle edge cleanup; no console issues.",
+      "license": "Three.js MIT; project-generated integration",
+      "action": "retain",
+      "integration_status": "integrated",
+      "evidence": [
+        "src/core/postfx.js",
+        "docs/r8/experiments/post/smaa_houseC_facade.png",
+        "docs/r8/final/houseC_facade.png"
+      ]
+    },
+    {
+      "name": "R8 experiment/reference evidence and comparison sheets",
+      "repo_path": "docs/r8/experiments/README.md",
+      "source": "project runtime captures (Playwright/Chromium) and Poly Haven HDRI metadata",
+      "intended_use": "Document controlled experiments A-G, rejects/retains, HDRI alignment, memory fallback and R7-to-R8 comparisons.",
+      "condition": "All listed images were generated from the running application at 1600x900 present preset; raw captures have post disabled. Intermediate experiment cameras/params are documented; exploratory HDRI rotation was corrected in final production.",
+      "license": "Project-generated evidence; Poly Haven CC0 HDRI referenced",
+      "action": "retain as evidence",
+      "integration_status": "documentation only",
+      "evidence": [
+        "docs/r8/experiments/README.md",
+        "docs/r8/compare/houseC_r7_vs_r8.png",
+        "docs/r8/compare/keyaki_woodland_r7_vs_r8.png",
+        "docs/r8/performance.json"
+      ]
+    }
+  ]
+}

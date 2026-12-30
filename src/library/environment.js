@@ -7,14 +7,18 @@ export const LIGHTING_PRESETS = {
   // Scene 01 — present day. R4 selected candidate A (soft late-morning summer daylight) with slightly raised
   // cloud cover and a softer 5.0 shadow radius; see docs/r4/05-lighting.md for the A/B/C study.
   present: {
-    sunDir: [-0.46, 0.79, 0.39], sunColor: [1.0, 0.95, 0.875],
+    // R8: aligned to the HDRI sun (brightest pixel direction after sky rotation -1.8419 rad; elevation 47.9 deg).
+    sunDir: [-0.5108, 0.742, 0.4336], sunColor: [1.0, 0.95, 0.875],
     zenith: [0.08, 0.215, 0.52], horizon: [0.51, 0.675, 0.855], haze: [0.69, 0.79, 0.895], ground: [0.34, 0.36, 0.29],
     // R7 photographic balance: stronger directional key / lower ambient fill, less haze and less post-processing.
     // Controlled against R6 with fixed cameras (docs/r7/experiments/look2): preserves readable shadow detail
     // while giving eaves, roof relief and ground contact real directional shape.
-    sunInt: 3.0, hemiInt: 0.78, envInt: 0.96, exposure: 1.02, cloudAmt: 0.32,
+    sunInt: 3.0, hemiInt: 0.78, envInt: 0.96, exposure: 1.0, cloudAmt: 0.32,
     fog: [0.67, 0.78, 0.885], fogDensity: 0.00215, hemiSky: 0xb7d1f0, hemiGround: 0x8d8a70,
     shadowRadius: 3.5, sunSoft: 1.0,
+    // R8: real HDR sky/IBL replaces the procedural sky in present daylight; these scale the procedurally-tuned
+    // preset down to the measured HDRI exposure so the image does not blow out. Memory still uses procedural sky.
+    hdri: { envScale: 0.52, hemiScale: 0.54 },
     post: { heat: 0.35, vignette: 0.14, grain: 0.008, bloom: 0.04, memory: 0.0 },
   },
   // Scene 01 — bicycle memory, late afternoon golden light (sun ~19 deg, from ahead-left)

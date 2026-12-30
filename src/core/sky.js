@@ -1,6 +1,10 @@
 // Sky dome, sun, atmosphere palettes (present afternoon / memory late-afternoon) and IBL.
 import * as THREE from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { roadX } from './layout.js';
+
+const BASE = () => (import.meta.env && import.meta.env.BASE_URL) || './';
+export const DEFAULT_HDRI = 'assets/r8/sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr';
 
 const SKY_VERT = /* glsl */`
 varying vec3 vDir;
@@ -22,6 +26,10 @@ uniform vec3 uGround;
 uniform float uTime;
 uniform float uMemory;
 uniform float uCloudAmt;
+uniform sampler2D uHdri;
+uniform float uHdriMix;
+uniform float uHdriRotation;
+uniform float uHdriIntensity;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float noise(vec2 p) {
@@ -76,6 +84,15 @@ void main() {
   }
   // below horizon: ground bounce colour
   col = mix(col, uGround, smoothstep(0.0, -0.12, h));
+  // R8: CC0 HDRI sky for present daylight, cross-fading back to procedural golden-hour sky for memory.
+  if (uHdriMix > 0.001) {
+    vec3 d = normalize(vDir);
+    float c = cos(uHdriRotation), s = sin(uHdriRotation);
+    vec3 rd = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z);
+    vec2 uv = vec2(atan(rd.z, rd.x) * 0.15915494309 + 0.5, asin(clamp(rd.y, -1.0, 1.0)) * 0.31830988618 + 0.5);
+    vec3 hdri = texture2D(uHdri, uv).rgb * uHdriIntensity;
+    col = mix(col, hdri, clamp(uHdriMix, 0.0, 1.0));
+  }
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -98,6 +115,10 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
     uTime: { value: 0 },
     uMemory: { value: 0 },
     uCloudAmt: { value: 0.55 },
+    uHdri: { value: null },
+    uHdriMix: { value: 0.0 },
+    uHdriRotation: { value: -1.8419 },
+    uHdriIntensity: { value: 0.75 },
   };
   const mat = new THREE.ShaderMaterial({
     vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms,
@@ -142,11 +163,41 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
   envSky.frustumCulled = false;
   envScene.add(envSky);
   let envRT = null;
+  let envHDRT = null;
+  let hdriTex = null;
+  const useHdriEnv = () => !!hdriTex && presentName === 'present' && targetBlend === 0;
   function refreshEnv() {
     const old = envRT;
     envRT = pmrem.fromScene(envScene, 0.02, 0.1, 50);
-    scene.environment = envRT.texture;
+    if (useHdriEnv()) {
+      if (!envHDRT) envHDRT = pmrem.fromEquirectangular(hdriTex);
+      scene.environment = envHDRT.texture;
+    } else {
+      scene.environment = envRT.texture;
+    }
     if (old) old.dispose();
+  }
+  async function loadHDRI(url = DEFAULT_HDRI, { rotation = -1.8419, backgroundIntensity = 0.75 } = {}) {
+    try {
+      const loader = new HDRLoader();
+      loader.setDataType(THREE.HalfFloatType);
+      const tex = await loader.loadAsync(BASE() + url);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.LinearSRGBColorSpace;
+      hdriTex = tex;
+      if (envHDRT) { envHDRT.dispose(); envHDRT = null; }
+      envHDRT = pmrem.fromEquirectangular(tex);
+      uniforms.uHdri.value = tex;
+      uniforms.uHdriRotation.value = rotation;
+      uniforms.uHdriIntensity.value = backgroundIntensity;
+      scene.environmentRotation.set(0, rotation, 0);
+      applyBlend(blend);
+      refreshEnv();
+      return true;
+    } catch (e) {
+      console.warn('[sky] HDRI sky unavailable, keeping procedural sky', e && e.message);
+      return false;
+    }
   }
 
   const cur = {
@@ -182,6 +233,8 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
     uniforms.uHaze.value.copy(cur.haze);
     uniforms.uGround.value.copy(cur.ground);
     uniforms.uMemory.value = m;
+    const hdriOn = !!hdriTex && presentName === 'present';
+    uniforms.uHdriMix.value = hdriOn ? Math.max(0, 1 - m) : 0;
     uniforms.uCloudAmt.value = lerp(a.cloudAmt, b.cloudAmt, m);
 
     sun.color.copy(cur.sunColor);
@@ -189,8 +242,11 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
     sun.position.copy(sunTarget.position).addScaledVector(cur.sunDir, 128);
     if (sun.shadow) sun.shadow.radius = lerp(a.shadowRadius ?? 4, b.shadowRadius ?? 4, m);
     hemi.color.copy(cur.hemiSky); hemi.groundColor.copy(cur.hemiGround);
-    hemi.intensity = lerp(a.hemiInt, b.hemiInt, m);
-    scene.environmentIntensity = lerp(a.envInt, b.envInt, m);
+    const hs = a.hdri || {};
+    const hemiScale = hdriOn ? lerp(hs.hemiScale ?? 1, 1, m) : 1;
+    const envScale = hdriOn ? lerp(hs.envScale ?? 1, 1, m) : 1;
+    hemi.intensity = lerp(a.hemiInt, b.hemiInt, m) * hemiScale;
+    scene.environmentIntensity = lerp(a.envInt, b.envInt, m) * envScale;
     renderer.toneMappingExposure = lerp(a.exposure, b.exposure, m);
     fog.color.copy(cur.fog);
     fog.density = lerp(a.fogDensity, b.fogDensity, m);
@@ -206,6 +262,7 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
 
   return {
     mesh, sun, hemi, fog, uniforms, sunDir: cur.sunDir,
+    loadHDRI, get hdriLoaded() { return !!hdriTex; },
     get post() { return cur.post; },
     get blend() { return blend; },
     setMemoryTarget(v) { presetB = LIGHTING_PRESETS.memory; targetBlend = v; },

@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 
 const GradeShader = {
   uniforms: {
@@ -94,13 +95,17 @@ export function createPostFX(renderer, scene, camera, { samples = 4 } = {}) {
   grade.uniforms.uAspect.value = window.innerWidth / window.innerHeight;
   composer.addPass(grade);
 
+  // R8: subpixel morphological anti-aliasing in linear light before the tone-map/output pass.
+  const smaa = new SMAAPass();
+  composer.addPass(smaa);
+
   const output = new OutputPass();
   composer.addPass(output);
 
   const baseBloom = 0.10;
 
   return {
-    composer, bloom, grade, renderPass,
+    composer, bloom, grade, smaa, renderPass,
     uniforms: grade.uniforms,
     render(time, dt, { memory = 0, flash = 0, heat = 1, post = null } = {}) {
       grade.uniforms.uTime.value = time;
