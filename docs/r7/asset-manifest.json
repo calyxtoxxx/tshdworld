@@ -1,0 +1,77 @@
+{
+  "project": "TSHDWORLD",
+  "revision": "R7",
+  "generated_on": "2026-12-30",
+  "branch": "r4-hyperrealism",
+  "base_commit": "d1e2093786c6a40f1b99f6108a13ef46b6eba84e",
+  "assets": [
+    {
+      "name": "House C recessed wall shell, real openings and dark interior lining",
+      "repo_path": "src/world/buildings.js",
+      "source": "project-generated procedural architecture geometry",
+      "intended_use": "Replace solid House C plaster block/overlay openings with four 0.18m wall panels with real cutouts, recessed door/windows and interior depth; retain House C roof/plinth/details.",
+      "condition": "Inspected in source and runtime captures docs/r7/experiments/recess and docs/r7/final. Real apertures and reveals visible; zero draw-call delta reported for helper pass; remaining glazing/curtain response still stylized.",
+      "license": "project-generated code; existing applied scanned materials remain CC0 as recorded in public/assets/textures/manifest.json",
+      "action": "retain; next improve reflection/glazing response",
+      "integration_status": "integrated Three.js House C builder",
+      "evidence": [
+        "src/world/buildings.js",
+        "docs/r7/experiments/recess/yardC_ground.png",
+        "docs/r7/final/yardC_from_wall.png",
+        "docs/r7/final/wall_window_close.png",
+        "docs/r7/REPORT.md"
+      ]
+    },
+    {
+      "name": "R7 present-day calibrated daylight/post preset",
+      "repo_path": "src/library/environment.js",
+      "source": "project-generated lighting preset; controlled R7 look tests",
+      "intended_use": "Set ACES present lighting balance, directional key/fill, haze density, shadow radius and reduced post effects for House C photographic look.",
+      "condition": "Controlled runtime comparisons in docs/r7/experiments/look and look2; final captures in docs/r7/final. Directional balance visibly improves depth; global environment still not photoreal.",
+      "license": "project-generated code",
+      "action": "retain; continue image-first tuning",
+      "integration_status": "integrated present preset (memory preset unchanged)",
+      "evidence": [
+        "src/library/environment.js",
+        "tools/r7_controlled_look.mjs",
+        "tools/r7_balanced_look.mjs",
+        "docs/r7/experiments/look2/balanced_b_leaves_yardC_wide.png",
+        "docs/r7/final/yardC_wide.png",
+        "docs/r7/performance.json"
+      ]
+    },
+    {
+      "name": "R7 scanned foliage value correction",
+      "repo_path": "src/world/vegetation.js",
+      "source": "project-generated material color/emissive calibration on existing scanned assets",
+      "intended_use": "Reduce over-bright yellow-green scanned tree/ground-cover response while keeping existing assets, texture maps and wind shaders.",
+      "condition": "Runtime captures show deeper less neon greens in R7 final vs R6 baseline; geometry still stylized and not photographic.",
+      "license": "existing source assets per public/assets/models/manifest.json; project-generated calibration code",
+      "action": "retain; botanical geometry remains open",
+      "integration_status": "integrated in vegetation material patch paths",
+      "evidence": [
+        "src/world/vegetation.js",
+        "docs/r7/compare/keyaki_woodland_r6_vs_r7.png",
+        "docs/r7/final/canopy_leaves.png",
+        "docs/r7/final/treeline.png"
+      ]
+    },
+    {
+      "name": "R7 photographic reference board and downloaded references",
+      "repo_path": "docs/r7/reference-board.md",
+      "source": "Wikimedia Commons real photographs: Kura eaves.JPG (Kenchikuben, CC BY-SA 3.0); farmhouse_tanaka.jpg (TANAKA Juuyoh, CC BY 2.0); farmhouse_ongeve.jpg (Bernie Ongewe, CC BY-SA 4.0); plus retained R4 references",
+      "intended_use": "Visual reference for light response, deep eave shadow, recessed openings, wood/plaster texture scale, foliage values and landscape depth.",
+      "condition": "Downloaded 1920px thumbnails and inspected at full resolution. None depicts House C exactly; architectural cues are cross-reference only.",
+      "license": "CC BY-SA 3.0 / CC BY 2.0 / CC BY-SA 4.0 as recorded in docs/r7/reference-board.md; retained R4 photos per docs/r4/references/sources.json",
+      "action": "retain as reference-only (not shipped in runtime)",
+      "integration_status": "reference documentation only",
+      "evidence": [
+        "docs/r7/reference-board.md",
+        "docs/r7/references/kura_eaves.jpg",
+        "docs/r7/references/farmhouse_tanaka.jpg",
+        "docs/r7/references/farmhouse_ongeve.jpg",
+        "docs/r4/references/satoyama.jpg"
+      ]
+    }
+  ]
+}

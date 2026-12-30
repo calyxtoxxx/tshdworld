@@ -1742,8 +1742,9 @@ export async function createVegetation(scene) {
       mat.side = THREE.DoubleSide;
       mat.roughness = 0.92;
       mat.envMapIntensity = 0.32;
+      // R7: pull summer foliage out of the luminous yellow-green range; tested on the House C wide/facade cameras.
       const lt = cfg.leafTint || [0.88, 1.0, 0.64];
-      mat.color.setRGB(lt[0], lt[1], lt[2]);
+      mat.color.setRGB(lt[0] * 0.80, lt[1] * 0.88, lt[2] * 0.78);
       mat.shadowSide = THREE.DoubleSide;
       attachScanWind(mat, { height: H, sway: cfg.sway, flutter: cfg.flutter, wave: cfg.wave || 0, backlight: cfg.backlight });
     } else {
@@ -1878,8 +1879,10 @@ export async function createVegetation(scene) {
     mat.metalness = 0.0;
     mat.roughness = 0.86;
     mat.envMapIntensity = 0.55;
+    // R7: keep ground cover from glowing in sun/shade; same restrained foliage correction as the tree leaves.
+    mat.color.setRGB(mat.color.r * 0.80, mat.color.g * 0.88, mat.color.b * 0.78);
     // gentle self-fill so scanned blades do not crush to black in gutter shade
-    if (mat.emissive) { mat.emissive.setHex(0x16200f); mat.emissiveIntensity = 0.32; }
+    if (mat.emissive) { mat.emissive.setHex(0x16200f); mat.emissiveIntensity = 0.23; }
     if (mat.map) { mat.map.colorSpace = THREE.SRGBColorSpace; mat.map.anisotropy = 8; mat.map.needsUpdate = true; }
     attachScanWind(mat, { height: cfg.height, sway: cfg.sway, flutter: cfg.flutter, wave: cfg.wave || 0, backlight: cfg.backlight });
     mat.needsUpdate = true;

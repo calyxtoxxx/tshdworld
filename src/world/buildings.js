@@ -1711,18 +1711,57 @@ function buildHouseBVeranda(bin, req) {
 // buildSlidingWindow windows, buildRainGutter along the road-side eave with downpipe.
 function buildHouseC(bin, req, mats, kits) {
   const W = 9, D = 7.5, hx = W / 2, hz = D / 2, PL = 0.4, topY = 3.05;
+  const T = 0.18, WH = topY - PL;   // plaster shell wall thickness + storey height
   const push = (g) => { kits.push(g); return g; };
-  // brushed-concrete plinth + sand/ochre plaster shell (same recipes as plasterSand / concrete)
+  // brushed-concrete plinth (solid, top at PL) + sand/ochre plaster shell (same recipes as plasterSand / concrete)
   push(buildPlasterWall({ width: W + 0.14, height: PL + 0.15, thickness: D + 0.14, material: mats.concrete, position: [0, -0.15, 0] }));
-  push(buildPlasterWall({ width: W, height: topY - PL, thickness: D, material: mats.plasterSand, position: [0, PL, 0] }));
+  // Four 0.18 m wall panels in place of the old solid plaster block. Outer faces stay at x = +/-hx, z = +/-hz;
+  // front/back panels run the full width, side panels fit between them. Openings are given in each panel's
+  // local space (x from panel centre, y from wall bottom); bottoms are world heights minus PL.
+  const frontOps = [
+    { x: -1.9, y: 0.00, w: 2.40, h: 2.00 },   // entrance door: world x -1.9, bottom 0.40 (plinth top) .. 2.40
+    { x: 1.35, y: 0.85, w: 1.50, h: 1.15 },   // front window A: world x 1.35, 1.25 .. 2.40
+    { x: 3.42, y: 0.85, w: 0.85, h: 1.15 },   // front window B (frosted/koshi): world x 3.42, 1.25 .. 2.40
+  ];
+  const backOps = [{ x: -1.5, y: 1.10, w: 1.2, h: 1.0 }];    // ry = PI: local x = -world x; bottom 1.50 .. 2.50
+  const eastOps = [{ x: 1.0, y: 0.90, w: 1.3, h: 1.05 }];    // ry = +PI/2: local x = -world z; bottom 1.30 .. 2.35
+  const westOps = [{ x: 0.5, y: 0.90, w: 1.2, h: 1.0 }];     // ry = -PI/2: local x = +world z; bottom 1.30 .. 2.30
+  push(buildPlasterWall({ width: W, height: WH, thickness: T, material: mats.plasterSand, openings: frontOps, position: [0, PL, hz - T / 2] }));
+  push(buildPlasterWall({ width: W, height: WH, thickness: T, material: mats.plasterSand, openings: backOps, position: [0, PL, -hz + T / 2], ry: PI }));
+  push(buildPlasterWall({ width: D - 2 * T, height: WH, thickness: T, material: mats.plasterSand, openings: eastOps, position: [hx - T / 2, PL, 0], ry: PI / 2 }));
+  push(buildPlasterWall({ width: D - 2 * T, height: WH, thickness: T, material: mats.plasterSand, openings: westOps, position: [-hx + T / 2, PL, 0], ry: -PI / 2 }));
+  // dark unlit interior room lining just inside the shell so glazing sees room depth (no props/glyphs)
+  {
+    const ix = hx - T - 0.006, iz = hz - T - 0.006, ih = WH - 0.012;
+    const bg = new THREE.BoxGeometry(ix * 2, ih, iz * 2);
+    const pos = bg.attributes.position, nor = bg.attributes.normal;
+    const col = new Float32Array(pos.count * 3);
+    const cFloor = new THREE.Color(0x15130f), cWall = new THREE.Color(0x0d0e0e), cCeil = new THREE.Color(0x070808), tmp = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const ny = nor.getY(i);
+      tmp.copy(ny < -0.5 ? cFloor : ny > 0.5 ? cCeil : cWall);
+      col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+    }
+    bg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const im = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false });
+    im.name = 'houseCInterior';
+    const room = new THREE.Group(); room.name = 'houseCInterior';
+    const mesh = new THREE.Mesh(bg, im); mesh.name = 'houseCInterior'; mesh.castShadow = false; mesh.receiveShadow = false;
+    room.add(mesh); room.position.set(0, (PL + topY) / 2, 0);
+    push(room);
+  }
   // timber corner posts + horizontal bands
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const p = gBox(0.12, topY - PL + 0.02, 0.12); p.translate(sx * (hx - 0.015), (topY + PL) / 2, sz * (hz - 0.015)); bin.add('woodPost', p);
   }
   for (const sz of [-1, 1]) {
     const b = gBox(W + 0.14, 0.11, 0.08); b.translate(0, topY - 0.10, sz * (hz + 0.025)); bin.add('woodDark', b);
-    const c = gBox(W + 0.1, 0.09, 0.06); c.translate(0, PL + 0.62, sz * (hz + 0.02)); bin.add('woodDark', c);
+    if (sz < 0) { const c = gBox(W + 0.1, 0.09, 0.06); c.translate(0, PL + 0.62, sz * (hz + 0.02)); bin.add('woodDark', c); }
   }
+  // front waist band: two segments stopping clear of the door opening (-3.14 / -0.66) instead of crossing the reveal
+  { const wy = PL + 0.62, wz = hz + 0.02;
+    const cl = gBox(1.41, 0.09, 0.06); cl.translate(-3.845, wy, wz); bin.add('woodDark', cl);
+    const cr = gBox(5.21, 0.09, 0.06); cr.translate(1.945, wy, wz); bin.add('woodDark', cr); }
   for (const sx of [-1, 1]) { const b = gBox(0.08, 0.11, D + 0.14); b.translate(sx * (hx + 0.025), topY - 0.10, 0); bin.add('woodDark', b); }
   // ---------- roof (kit kawara roof; materials from the Scene 01 library recipes)
   const roof = buildKawaraRoof({
@@ -1754,37 +1793,40 @@ function buildHouseC(bin, req, mats, kits) {
     downpipe: true, downpipeX: 4.2, downpipeRun: 0.40, downpipeHeight: Math.max(0.5, gutY - 0.07),
     position: [0, gutY, hz + 0.62 + 0.075],
   }));
-  // ---------- openings (kit sliding door + sliding windows on solid walls, with interior backing)
-  const WZ = hz + 0.075;
+  // ---------- openings (kit sliding door + windows recessed into the real wall apertures; no backing plane)
+  // Frame depth is 0.064 m in the kit; placing the group centre 0.047 m inside the outer face puts the frame
+  // nose 15 mm behind the plaster face and the sashes/curtains inside the 0.18 m reveal.
+  const FRZ = hz - 0.047, BRZ = -hz + 0.047, ERX = hx - 0.047, WLX = -hx + 0.047;
+  const C_CREAM = 0xcbc3b2, C_BEIGE = 0xb8ab91;   // slightly darker House C-only curtain tints
   push(buildSlidingDoor({
     width: 2.4, height: 2.0, panels: 3, frosted: false, frame: 'aluBronze', kickPanel: true,
-    curtain: true, curtainColor: 0xefe6d2, curtainWidth: 0.34,
-    curtain2: true, curtain2Color: 0xd9c9aa, curtain2Width: 0.24,
-    backingMaterial: mats.interiorDark, threshold: true, position: [-1.9, 0.40, WZ],
+    curtain: true, curtainColor: C_CREAM, curtainWidth: 0.34,
+    curtain2: true, curtain2Color: C_BEIGE, curtain2Width: 0.24,
+    backingMaterial: null, threshold: true, position: [-1.9, 0.40, FRZ],
   }));
   push(buildSlidingWindow({
-    width: 1.5, height: 1.15, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: 0xd9c9aa, curtainWidth: 0.62,
-    sill: true, backingMaterial: mats.interiorDark, position: [1.35, 1.25, WZ],
+    width: 1.5, height: 1.15, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: C_BEIGE, curtainWidth: 0.62,
+    sill: true, backingMaterial: null, position: [1.35, 1.25, FRZ],
   }));
   push(buildSlidingWindow({
     width: 0.85, height: 1.15, panes: 2, frame: 'aluBronze', frosted: true, curtain: false,
-    sill: true, backingMaterial: mats.interiorDark, position: [3.42, 1.25, WZ],
+    sill: true, backingMaterial: null, position: [3.42, 1.25, FRZ],
   }));
-  // timber lattice (koshi) over the frosted window
-  for (let i = 0; i < 6; i++) { const sl = gBox(0.032, 1.15, 0.035); sl.translate(3.05 + i * 0.15, 1.825, hz + 0.122); bin.add('woodPost', sl); }
-  for (const yy of [1.23, 2.42]) { const r = gBox(0.95, 0.05, 0.05); r.translate(3.42, yy, hz + 0.122); bin.add('woodDark', r); }
+  // timber lattice (koshi) over the frosted window: mounted on the wall face just proud of the recessed frame
+  for (let i = 0; i < 6; i++) { const sl = gBox(0.032, 1.15, 0.035); sl.translate(3.05 + i * 0.15, 1.825, hz + 0.021); bin.add('woodPost', sl); }
+  for (const yy of [1.23, 2.42]) { const r = gBox(0.95, 0.05, 0.05); r.translate(3.42, yy, hz + 0.025); bin.add('woodDark', r); }
   // side & back windows
   push(buildSlidingWindow({
-    width: 1.3, height: 1.05, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: 0xefe6d2, curtainWidth: 0.8,
-    sill: true, backingMaterial: mats.interiorDark, position: [hx + 0.075, 1.30, -1.0], ry: PI / 2,
+    width: 1.3, height: 1.05, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: C_CREAM, curtainWidth: 0.8,
+    sill: true, backingMaterial: null, position: [ERX, 1.30, -1.0], ry: PI / 2,
   }));
   push(buildSlidingWindow({
     width: 1.2, height: 1.0, panes: 2, frame: 'aluBronze', frosted: true, curtain: false,
-    sill: true, backingMaterial: mats.interiorDark, position: [-hx - 0.075, 1.30, 0.5], ry: -PI / 2,
+    sill: true, backingMaterial: null, position: [WLX, 1.30, 0.5], ry: -PI / 2,
   }));
   push(buildSlidingWindow({
-    width: 1.2, height: 1.0, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: 0xd9c9aa, curtainWidth: 0.75,
-    sill: true, backingMaterial: mats.interiorDark, position: [1.5, 1.50, -hz - 0.075], ry: PI,
+    width: 1.2, height: 1.0, panes: 2, frame: 'aluBronze', curtain: true, curtainColor: C_BEIGE, curtainWidth: 0.75,
+    sill: true, backingMaterial: null, position: [1.5, 1.50, BRZ], ry: PI,
   }));
   // ---------- entrance steps (two concrete treads), AC, broom, pots, nameplate, meter box
   { const low = gBox(3.0, 0.28, 0.62); low.translate(-1.9, 0.0, hz + 0.38); bin.add('concreteCap', low);
@@ -1801,7 +1843,7 @@ function buildHouseC(bin, req, mats, kits) {
     const mf = new THREE.PlaneGeometry(0.25, 0.35); mf.translate(-4.02, 2.38, hz + 0.112); bin.add('meterFace', mf);
     const mp = gCyl(0.02, 0.02, 0.42, 6, 1, 1); mp.translate(-3.86, 2.72, hz + 0.03); bin.add('gutter', mp); }
   // stains, moss along the plinth base, vent caps
-  addDecal(bin, 'stain', 4.05, 1.7, hz + 0.012, 0.5, 1.9, 0);
+  addDecal(bin, 'stain', 4.165, 1.7, hz + 0.012, 0.40, 1.9, 0);
   addDecal(bin, 'stain', hx + 0.012, 1.5, 3.1, 0.45, 1.6, PI / 2);
   addDecal(bin, 'moss', -4.10, 0.20, hz + 0.076, 0.75, 0.32, 0);
   addDecal(bin, 'moss', 1.35, 0.21, hz + 0.076, 1.8, 0.34, 0);

@@ -9,10 +9,13 @@ export const LIGHTING_PRESETS = {
   present: {
     sunDir: [-0.46, 0.79, 0.39], sunColor: [1.0, 0.95, 0.875],
     zenith: [0.08, 0.215, 0.52], horizon: [0.51, 0.675, 0.855], haze: [0.69, 0.79, 0.895], ground: [0.34, 0.36, 0.29],
-    sunInt: 2.45, hemiInt: 1.14, envInt: 1.18, exposure: 1.01, cloudAmt: 0.36,
-    fog: [0.67, 0.78, 0.885], fogDensity: 0.00265, hemiSky: 0xb7d1f0, hemiGround: 0x8d8a70,
-    shadowRadius: 5.0, sunSoft: 1.0,
-    post: { heat: 0.7, vignette: 0.23, grain: 0.016, bloom: 0.07, memory: 0.0 },
+    // R7 photographic balance: stronger directional key / lower ambient fill, less haze and less post-processing.
+    // Controlled against R6 with fixed cameras (docs/r7/experiments/look2): preserves readable shadow detail
+    // while giving eaves, roof relief and ground contact real directional shape.
+    sunInt: 3.0, hemiInt: 0.78, envInt: 0.96, exposure: 1.02, cloudAmt: 0.32,
+    fog: [0.67, 0.78, 0.885], fogDensity: 0.00215, hemiSky: 0xb7d1f0, hemiGround: 0x8d8a70,
+    shadowRadius: 3.5, sunSoft: 1.0,
+    post: { heat: 0.35, vignette: 0.14, grain: 0.008, bloom: 0.04, memory: 0.0 },
   },
   // Scene 01 — bicycle memory, late afternoon golden light (sun ~19 deg, from ahead-left)
   memory: {
