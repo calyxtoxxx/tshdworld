@@ -1,0 +1,59 @@
+{
+  "tag": "L5_exp13",
+  "preset": null,
+  "raw": false,
+  "stats": {
+    "01_houseC_wide": {
+      "mean": 0.429,
+      "median": 0.447,
+      "p05": 0.031,
+      "p95": 0.765,
+      "clipHi": 0,
+      "dark": 0.0482,
+      "skyMean": 0.369,
+      "groundMean": 0.559
+    },
+    "08_vista": {
+      "mean": 0.503,
+      "median": 0.528,
+      "p05": 0.076,
+      "p95": 0.795,
+      "clipHi": 0,
+      "dark": 0.0091,
+      "skyMean": 0.471,
+      "groundMean": 0.576
+    }
+  },
+  "info": {
+    "state": "playing",
+    "pose": {
+      "x": 1.879084391795859,
+      "z": 31,
+      "yaw": 0,
+      "pitch": -0.03
+    },
+    "calls": 606,
+    "tris": 6721871,
+    "memoryActive": false,
+    "memoryBlend": 0,
+    "colliders": 45,
+    "geometries": 591,
+    "textures": 314,
+    "programs": 102,
+    "pixelRatio": 1,
+    "size": [
+      1600,
+      900
+    ],
+    "library": {
+      "setsLoaded": 26,
+      "setsTotal": 36,
+      "baseMaps": 78,
+      "variants": 147,
+      "sourceMB": 153.8,
+      "gpuEstimateMB": 1183.7,
+      "modelsLoaded": 41,
+      "modelVariants": 6
+    }
+  }
+}

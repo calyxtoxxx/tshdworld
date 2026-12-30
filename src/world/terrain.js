@@ -489,8 +489,8 @@ export function createTerrain(scene) {
       tile: 2.5, tint: 0xd6e3f7, env: 0.45, vertexColors: true, side: THREE.DoubleSide, normalScale: 1.0,
     });
     const profR = [
-      { lat: ROAD_HALF, y: 0.0 }, { lat: ROAD_HALF + 0.02, y: -0.02 }, { lat: ROAD_HALF + 0.055, y: -0.135 },
-      { lat: ROAD_HALF + 0.09, y: -0.155 }, { lat: ROAD_HALF + 0.40, y: -0.16 }, { lat: ROAD_HALF + 0.44, y: -0.12 },
+      { lat: ROAD_HALF, y: 0.0 }, { lat: ROAD_HALF + 0.02, y: -0.03 }, { lat: ROAD_HALF + 0.055, y: -0.28 },
+      { lat: ROAD_HALF + 0.09, y: -0.36 }, { lat: ROAD_HALF + 0.40, y: -0.38 }, { lat: ROAD_HALF + 0.44, y: -0.14 },
       { lat: ROAD_HALF + 0.49, y: -0.02 }, { lat: ROAD_HALF + 0.54, y: 0.015 }, { lat: ROAD_HALF + GUTTER_W, y: 0.02 },
     ];
     const profL = profR.map((p) => ({ lat: -p.lat, y: p.y })).reverse();
@@ -498,7 +498,7 @@ export function createTerrain(scene) {
       const dj = Math.abs(z - Math.round(z / 2) * 2);
       const joint = dj < 0.0205 && z < zTop - 0.1;
       const a = Math.abs(lat);
-      const deep = smoothstep(-0.035, -0.155, y);          // 0 at road lip, 1 at the gutter bottom
+      const deep = smoothstep(-0.035, -0.34, y);           // 0 at road lip, 1 at the gutter bottom (R9: ditch deepened to ~0.38)
       let r = lerp(1.0, 0.72, deep), g = lerp(1.0, 0.745, deep), b = lerp(1.0, 0.68, deep);
       // greenish algae / moss streaks toward the damp bottom of the channel
       const streak = vfbm(a * 3.1 + side * 7.3, z * 0.33, 3, 33);
@@ -541,19 +541,20 @@ export function createTerrain(scene) {
       setConstColor(b, col); parts.push(b);
     };
     const frameCol = [0.78, 0.80, 0.82];
+    // R9: grates re-seated on the deepened ditch floor (flat bottom spans ROAD_HALF+0.09..+0.40 at y -0.36..-0.38)
     for (let z = 36; z > zBot + 4; z -= 9.5) {
       for (const s of [-1, 1]) {
-        const cx = roadX(z) + s * (ROAD_HALF + 0.275);
-        const y = -0.075;
-        addBar(cx, y, z - 0.24, GUTTER_W - 0.06, 0.035, 0.035, frameCol);
-        addBar(cx, y, z + 0.24, GUTTER_W - 0.06, 0.035, 0.035, frameCol);
-        addBar(cx - 0.24, y, z, 0.035, 0.035, 0.52, frameCol);
-        addBar(cx + 0.24, y, z, 0.035, 0.035, 0.52, frameCol);
-        for (let k = -3; k <= 3; k++) {
+        const cx = roadX(z) + s * (ROAD_HALF + 0.245);
+        const y = -0.345;
+        addBar(cx, y, z - 0.24, 0.34, 0.035, 0.035, frameCol);
+        addBar(cx, y, z + 0.24, 0.34, 0.035, 0.035, frameCol);
+        addBar(cx - 0.15, y, z, 0.035, 0.035, 0.52, frameCol);
+        addBar(cx + 0.15, y, z, 0.035, 0.035, 0.52, frameCol);
+        for (let k = -2; k <= 2; k++) {
           const v = grng.range(0.82, 1.02);
           const rust = grng.chance(0.28) ? grng.range(0.45, 0.95) : 0;
           const col = [v * (1.0 + rust * 0.16), v * (1.0 - rust * 0.13), v * (0.98 - rust * 0.24)];
-          addBar(cx + k * 0.065, y - 0.005, z, 0.022, 0.045, 0.5, col);
+          addBar(cx + k * 0.06, y - 0.005, z, 0.022, 0.045, 0.5, col);
         }
       }
     }
@@ -645,7 +646,9 @@ export function createTerrain(scene) {
   {
     const mudMats = [];
     const waterGeoms = [], bundGeoms = [];
-    const bh = 0.14, bw = 0.42, by = -0.02;
+    // R9: noro bunds raised 0.14 -> 0.30 m total (crest +0.13 vs apron -0.09, bottom -0.17 sunk to avoid
+    // coplanar z-fight with the meadow at -0.09); mud/water quads unchanged
+    const bh = 0.30, bw = 0.42, by = -0.02;
     const addBund = (cx, cz, sx, sz) => {
       const b = new THREE.BoxGeometry(sx, bh, sz);
       b.translate(cx, by, cz);
@@ -679,14 +682,15 @@ export function createTerrain(scene) {
 
     // gravel farm track between the channel and field A (follows the road curve)
     {
+      // R9: farm track widened 0.58 -> 1.20 m (lat 4.36..5.56); field A bund outer edge stays ~0.8 m clear
       const prof = [
-        { lat: 4.36, y: -0.012 }, { lat: 4.42, y: -0.038 }, { lat: 4.60, y: -0.030 }, { lat: 4.78, y: -0.030 }, { lat: 4.94, y: -0.048 },
+        { lat: 4.36, y: -0.012 }, { lat: 4.46, y: -0.038 }, { lat: 4.75, y: -0.030 }, { lat: 5.20, y: -0.030 }, { lat: 5.56, y: -0.048 },
       ];
       const g = ribbonGeometry(ribbonZRows(-11.55, -73.3, 2.0), prof, 1.0);
       const p = g.attributes.position, col = new Float32Array(p.count * 3);
       for (let k = 0; k < p.count; k++) {
         const pr = prof[k % prof.length], z = p.getZ(k);
-        const v = 0.80 + 0.28 * vfbm(pr.lat * 2.2 + 3, z * 0.17, 3, 61) + 0.08 * Math.exp(-Math.pow((pr.lat - 4.6) / 0.1, 2));
+        const v = 0.80 + 0.28 * vfbm(pr.lat * 2.2 + 3, z * 0.17, 3, 61) + 0.08 * Math.exp(-Math.pow((pr.lat - 4.96) / 0.18, 2));
         col[k * 3] = v * 1.02; col[k * 3 + 1] = v * 0.99; col[k * 3 + 2] = v * 0.93;
       }
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -806,18 +810,21 @@ function createSideHills() {
 }
 
 // ---------------------------------------------------------------------------
-// baked-colour mountain rings (fog disabled; haze is painted into vertex colours)
+// mountain rings (R9: scene fog enabled; vertex colours carry albedo + valley-foot mist only)
 // ---------------------------------------------------------------------------
 function createMountains() {
   const g = new THREE.Group();
   g.name = 'mountains';
   const layers = [
+    // R9: albedos raised from near-black (2-7%) to plausible forested-slope values; baked haze retargeted
+    // toward the scene fog colour and reduced — FogExp2 (fog:true below) now provides the distance ramp,
+    // the baked term keeps only valley-foot mist so ridges stay darker than hollows (depth cue).
     { r0: 200, span: 150, base: 13, amp: 30, seed: 11, seg: 340, rows: 13,
-      low: [0.022, 0.044, 0.026], high: [0.075, 0.118, 0.052], haze: [0.19, 0.28, 0.33], hazeAmt: 0.18, sun: [0.11, 0.105, 0.04] },
+      low: [0.035, 0.065, 0.038], high: [0.105, 0.160, 0.075], haze: [0.44, 0.57, 0.70], hazeAmt: 0.10, sun: [0.11, 0.105, 0.04] },
     { r0: 315, span: 195, base: 40, amp: 76, seed: 29, seg: 280, rows: 10,
-      low: [0.045, 0.078, 0.072], high: [0.110, 0.160, 0.120], haze: [0.30, 0.41, 0.50], hazeAmt: 0.46, sun: [0.07, 0.075, 0.05] },
+      low: [0.060, 0.100, 0.090], high: [0.140, 0.200, 0.150], haze: [0.52, 0.64, 0.76], hazeAmt: 0.18, sun: [0.07, 0.075, 0.05] },
     { r0: 470, span: 300, base: 68, amp: 116, seed: 47, seg: 230, rows: 8,
-      low: [0.090, 0.140, 0.200], high: [0.170, 0.240, 0.320], haze: [0.42, 0.54, 0.66], hazeAmt: 0.62, sun: [0.04, 0.05, 0.06] },
+      low: [0.110, 0.165, 0.220], high: [0.200, 0.270, 0.340], haze: [0.60, 0.71, 0.81], hazeAmt: 0.24, sun: [0.04, 0.05, 0.06] },
   ];
   for (const L of layers) {
     const rng = new RNG(L.seed);
@@ -886,7 +893,9 @@ function createMountains() {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.15, fog: false });
+    // R9: fog enabled — aerial perspective now comes from the same FogExp2 as the rest of the world
+    // (was: fog:false + painted haze triplets that read as flat teal bands against the sky).
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.15 });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
     g.add(mesh);

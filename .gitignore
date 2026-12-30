@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.log
 .vite/
+# R9 capture evidence (reproducible via tools/r9_shoot.mjs; reports reference them by path)
+docs/r9/**/*.png

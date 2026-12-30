@@ -1,0 +1,59 @@
+{
+  "tag": "L4_agx",
+  "preset": null,
+  "raw": false,
+  "stats": {
+    "01_houseC_wide": {
+      "mean": 0.385,
+      "median": 0.418,
+      "p05": 0.048,
+      "p95": 0.629,
+      "clipHi": 0,
+      "dark": 0.0271,
+      "skyMean": 0.342,
+      "groundMean": 0.482
+    },
+    "08_vista": {
+      "mean": 0.449,
+      "median": 0.471,
+      "p05": 0.105,
+      "p95": 0.659,
+      "clipHi": 0,
+      "dark": 0.0047,
+      "skyMean": 0.44,
+      "groundMean": 0.495
+    }
+  },
+  "info": {
+    "state": "playing",
+    "pose": {
+      "x": 1.879084391795859,
+      "z": 31,
+      "yaw": 0,
+      "pitch": -0.03
+    },
+    "calls": 606,
+    "tris": 6721871,
+    "memoryActive": false,
+    "memoryBlend": 0,
+    "colliders": 45,
+    "geometries": 591,
+    "textures": 314,
+    "programs": 103,
+    "pixelRatio": 1,
+    "size": [
+      1600,
+      900
+    ],
+    "library": {
+      "setsLoaded": 26,
+      "setsTotal": 36,
+      "baseMaps": 78,
+      "variants": 147,
+      "sourceMB": 153.8,
+      "gpuEstimateMB": 1183.7,
+      "modelsLoaded": 41,
+      "modelVariants": 6
+    }
+  }
+}

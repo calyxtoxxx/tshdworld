@@ -1240,9 +1240,9 @@ function buildWalls(bin, colliders, mats, parent) {
     capThickness: 0.06, capProud: 0.03, footingHeight: 0.10, footingProud: 0.045,
     moss: false, mossMaterial: mats.moss,
   };
-  // A) left tall block wall along the road curve, z 1.0..34.5, lateral -2.95
+  // A) left tall block wall along the road curve, z 1.0..34.5, lateral -3.35 (R9: moved out 0.4 m; height raised 1.35 -> 1.75)
   const leftCurve = { zMin: L.blockWall.zMin, zMax: L.blockWall.zMax, lateral: L.blockWall.lateral, roadX, segLen: 1.5 };
-  const left = buildBlockWall({ ...common, curve: leftCurve, height: 1.35, thickness: 0.15,
+  const left = buildBlockWall({ ...common, curve: leftCurve, height: 1.75, thickness: 0.15,
     pilasterEvery: 3.2, pilasterSize: 0.19, pilasterDepth: 0.19, seed: 71, mossSide: -1, mossBandHeight: 0.44, mossBandY: 0.30 });
   addTo(left, 'blockWallLeft');
   colliders.push(...wallCollider({ curve: leftCurve, thickness: 0.15, pad: 0.04, chunk: 3.6, label: 'block wall' }));
@@ -1791,7 +1791,7 @@ function buildHouseC(bin, req, mats, kits) {
   push(buildRainGutter({
     length: W + 1.14, radius: 0.055, bracketEvery: 0.95, material: mats.gutter,
     downpipe: true, downpipeX: 4.2, downpipeRun: 0.40, downpipeHeight: Math.max(0.5, gutY - 0.07),
-    position: [0, gutY, hz + 0.62 + 0.075],
+    position: [0, gutY, hz + 0.655], // R9: inboard from 0.695 so the eave drip (tip at 0.62) lands inside the gutter
   }));
   // ---------- openings (kit sliding door + windows recessed into the real wall apertures; no backing plane)
   // Frame depth is 0.064 m in the kit; placing the group centre 0.047 m inside the outer face puts the frame

@@ -147,7 +147,7 @@ async function boot() {
     ['Stringing the poles and wires', () => { props = createProps(scene); }],
     ['Leaning the bicycle by the wall', () => {
       bike = createParkedBicycle();
-      bike.group.position.set(BIKE_POS.x, 0.005, BIKE_POS.z);
+      bike.group.position.set(BIKE_POS.x, -0.016, BIKE_POS.z); // R9: re-seated on the verge strip; surface ≈ -0.013 at lat -2.96 (was 0.005, floating 16 cm in the gutter)
       bike.group.rotation.order = 'YXZ';
       bike.group.rotation.y = roadYaw(LANDMARKS.bicycle.z) + 0.05;
       scene.add(bike.group);
@@ -172,7 +172,7 @@ async function boot() {
 
   // colliders + interactables
   colliders = [];
-  for (const src of [buildings, props]) {
+  for (const src of [buildings, props, vegetation]) {
     if (src && Array.isArray(src.colliders)) for (const c of src.colliders) colliders.push(c);
   }
   colliders.push({
@@ -622,6 +622,22 @@ window.__TSHD__ = {
   get postEnabled() { return postEnabled; },
   // R4 visual comparison helper: switch the present-day lighting preset live.
   setPresentPreset(name) { return sky ? sky.setPresentPreset(name) : false; },
+  // R9 experiment knobs: live overrides for controlled lighting experiments (reset via setPresentPreset).
+  setExposure(v) { renderer.toneMappingExposure = v; return v; },
+  setToneMapping(name) {
+    const map = { aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping, reinhard: THREE.ReinhardToneMapping, none: THREE.NoToneMapping };
+    renderer.toneMapping = map[name] ?? THREE.ACESFilmicToneMapping;
+    return name;
+  },
+  setLight(o = {}) {
+    if (!sky) return null;
+    if ('sun' in o) sky.sun.intensity = o.sun;
+    if ('hemi' in o) sky.hemi.intensity = o.hemi;
+    if ('env' in o) scene.environmentIntensity = o.env;
+    if ('fogDensity' in o) sky.fog.density = o.fogDensity;
+    if ('shadowRadius' in o && sky.sun.shadow) sky.sun.shadow.radius = o.shadowRadius;
+    return { sun: sky.sun.intensity, hemi: sky.hemi.intensity, env: scene.environmentIntensity, fog: sky.fog.density, exposure: renderer.toneMappingExposure };
+  },
   get presentPreset() { return sky ? sky.presentPresetName : null; },
   hideUI() { dom.hud.classList.add('hidden'); dom.cinema.classList.add('hidden'); dom.resumeHint.classList.add('hidden'); dom.pauseScreen.classList.add('hidden'); },
   hideTransient() { dom.placeLabel.classList.remove('show'); dom.toast.classList.add('hidden'); dom.toast.classList.remove('show'); dom.hud.classList.remove('hidden'); },

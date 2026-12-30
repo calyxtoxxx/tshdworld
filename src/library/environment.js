@@ -13,8 +13,13 @@ export const LIGHTING_PRESETS = {
     // R7 photographic balance: stronger directional key / lower ambient fill, less haze and less post-processing.
     // Controlled against R6 with fixed cameras (docs/r7/experiments/look2): preserves readable shadow detail
     // while giving eaves, roof relief and ground contact real directional shape.
-    sunInt: 3.0, hemiInt: 0.78, envInt: 0.96, exposure: 1.0, cloudAmt: 0.32,
-    fog: [0.67, 0.78, 0.885], fogDensity: 0.00215, hemiSky: 0xb7d1f0, hemiGround: 0x8d8a70,
+    // R9 photometric rebalance (docs/r9 light ladder L2-L5): the old 3.0/0.78/0.96 mix put ~70% of verge
+    // luminance into ambient fill, erasing the sun story. Sun-dominant mix: lit ground p95 0.61 -> 0.77,
+    // zero clipped pixels, shadow detail preserved (region probes in docs/r9/r8_baseline vs L5_exp13).
+    sunInt: 9.0, hemiInt: 0.50, envInt: 0.58, exposure: 1.3, cloudAmt: 0.32,
+    // R9: fog kept physical for the 200-500 m mountain rings (0.0026 fogged them 50-78% -> white paper
+    // cut-outs); 0.0012 gives ~11% haze at 315 m and ~24% at 470 m, matching real summer aerial perspective.
+    fog: [0.67, 0.78, 0.885], fogDensity: 0.0012, hemiSky: 0xb7d1f0, hemiGround: 0x8d8a70,
     shadowRadius: 3.5, sunSoft: 1.0,
     // R8: real HDR sky/IBL replaces the procedural sky in present daylight; these scale the procedurally-tuned
     // preset down to the measured HDRI exposure so the image does not blow out. Memory still uses procedural sky.

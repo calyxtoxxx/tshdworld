@@ -1,0 +1,79 @@
+{
+  "tag": "r9_light2",
+  "preset": null,
+  "raw": false,
+  "stats": {
+    "01_houseC_wide": {
+      "mean": 0.445,
+      "median": 0.464,
+      "p05": 0.039,
+      "p95": 0.773,
+      "clipHi": 0,
+      "dark": 0.0345,
+      "skyMean": 0.378,
+      "groundMean": 0.577
+    },
+    "04_yard_garden": {
+      "mean": 0.271,
+      "median": 0.209,
+      "p05": 0.024,
+      "p95": 0.753,
+      "clipHi": 0,
+      "dark": 0.0676,
+      "skyMean": 0.226,
+      "groundMean": 0.28
+    },
+    "07_treeline": {
+      "mean": 0.416,
+      "median": 0.438,
+      "p05": 0.025,
+      "p95": 0.765,
+      "clipHi": 0,
+      "dark": 0.0653,
+      "skyMean": 0.472,
+      "groundMean": 0.406
+    },
+    "08_vista": {
+      "mean": 0.511,
+      "median": 0.535,
+      "p05": 0.079,
+      "p95": 0.803,
+      "clipHi": 0,
+      "dark": 0.0067,
+      "skyMean": 0.473,
+      "groundMean": 0.588
+    }
+  },
+  "info": {
+    "state": "playing",
+    "pose": {
+      "x": 1.879084391795859,
+      "z": 31,
+      "yaw": 0,
+      "pitch": -0.03
+    },
+    "calls": 606,
+    "tris": 6721871,
+    "memoryActive": false,
+    "memoryBlend": 0,
+    "colliders": 45,
+    "geometries": 591,
+    "textures": 314,
+    "programs": 101,
+    "pixelRatio": 1,
+    "size": [
+      1600,
+      900
+    ],
+    "library": {
+      "setsLoaded": 26,
+      "setsTotal": 36,
+      "baseMaps": 78,
+      "variants": 147,
+      "sourceMB": 153.8,
+      "gpuEstimateMB": 1183.7,
+      "modelsLoaded": 41,
+      "modelVariants": 6
+    }
+  }
+}

@@ -3,9 +3,10 @@
 // Owns only this file. Everything is deterministic (seeded RNG + time-based wind).
 import * as THREE from 'three';
 import { Models } from '../library/models.js';
-import { roadX, LANDMARKS } from '../core/layout.js';
+import { roadX, LANDMARKS, ROAD_HALF, EDGE } from '../core/layout.js';
 import { T } from '../core/textures.js';
 import { RNG, clamp, lerp, smoothstep, vnoise } from '../core/rng.js';
+import { terrainYardOffset } from './terrain.js';
 
 const TAU = Math.PI * 2;
 
@@ -1012,28 +1013,28 @@ export async function createVegetation(scene) {
     { slot: 'tree_keyaki',   lod: 2, z: 41.2,  lat: 6.50,  s: 1.35, yaw: 2.9,  y: -0.04 },
     { slot: 'tree_sakura',   lod: 2, z: -49.8, lat: 5.45,  s: 1.35, yaw: 0.9,  y: -0.04 },
     // --- south approach wall behind the viewer start (z 39..47; closes the corridor when looking back) ---
-    { slot: 'tree_keyaki',   lod: 1, z: 41.6, lat: -2.3,  s: 1.20, yaw: 1.9,  y: -0.04 },
-    { slot: 'tree_sakura',   lod: 1, z: 44.4, lat: 2.7,   s: 1.50, yaw: 4.2,  y: -0.04 },
+    { slot: 'tree_keyaki',   lod: 1, z: 41.6, lat: -3.05, s: 1.20, yaw: 1.9,  y: -0.04 }, // R9: was -2.3 (inside the gutter ditch)
+    { slot: 'tree_sakura',   lod: 1, z: 44.4, lat: 3.0,   s: 1.50, yaw: 4.2,  y: -0.04 }, // R9: was 2.7 (trunk overhung the ditch)
     { slot: 'tree_akamatsu', lod: 2, z: 39.4, lat: -6.0,  s: 0.85, yaw: 0.5,  y: -0.04 },
     { slot: 'tree_keyaki',   lod: 2, z: 42.6, lat: 7.6,   s: 1.35, yaw: 3.0,  y: -0.04 },
     { slot: 'tree_keyaki',   lod: 2, z: 46.4, lat: -7.6,  s: 1.50, yaw: 2.2,  y: -0.04 },
-    { slot: 'tree_sakura',   lod: 2, z: 38.9, lat: 2.2,   s: 1.00, yaw: 4.0,  y: -0.04 },
+    { slot: 'tree_sakura',   lod: 2, z: 38.9, lat: 3.05,  s: 1.00, yaw: 4.0,  y: -0.04 }, // R9: was 2.2 (inside the gutter ditch)
     { slot: 'tree_keyaki',   lod: 2, z: 47.2, lat: 3.6,   s: 1.40, yaw: 2.7,  y: -0.04 },
     // --- garden backdrop behind House A (fills the lawn / horizon seen over the wall) ---
     { slot: 'tree_keyaki',   lod: 2, z: 27.5, lat: -25.5, s: 1.55, yaw: 0.7,  y: -0.04 },
     { slot: 'tree_sakura',   lod: 2, z: 20.0, lat: -27.0, s: 1.70, yaw: 2.9,  y: -0.04 },
     // ===== NATIVE JAPANESE SPECIES =============================================
     // --- Japanese cedar / sugi sentinels (Poly Haven fir kept for the tall background spires) ---
-    { slot: 'fir_a', lod: 1, z: 24.6,  lat: -22.4, s: 0.78, yaw: 0.6,  y: 0 },
-    { slot: 'fir_b', lod: 1, z: -35.6, lat: -20.8, s: 0.94, yaw: 2.2,  y: 0 },
-    { slot: 'fir_a', lod: 1, z: -40.2, lat: -23.6, s: 0.80, yaw: 4.0,  y: 0 },
-    { slot: 'fir_c', lod: 1, z: -46.6, lat: -20.4, s: 0.95, yaw: 1.1,  y: 0 },
-    { slot: 'fir_a', lod: 1, z: -26.2, lat: -26.4, s: 0.86, yaw: 5.0,  y: 0 },
-    { slot: 'fir_a', lod: 1, z: -62.6, lat: -7.8,  s: 0.90, yaw: 0.3,  y: 0 },
-    { slot: 'fir_b', lod: 1, z: -66.2, lat: 5.4,   s: 0.95, yaw: 1.8,  y: 0 },
-    { slot: 'fir_c', lod: 1, z: -70.4, lat: -5.4,  s: 0.95, yaw: 4.5,  y: 0 },
-    { slot: 'fir_a', lod: 2, z: 30.6,  lat: 49.4,  s: 0.90, yaw: 1.2,  y: 0 },
-    { slot: 'fir_b', lod: 2, z: -19.8, lat: 53.0,  s: 0.95, yaw: 3.9,  y: 0 },
+    { slot: 'fir_a', lod: 1, z: 24.6,  lat: -22.4, s: 1.05, yaw: 0.6,  y: 0 },
+    { slot: 'fir_b', lod: 1, z: -35.6, lat: -20.8, s: 1.15, yaw: 2.2,  y: 0 },
+    { slot: 'fir_a', lod: 1, z: -40.2, lat: -23.6, s: 1.10, yaw: 4.0,  y: 0 },
+    { slot: 'fir_c', lod: 1, z: -46.6, lat: -20.4, s: 1.10, yaw: 1.1,  y: 0 },
+    { slot: 'fir_a', lod: 1, z: -26.2, lat: -26.4, s: 1.15, yaw: 5.0,  y: 0 },
+    { slot: 'fir_a', lod: 1, z: -62.6, lat: -7.8,  s: 1.20, yaw: 0.3,  y: 0 },
+    { slot: 'fir_b', lod: 1, z: -66.2, lat: 5.4,   s: 1.20, yaw: 1.8,  y: 0 },
+    { slot: 'fir_c', lod: 1, z: -70.4, lat: -5.4,  s: 1.20, yaw: 4.5,  y: 0 },
+    { slot: 'fir_a', lod: 2, z: 30.6,  lat: 49.4,  s: 1.25, yaw: 1.2,  y: 0 },
+    { slot: 'fir_b', lod: 2, z: -19.8, lat: 53.0,  s: 1.25, yaw: 3.9,  y: 0 },
     // --- Japanese red pine accents: R4 Blender-built akamatsu (layered needle pads) ---
     { slot: 'tree_akamatsu', lod: 1, z: 4.4,   lat: -12.3, s: 0.95, yaw: 1.2,  y: -0.04 },
     { slot: 'tree_akamatsu', lod: 1, z: 5.7,   lat: -13.9, s: 0.88, yaw: 4.0,  y: -0.04 },
@@ -1295,6 +1296,37 @@ export async function createVegetation(scene) {
     if (inPaddyXZ(x, t.z, 0.02)) paddyTrunks.push({ x, z: t.z, r: (t.tr ?? 0.25) + 0.34 });
   }
 
+  // R9: height of the visible ground mesh at (wx, wz). Mirrors the meadow / bank / gutter profiles in
+  // terrain.js (leftLat/leftY, bankLat/bankY, profR) plus the yard-noise rule (the mesh adds
+  // terrainYardOffset only for lat <= -9.2), so trees and grass seat on what is actually rendered
+  // instead of the abstract -0.09 flat. The right bank is used for all z; the 3.30..4.335 band is the
+  // irrigation channel in rowsM but no vegetation is placed there (grassOK excludes it).
+  const MLAT = [-350, -250, -160, -95, -55, -32, -20, -13.5, -9.2, -7.4, -5.2, -3.6, -2.9, -2.665];
+  const MLY = [-0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.088, -0.078, -0.052, -0.026, -0.012, 0.004];
+  const MRAT = [2.665, 2.86, 3.08, 3.30, 3.70, 4.0, 4.335, 5.4, 6.2, 9.5, 14, 22, 40, 80, 150, 250, 350];
+  const MRAY = [0.004, -0.03, -0.035, -0.045, -0.064, -0.075, -0.08, -0.08, -0.086, -0.088, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09];
+  const GUTL = [2.10, 2.12, 2.155, 2.19, 2.50, 2.54, 2.59, 2.64, 2.65];
+  const GUTY = [0.0, -0.03, -0.28, -0.36, -0.38, -0.14, -0.02, 0.015, 0.02];
+  function profileY(lats, ys, v) {
+    if (v <= lats[0]) return ys[0];
+    if (v >= lats[lats.length - 1]) return ys[ys.length - 1];
+    for (let i = 1; i < lats.length; i++) {
+      if (v <= lats[i]) return lerp(ys[i - 1], ys[i], (v - lats[i - 1]) / (lats[i] - lats[i - 1]));
+    }
+    return ys[ys.length - 1];
+  }
+  function meshGroundY(wx, wz) {
+    const a = Math.abs(wx - roadX(wz));
+    if (a <= ROAD_HALF) return 0.035 * (1 - (a / ROAD_HALF) * (a / ROAD_HALF)); // asphalt crown
+    if (a <= EDGE) return profileY(GUTL, GUTY, a);                                     // concrete gutter
+    const lat = wx - roadX(wz);
+    if (lat < 0) {
+      const y = profileY(MLAT, MLY, lat);
+      return lat <= -9.2 ? y + terrainYardOffset(wx, wz) : y; // yard noise only where the mesh adds it
+    }
+    return profileY(MRAT, MRAY, lat);
+  }
+
   // ---- ROADSIDE GRASS / WEEDS (card filler: far verges, paddy bunds, road cracks) ----
   const POLES = LANDMARKS.polesZ.map((z) => ({ z, x: roadX(z) + LANDMARKS.poleLateral }));
   function nearPole(x, z, r) {
@@ -1306,7 +1338,7 @@ export async function createVegetation(scene) {
     const lat = x - roadX(z), a = Math.abs(lat);
     if (a < 2.66) return false; // asphalt + gutter interior
     if (lat < 0) {
-      if (z > 0.9 && z < 34.6 && lat < -2.84 && lat > -3.12) return false; // block wall body
+      if (z > 0.9 && z < 34.6 && lat < -3.26 && lat > -3.44) return false; // block wall body (R9: moved to lat -3.35)
     } else {
       if (z > 14.9 && z < 36.15 && lat > 2.93 && lat < 3.18) return false; // low right wall body
       if (z > 6.35 && z < 14.45 && lat < 5.05) return false; // vending nook apron
@@ -1353,11 +1385,11 @@ export async function createVegetation(scene) {
         const x = roadX(zz) + lat;
         if (!grassOK(x, zz)) continue;
         if (nearPole(x, zz, 0.24)) continue;
-        addGrass(x, -0.075 + rng.range(-0.012, 0.012), zz, { tall: rng.chance(0.34), scale: rng.range(0.9, 1.1) });
+        addGrass(x, meshGroundY(x, zz) - 0.015 + rng.range(-0.012, 0.012), zz, { tall: rng.chance(0.34), scale: rng.range(0.9, 1.1) }); // R9: seat on the verge bank, not the buried -0.075 flat
       }
     }
   }
-  // 2) Paddy bunds (tufts sitting on top of the earth bunds, y = 0.03).
+  // 2) Paddy bunds (tufts on top of the earth bunds; R9 crest +0.13 -> roots y = 0.13/0.126).
   function bundGrass(x0, z0, x1, z1, density = 1.0) {
     const len = Math.hypot(x1 - x0, z1 - z0);
     const nx = (z1 - z0) / len, nz = -(x1 - x0) / len;
@@ -1367,8 +1399,8 @@ export async function createVegetation(scene) {
       const t = d / len, ac = rng.range(-0.12, 0.12);
       const x = lerp(x0, x1, t) + nx * ac, z = lerp(z0, z1, t) + nz * ac;
       if (!grassOK(x, z)) continue;
-      addGrass(x, 0.03 + rng.range(-0.01, 0.015), z, { tall: rng.chance(0.28), scale: rng.range(0.82, 1.05) });
-      if (rng.chance(0.3)) addGrass(x + nx * rng.range(-0.15, 0.15), 0.026, z + nz * rng.range(-0.15, 0.15), { scale: rng.range(0.68, 0.92) });
+      addGrass(x, 0.13 + rng.range(-0.01, 0.015), z, { tall: rng.chance(0.28), scale: rng.range(0.82, 1.05) }); // R9: bund crest now +0.13
+      if (rng.chance(0.3)) addGrass(x + nx * rng.range(-0.15, 0.15), 0.126, z + nz * rng.range(-0.15, 0.15), { scale: rng.range(0.68, 0.92) });
     }
   }
   bundGrass(x0A, -26.0, x0A, -11.5, 0.9);
@@ -1820,7 +1852,7 @@ export async function createVegetation(scene) {
           const t = g.items[i];
           _e.set(t.tiltX, t.yaw, t.tiltZ, 'YXZ');
           _q.setFromEuler(_e);
-          _pos.set(roadX(t.z) + t.lat, t.y ?? -0.04, t.z);
+          _pos.set(roadX(t.z) + t.lat, meshGroundY(roadX(t.z) + t.lat, t.z), t.z); // R9: seat trunks on the visible mesh, not a flat y
           _scl.set(t.s * (t.sx || 1), t.s * t.sy, t.s * (t.sz || 1));
           _m4.compose(_pos, _q, _scl);
           mesh.setMatrixAt(i, _m4);
@@ -1846,7 +1878,7 @@ export async function createVegetation(scene) {
             for (const d of dens[i]) {
               _e.set(t.tiltX + d.tiltX, t.yaw + d.dyaw, t.tiltZ + d.tiltZ, 'YXZ');
               _q.setFromEuler(_e);
-              _pos.set(roadX(t.z) + t.lat + d.x, (t.y ?? -0.04) + d.y, t.z + d.z);
+              _pos.set(roadX(t.z) + t.lat + d.x, meshGroundY(roadX(t.z) + t.lat, t.z) + d.y, t.z + d.z);
               _scl.set(t.s * (t.sx || 1) * d.sRel * d.jx, t.s * t.sy * d.sRel * d.jy, t.s * (t.sz || 1) * d.sRel * d.jz);
               _m4.compose(_pos, _q, _scl);
               cm.setMatrixAt(idx, _m4);
@@ -1948,5 +1980,11 @@ export async function createVegetation(scene) {
     windUniforms.uWindStrength.value = 0.86 + 0.2 * Math.sin(time * 0.19 + 0.7) + 0.11 * Math.sin(time * 0.47 + 2.1) + 0.05 * Math.sin(time * 1.31);
   }
 
-  return { group, update, stats };
+  // R9: trunk colliders for the few trees whose trunks reach the walkable corridor (player clamp |lat| <= 2.72).
+  const colliders = scannedTrees.filter((t) => Math.abs(t.lat) < 3.3).map((t) => {
+    const r = 0.22 * t.s + 0.10, x = roadX(t.z) + t.lat;
+    return { minX: x - r, maxX: x + r, minZ: t.z - r, maxZ: t.z + r, label: 'tree trunk' };
+  });
+
+  return { group, update, stats, colliders };
 }
