@@ -1,0 +1,45 @@
+{
+  "name": "English oak (flowering) — open3dmodel.org",
+  "license": "CC-BY-4.0",
+  "source": "https://open3dmodel.org/",
+  "authors": [
+    "Open 3D Models (open3dmodel.org)"
+  ],
+  "attribution": "Open 3D Models (open3dmodel.org), CC BY 4.0",
+  "slot": "tree_eoak",
+  "source_polycount": 207468,
+  "source_triangles": 207468,
+  "bounds": {
+    "min": [
+      -19.525043487548828,
+      -6.946316242218018,
+      -21.604175567626953
+    ],
+    "max": [
+      21.751516342163086,
+      28.2740478515625,
+      20.057357788085938
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_eoak_lod0.glb",
+      "triangles": 207468,
+      "bytes": 1248276,
+      "ratio": 1
+    },
+    {
+      "file": "tree_eoak_lod1.glb",
+      "triangles": 59924,
+      "bytes": 505348,
+      "ratio": 0.2888
+    },
+    {
+      "file": "tree_eoak_lod2.glb",
+      "triangles": 17916,
+      "bytes": 225832,
+      "ratio": 0.0864
+    }
+  ],
+  "envIntensity": 0.45
+}

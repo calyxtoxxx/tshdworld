@@ -1,0 +1,45 @@
+{
+  "name": "Scots pine (flowering) — open3dmodel.org",
+  "license": "CC-BY-4.0",
+  "source": "https://open3dmodel.org/",
+  "authors": [
+    "Open 3D Models (open3dmodel.org)"
+  ],
+  "attribution": "Open 3D Models (open3dmodel.org), CC BY 4.0",
+  "slot": "tree_spine",
+  "source_polycount": 130844,
+  "source_triangles": 130844,
+  "bounds": {
+    "min": [
+      -7.380694389343262,
+      -2.39070987701416,
+      -7.380694389343262
+    ],
+    "max": [
+      7.380694389343262,
+      15,
+      7.380694389343262
+    ]
+  },
+  "lods": [
+    {
+      "file": "tree_spine_lod0.glb",
+      "triangles": 130844,
+      "bytes": 1016660,
+      "ratio": 1
+    },
+    {
+      "file": "tree_spine_lod1.glb",
+      "triangles": 44968,
+      "bytes": 434940,
+      "ratio": 0.3437
+    },
+    {
+      "file": "tree_spine_lod2.glb",
+      "triangles": 14187,
+      "bytes": 178840,
+      "ratio": 0.1084
+    }
+  ],
+  "envIntensity": 0.45
+}

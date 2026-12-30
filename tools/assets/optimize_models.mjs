@@ -47,6 +47,10 @@ const CONFIG = [
   { slot: 'rice_plants', src: 'models_src/rice_plants/rice_plants.glb', lods: [{ t: 200000, e: 0.004 }, { t: 50000, e: 0.012 }], tex: null },
   { slot: 'bamboo_clump', src: 'models_src/bamboo_clump/bamboo_clump.glb', lods: [{ t: 150000, e: 0.004 }, { t: 40000, e: 0.012 }], tex: null },
   { slot: 'plastic_stool', src: 'models_src/plastic_stool/plastic_stool.glb', lods: [{ t: 0, e: 0 }], tex: null, passthrough: true },
+  // open3dmodel.org CC BY 4.0 mature-scale trees (R9 asset experiment): flat baseColor materials,
+  // real leaf geometry; no textures to publish, so tex:null (weld/simplify/quantize/meshopt still run).
+  { slot: 'tree_eoak', src: 'models_src/tree_eoak/tree_eoak.glb', lods: [{ t: 0, e: 0 }, { t: 60000, e: 0.02 }, { t: 18000, e: 0.05 }], tex: null },
+  { slot: 'tree_spine', src: 'models_src/tree_spine/tree_spine.glb', lods: [{ t: 0, e: 0 }, { t: 45000, e: 0.02 }, { t: 14000, e: 0.05 }], tex: null },
 ];
 
 function countTris(doc) {

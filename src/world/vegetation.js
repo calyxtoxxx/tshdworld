@@ -296,6 +296,17 @@ const TREE_SLOTS = {
     height: 8.41, sway: 0.085, flutter: 0.065, wave: 0.55, backlight: 0.36, leafTint: [0.74, 0.90, 0.56], cut: 0.36,
     roles: { leaf_bamboo: 'leaf', bamboo_green: 'trunk', bamboo_husk: 'trunk' },
   },
+  // ===== R9 asset experiment: open3dmodel.org CC BY 4.0 scans (flat baseColor materials, real leaf geometry) =====
+  // height = above-ground model height (m); instance s scales. The leaf patch overwrites mat.color with
+  // leafTint*(0.80,0.88,0.78); tints tuned to the scene foliage range (raw source factors rendered too dark).
+  tree_eoak: {
+    height: 28.3, sway: 0.070, flutter: 0.050, backlight: 0.35, leafTint: [0.34, 0.52, 0.24],
+    roles: { leaf: 'leaf', dark: 'branch', rachis: 'branch', vein: 'branch', minorVeins: 'branch', stem: 'branch', tip: 'branch', pollen: 'branch' },
+  },
+  tree_spine: {
+    height: 15.0, sway: 0.045, flutter: 0.022, wave: 0.12, backlight: 0.08, leafTint: [0.17, 0.30, 0.24],
+    roles: { blueWax: 'leaf', vein: 'branch', tip: 'branch', pollen: 'branch' },
+  },
 };
 
 // Ground-cover slots: representative world height (m) for the bend weight + wind amplitudes.
@@ -477,6 +488,9 @@ export async function createVegetation(scene) {
     ['tree_sakura', 1], ['tree_sakura', 2], ['tree_sugi', 2], ['tree_akamatsu', 1], ['tree_akamatsu', 2],
     ['grass_clump_set', 0], ['grass_clump_set', 2], ['grass_bermuda', 0], ['fern_set', 0], ['shrub_03', 0], ['nettle_plant', 0],
     ['rice_growing', 1], ['rice_growing', 2],
+    // R9 asset experiment: open3dmodel.org CC BY 4.0 mature-scale scans (flat baseColor materials, real leaf geometry)
+    ['tree_eoak', 0], ['tree_eoak', 1], ['tree_eoak', 2],
+    ['tree_spine', 0], ['tree_spine', 1], ['tree_spine', 2],
   ];
   // Bundled set GLBs -> individually placeable sub-trees (fir_a/b/c, pine_a/b/c) in the same cache.
   const SET_SPLITS = [
@@ -1089,6 +1103,13 @@ export async function createVegetation(scene) {
     { slot: 'tree_sakura',   lod: 2, z: -58.5, lat: -25.0, s: 1.50, yaw: 0.5,  y: -0.04 },
     { slot: 'fir_b', lod: 1, z: -52.5, lat: -29.5, s: 0.92, yaw: 1.4, y: 0 },
     { slot: 'fir_a', lod: 1, z: 31.5,  lat: -28.5, s: 0.86, yaw: 3.3, y: 0 },
+    // ===== R9 asset experiment: open3dmodel.org CC BY 4.0 scans at mature scale (s scales the source model) =====
+    // Oak: grove-fringe specimen SE of the House C grove; behind the house from the hero camera so crown/shadow
+    // stay out of the 01_houseC_wide frame, reads as a mid-ground crown on the 07_treeline camera.
+    { slot: 'tree_eoak',  lod: 0, z: -46.0, lat: -19.5, s: 0.32, yaw: 1.7, y: -0.04 },
+    // Pine: lone sentinel on the left verge down the 08_vista corridor, past House C before the road bends out
+    // of sight (vistaZ -58); at lat -5.5 the sight line clears House C's east edge, so the crown reads unoccluded.
+    { slot: 'tree_spine', lod: 1, z: -52.0, lat: -5.5, s: 0.60, yaw: 4.2, y: -0.04 },
   ];
   // Trunk clearance check for scanned trees (skips anything that would root inside a building or on asphalt).
   for (let i = scannedTrees.length - 1; i >= 0; i--) {
