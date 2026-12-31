@@ -66,7 +66,7 @@ const FRAG_BLEND = /* glsl */`
   float ySoil = smoothstep(0.22, 0.78, ym.r + (yn1 - 0.5) * 0.34 + (yn2 - 0.5) * 0.16);
   float yGravel = smoothstep(0.25, 0.75, ym.g + (yn1 - 0.5) * 0.38 + (yn2 - 0.5) * 0.18);
   float yLitter = smoothstep(0.22, 0.78, ym.b + (yn1 - 0.5) * 0.40 + (yn2 - 0.5) * 0.20);
-  float yDry = smoothstep(0.25, 0.75, ym.a + (yn1 - 0.5) * 0.35);
+  float yDry = smoothstep(0.34, 0.86, ym.a + (yn1 - 0.5) * 0.35) * 0.72;
   // blend precedence: grass base -> dry -> soil -> litter -> gravel on top
   float yWGravel = yGravel;
   float yWLitter = yLitter * (1.0 - yWGravel * 0.80);
@@ -77,20 +77,20 @@ const FRAG_BLEND = /* glsl */`
   yWGrass /= yWSum; yWSoil /= yWSum; yWGravel /= yWSum; yWLitter /= yWSum; yWDry /= yWSum;
 
   vec3 ycGrass = texture2D(uMapGrass, ywp / uTileGrass).rgb * uGain.x;
-  vec3 ycSoil = texture2D(uMapSoil, ywp / uTileSoil).rgb * uGain.y * vec3(0.84, 0.80, 0.70);
-  vec3 ycGravel = texture2D(uMapGravel, ywp / uTileGravel).rgb * uGain.z;
-  vec3 ycLitter = texture2D(uMapLitter, ywp / uTileLitter).rgb * uGain.w;
-  vec3 ycDry = texture2D(uMapDry, ywp / uTileDry).rgb * uGain.x;
+  vec3 ycSoil = texture2D(uMapSoil, ywp / uTileSoil).rgb * uGain.y * vec3(0.78, 0.72, 0.62);
+  vec3 ycGravel = texture2D(uMapGravel, ywp / uTileGravel).rgb * uGain.z * vec3(0.92, 0.90, 0.86);
+  vec3 ycLitter = texture2D(uMapLitter, ywp / uTileLitter).rgb * uGain.w * vec3(0.90, 0.84, 0.76);
+  vec3 ycDry = texture2D(uMapDry, ywp / uTileDry).rgb * uGain.w * vec3(0.94, 0.92, 0.80);
 
   // large-scale tonal drift and fine mottling per layer so scanned tiles never read as repeating
   float yMacro = 0.86 + 0.28 * yardFbm(ywp * 0.085 + 3.0);
   float yMacro2 = 0.90 + 0.20 * yardFbm(ywp * 0.21 + 9.0);
   float yMottle = 0.90 + 0.20 * yn3;
-  ycGrass *= vec3(0.94, 1.0, 0.90) * yMacro * yMottle;
-  ycSoil *= vec3(1.0, 0.97, 0.92) * yMacro2 * (0.92 + 0.16 * yn2);
-  ycGravel *= vec3(0.98, 0.97, 0.95) * yMacro2 * (0.92 + 0.16 * yn3);
-  ycLitter *= vec3(1.0, 0.96, 0.88) * yMacro2 * (0.90 + 0.22 * yardFbm(ywp * 3.7));
-  ycDry *= vec3(1.02, 0.99, 0.90) * yMacro * (0.90 + 0.18 * yn2);
+  ycGrass *= vec3(0.88, 1.0, 0.84) * yMacro * yMottle;
+  ycSoil *= vec3(0.97, 0.94, 0.88) * yMacro2 * (0.92 + 0.16 * yn2);
+  ycGravel *= vec3(0.97, 0.96, 0.93) * yMacro2 * (0.92 + 0.16 * yn3);
+  ycLitter *= vec3(0.98, 0.93, 0.84) * yMacro2 * (0.90 + 0.22 * yardFbm(ywp * 3.7));
+  ycDry *= vec3(0.98, 0.97, 0.86) * yMacro * (0.90 + 0.18 * yn2);
 
   vec3 yAlbedo = ycGrass * yWGrass + ycSoil * yWSoil + ycGravel * yWGravel + ycLitter * yWLitter + ycDry * yWDry;
 
@@ -111,11 +111,11 @@ const FRAG_BLEND = /* glsl */`
 // Ground surface height of the splat overlay (matches the mesh outside its micro-relief), used by props/plants.
 export function yardGroundHeight(x, z) {
   const lat = x - roadX(z);
-  return meadowBaseY(lat) + terrainYardOffset(x, z) + 0.006;
+  return meadowBaseY(lat) + terrainYardOffset(x, z) + 0.026;
 }
 
 export async function createYardGround(parent) {
-  const NEED = ['brown_mud_leaves_01', 'gravel_ground_01', 'forest_leaves_04', 'grass_path_3', 'grass_ground'];
+  const NEED = ['brown_mud_leaves_01', 'gravel_ground_01', 'forest_leaves_04', 'grass_path_3', 'grass_ground', 'sparse_grass'];
   await Materials.ensure(NEED);
   const tex = (id, map) => {
     const s = Materials.sets.get(id);
@@ -140,18 +140,18 @@ export async function createYardGround(parent) {
     uSplat: { value: splat },
     uMapGrass: { value: tex('grass_ground', 'diff') }, uMapSoil: { value: tex('brown_mud_leaves_01', 'diff') },
     uMapGravel: { value: tex('gravel_ground_01', 'diff') }, uMapLitter: { value: tex('forest_leaves_04', 'diff') },
-    uMapDry: { value: tex('grass_path_3', 'diff') },
+    uMapDry: { value: tex('sparse_grass', 'diff') },
     uNorGrass: { value: tex('grass_ground', 'nor_gl') },
     uNorGravel: { value: tex('gravel_ground_01', 'nor_gl') }, uNorLitter: { value: tex('forest_leaves_04', 'nor_gl') },
     uArmGrass: { value: tex('grass_ground', 'arm') }, uArmSoil: { value: tex('brown_mud_leaves_01', 'arm') },
     uArmGravel: { value: tex('gravel_ground_01', 'arm') }, uArmLitter: { value: tex('forest_leaves_04', 'arm') },
     uTileGrass: { value: tileOf('grass_ground') }, uTileSoil: { value: tileOf('brown_mud_leaves_01') },
     uTileGravel: { value: 1.75 }, uTileLitter: { value: tileOf('forest_leaves_04') },
-    uTileDry: { value: tileOf('grass_path_3') },
-    uGain: { value: new THREE.Vector4(1.05, 1.14, 1.06, 1.10) },
-    uNormalStrength: { value: 0.85 },
+    uTileDry: { value: tileOf('sparse_grass') },
+    uGain: { value: new THREE.Vector4(0.92, 0.98, 0.90, 0.92) },
+    uNormalStrength: { value: 1.05 },
   };
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: 0.0, envMapIntensity: 0.34 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: 0.0, envMapIntensity: 0.26 });
   mat.name = 'yard_ground_splat';
   mat.userData.yardUniforms = uniforms;
   mat.onBeforeCompile = (shader) => {
@@ -183,7 +183,9 @@ export async function createYardGround(parent) {
       const relief = (vfbm(x * 1.55 + 3.0, z * 1.55 + 7.0, 3, 801) - 0.5) * 0.060
         + (vfbm(x * 4.8 + 1.0, z * 4.8 + 2.0, 2, 811) - 0.5) * 0.020
         + (vfbm(x * 11.0, z * 11.0, 2, 821) - 0.5) * 0.006;
-      const y = meadowBaseY(lat) + terrainYardOffset(x, z) + fade * (0.005 + relief);
+      // R10: keep the overlay strictly above the base meadow (the old 0.005 offset let negative relief dip
+      // below it, so the darker base poked through as polygon patches once macro contrast was raised).
+      const y = meadowBaseY(lat) + terrainYardOffset(x, z) + fade * (0.024 + relief * 0.5);
       pos[p++] = x; pos[p++] = y; pos[p++] = z;
     }
   }

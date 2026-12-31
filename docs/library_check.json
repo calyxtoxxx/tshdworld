@@ -1,15 +1,14 @@
 {
   "catalogue": {
     "textureSets": 36,
-    "modelSlots": 30,
-    "textureSetsLoadedAtBoot": 26,
-    "gpuEstimateMB": 1183.7,
-    "sourceMB": 153.8,
+    "modelSlots": 32,
+    "textureSetsLoadedAtBoot": 27,
+    "gpuEstimateMB": 1199.7,
+    "sourceMB": 157,
     "lazySets": [
       "worn_asphalt",
       "japanese_zelkova_bark",
       "sakura_bark",
-      "sparse_grass",
       "leafy_grass",
       "concrete_moss",
       "roof_tiles",
@@ -20,17 +19,17 @@
   },
   "lazyLoadAndDispose": {
     "before": {
-      "loaded": 26,
-      "base": 78
+      "loaded": 27,
+      "base": 81
     },
     "afterLoad": {
-      "loaded": 27,
-      "base": 81,
+      "loaded": 28,
+      "base": 84,
       "hasMap": true
     },
     "afterDispose": {
-      "loaded": 26,
-      "base": 78,
+      "loaded": 27,
+      "base": 81,
       "isLoaded": false
     }
   },
@@ -45,10 +44,10 @@
     "variantMaterialCached": true,
     "variantTextureShared": true,
     "variantTextureIsClone": true,
-    "cpuTextureObjects": 228
+    "cpuTextureObjects": 231
   },
   "releaseUnused": {
-    "kept": 26,
+    "kept": 27,
     "sakuraBarkLoadedAfter": false
   },
   "safeVariants": {
@@ -65,26 +64,26 @@
     "usesVariantMaterial": true
   },
   "disposal": {
-    "loadedModelsBefore": 41,
-    "loadedModelsAfter": 40,
+    "loadedModelsBefore": 47,
+    "loadedModelsAfter": 46,
     "variantsAfter": 6,
     "cacheStillHasSlotLod2": false
   },
   "finalStats": {
     "materials": {
-      "setsLoaded": 26,
+      "setsLoaded": 27,
       "setsTotal": 36,
-      "textures": 228,
-      "baseMaps": 78,
+      "textures": 231,
+      "baseMaps": 81,
       "variantTextures": 150,
-      "bytes": 161225206,
+      "bytes": 164599472,
       "variants": 150,
-      "gpuEstimateMB": 1183.7,
-      "cpuTextureObjects": 228
+      "gpuEstimateMB": 1199.7,
+      "cpuTextureObjects": 231
     },
     "models": {
-      "loadedModels": 40,
-      "cachedTriangles": 2055649,
+      "loadedModels": 46,
+      "cachedTriangles": 2530956,
       "variants": 0,
       "instances": 136
     }

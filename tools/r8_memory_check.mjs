@@ -12,8 +12,7 @@ try{
  const t0=Date.now();await page.click('#btn-start');await page.waitForFunction(()=>window.__TSHD__.state==='playing',null,{timeout:15000});
  const state0=await page.evaluate(()=>{const g=window.__TSHD__;return {hdri:g.modules.sky.hdriLoaded,uHdriMix:g.modules.sky.uniforms.uHdriMix.value,envInt:g.modules.sky.mesh.parent.environmentIntensity,hemi:g.modules.sky.hemi.intensity,sun:g.modules.sky.sun.intensity,reflections:!!g.modules.reflections,smaa:!!g.modules.postfx.smaa,passes:g.modules.postfx.composer.passes.map(p=>p.constructor.name)}});
  await page.keyboard.press('m'); // mute audio for clean automated check (does not affect graphics)
- const roadX=z=>1.4*Math.sin((z+6)*.022)+.4*Math.sin(z*.05+.7);const bikeX=roadX(13.6)-2.36,bikeZ=13.6;
- await page.evaluate(([x,y,z,zz,lat])=>{const g=window.__TSHD__;g.teleport(zz,lat,0,0);g.lookAt(x,y,z)},[bikeX+.2,.72,bikeZ,15.35,-.55]);await page.waitForTimeout(700);await page.keyboard.press('e');
+ await page.evaluate(()=>{const g=window.__TSHD__;const b=g.modules.bike.group.position;g.teleport(b.z+2.0,-1.05,0,0);g.lookAt(b.x+0.18,0.78,b.z+0.1)});await page.waitForTimeout(700);await page.keyboard.press('e');
  await page.waitForFunction(()=>window.__TSHD__.state==='memory',null,{timeout:12000});await page.waitForTimeout(3500);
  const mem=await page.evaluate(()=>{const g=window.__TSHD__;return {state:g.state,blend:g.modules.sky.blend,blendTarget:g.modules.sky.blend,hdriMix:g.modules.sky.uniforms.uHdriMix.value,envInt:g.modules.sky.mesh.parent.environmentIntensity,hemi:g.modules.sky.hemi.intensity}});
  await page.screenshot({path:'docs/r8/final/memory_golden_hour.png'});

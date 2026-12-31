@@ -42,7 +42,8 @@ try {
   results.mouseLookYawDelta = +(yaw1 - yaw0).toFixed(3);
 
   // teleport to bike, press E, then Space to skip memory early
-  await page.evaluate(([x, y, z, zz, lat]) => { const g = window.__TSHD__; g.teleport(zz, lat, 0, 0); g.lookAt(x, y, z); }, [bikeX + 0.2, 0.72, bikeZ, 15.35, -0.55]);
+  // R10: use the live bicycle position (R9 moved it to z 12.3); stand on the road just in front of it.
+  await page.evaluate(() => { const g = window.__TSHD__; const b = g.modules.bike.group.position; g.teleport(b.z + 2.0, -1.05, 0, 0); g.lookAt(b.x + 0.18, 0.78, b.z + 0.1); });
   await wait(600);
   results.promptVisible = await page.evaluate(() => !document.getElementById('prompt').classList.contains('hidden'));
   await page.keyboard.press('e');

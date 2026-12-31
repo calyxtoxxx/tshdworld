@@ -1035,7 +1035,7 @@ function makeMaterials() {
   phys('glassShop', { ...glassBase, color: 0x6b818a, opacity: 0.32, envMapIntensity: 2.2, roughness: 0.035 }, { noCast: true, noReceive: true, renderOrder: 3 });
   phys('glassDusty', { ...glassBase, color: 0x58686f, opacity: 0.5, envMapIntensity: 1.9, roughness: 0.12, clearcoatRoughness: 0.1 }, { noCast: true, noReceive: true, renderOrder: 3 });
   const frost = frostedTexture();
-  add('glassFrosted', new THREE.MeshPhysicalMaterial({ map: frost, color: 0xdde5e4, roughness: 0.4, metalness: 0, transparent: true, opacity: 0.93, envMapIntensity: 1.15, ior: 1.5, clearcoat: 0.8, clearcoatRoughness: 0.2, depthWrite: false, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: frost, emissiveIntensity: 0.10 }), { noCast: true, noReceive: true, renderOrder: 3 });
+  add('glassFrosted', new THREE.MeshPhysicalMaterial({ map: frost, color: 0xb7c6c4, roughness: 0.24, metalness: 0, transparent: true, opacity: 0.86, envMapIntensity: 2.0, ior: 1.5, clearcoat: 1.0, clearcoatRoughness: 0.08, depthWrite: false, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: frost, emissiveIntensity: 0.055 }), { noCast: true, noReceive: true, renderOrder: 3 });
   const shoji = shojiTexture();
   add('shojiPaper', new THREE.MeshStandardMaterial({ map: shoji, color: 0xffffff, roughness: 0.95, envMapIntensity: 0.25, emissive: 0xffffff, emissiveMap: shoji, emissiveIntensity: 0.30 }), { noCast: true });
   flat('interiorDark', { color: 0x0b0d0d, roughness: 0.95, envMapIntensity: 0.08 }, { noCast: true });

@@ -57,6 +57,16 @@ const GradeShader = {
       // slightly lift mid-tones in memory, soften contrast
       col = mix(col, pow(max(col, 0.0), vec3(0.94)) * 0.96, uMemory * 0.55);
 
+      // --- R10 photographic look (present daylight): linear-light contrast around 18% grey,
+      // restrained saturation and a cool-shadow / warm-highlight split tone. Memory keeps its own grade.
+      float look = 1.0 - 0.62 * uMemory;
+      float lum0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
+      col = mix(vec3(lum0), col, mix(1.0, 1.05, look));
+      col = pow(max(col, 0.0) / 0.18, vec3(1.0 + 0.085 * look)) * 0.18;
+      col += vec3(0.0018, 0.0022, 0.0030) * look; // gentle shadow fill (keeps shaded eaves readable)
+      vec3 splitTone = mix(vec3(0.93, 0.985, 1.075), vec3(1.035, 1.0, 0.95), smoothstep(0.012, 0.55, lum0));
+      col *= mix(vec3(1.0), splitTone, look);
+
       // --- soft radial vignette
       vec2 q = (vUv - 0.5) * vec2(min(1.0, uAspect / 1.6), 1.0);
       float v = smoothstep(0.28, 0.86, length(q));

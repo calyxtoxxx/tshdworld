@@ -22,6 +22,7 @@ export class FirstPersonController {
     this.bobPhase = 0; this.lastStepIndex = 0;
     this.bobAmp = 0;
     this.keys = new Set();
+    this.touchMove = { f: 0, r: 0 };
     this.sensitivity = 0.0021;
     this.walkSpeed = 1.65;
     this.briskSpeed = 2.85;
@@ -55,7 +56,17 @@ export class FirstPersonController {
 
   setEnabled(v) {
     this.enabled = v;
-    if (!v) { this.keys.clear(); this.vx = 0; this.vz = 0; }
+    if (!v) { this.keys.clear(); this.touchMove.f = 0; this.touchMove.r = 0; this.vx = 0; this.vz = 0; }
+  }
+
+  // Virtual joystick input: f in [-1, 1] (forward positive), r in [-1, 1] (right positive).
+  setTouchMove(f, r) { this.touchMove.f = clamp(f, -1, 1); this.touchMove.r = clamp(r, -1, 1); }
+
+  // Touch look drag in CSS pixels, using the same convention as mouse movement.
+  addTouchLook(dx, dy, sensitivity = 0.0038) {
+    if (!this.enabled) return;
+    this.yaw -= dx * sensitivity;
+    this.pitch = clamp(this.pitch - dy * sensitivity, -1.25, 1.25);
   }
 
   setLook(yaw, pitch = 0) { this.yaw = yaw; this.pitch = pitch; }
@@ -123,9 +134,14 @@ export class FirstPersonController {
 
     if (this.enabled) {
       const k = this.keys;
-      const f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
-      const r = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
-      const sprint = k.has('ShiftLeft') || k.has('ShiftRight');
+      const keyF = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+      const keyR = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
+      let f = keyF + this.touchMove.f;
+      let r = keyR + this.touchMove.r;
+      const mag = Math.hypot(f, r);
+      if (mag > 1) { f /= mag; r /= mag; }
+      const touchMag = Math.hypot(this.touchMove.f, this.touchMove.r);
+      const sprint = k.has('ShiftLeft') || k.has('ShiftRight') || touchMag > 0.92;
       const speed = sprint ? this.briskSpeed : this.walkSpeed;
       const len = Math.hypot(f, r) || 1;
       const sinY = Math.sin(this.yaw), cosY = Math.cos(this.yaw);

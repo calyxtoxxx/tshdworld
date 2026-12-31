@@ -292,15 +292,17 @@ function meadowColor(wx, wz, out, o) {
   const nearRoad = 1 - smoothstep(5, 20, Math.abs(wx - roadX(wz)));
   const green = clamp(nearFields * 0.52 + nearRoad * 0.24 + (n2 - 0.5) * 0.85 + (m1 - 0.5) * 0.45 + 0.12, 0, 1);
   const dry = clamp((n1 - 0.44) * 1.35 + (1 - nearFields) * 0.24 + (m1 - 0.5) * 0.5, 0, 1);
-  const v = 0.84 + 0.22 * n1 + 0.13 * (n3 - 0.5) + 0.10 * (m1 - 0.5) + 0.07 * n2;
-  out[o] = v * lerp(1.16, 0.84, green) * (1 + dry * 0.06);
-  out[o + 1] = v * lerp(0.99, 1.14, green);
-  out[o + 2] = v * lerp(0.90, 0.74, green) * (1 - dry * 0.09);
-  // thin dry / straw-coloured patches (worn lawns, summer heat)
-  const dp = smoothstep(0.58, 0.84, vfbm(wx * 0.085 + 13, wz * 0.085 + 6, 3, 733));
-  out[o] = lerp(out[o], out[o] * 1.10 + 0.015, dp * 0.55);
-  out[o + 1] = lerp(out[o + 1], out[o + 1] * 0.97, dp * 0.55);
-  out[o + 2] = lerp(out[o + 2], out[o + 2] * 0.80, dp * 0.55);
+  // R10: deeper, cooler summer greens with restrained straw patches. The old warm (1.16, 0.99, 0.90)
+  // dry end multiplied the warm sun and turned the open meadow into a flat yellow-green sheet.
+  const v = 0.72 + 0.22 * n1 + 0.13 * (n3 - 0.5) + 0.11 * (m1 - 0.5) + 0.08 * n2;
+  out[o] = v * lerp(0.80, 0.62, green) * (1 + dry * 0.03);
+  out[o + 1] = v * lerp(0.88, 0.98, green);
+  out[o + 2] = v * lerp(0.74, 0.58, green) * (1 - dry * 0.05);
+  // thin dry / straw-coloured patches (worn lawns, summer heat) — keep them olive, not sand.
+  const dp = smoothstep(0.62, 0.86, vfbm(wx * 0.085 + 13, wz * 0.085 + 6, 3, 733));
+  out[o] = lerp(out[o], out[o] * 1.06 + 0.010, dp * 0.50);
+  out[o + 1] = lerp(out[o + 1], out[o + 1] * 0.98, dp * 0.50);
+  out[o + 2] = lerp(out[o + 2], out[o + 2] * 0.84, dp * 0.50);
   // fine mottling so the scanned grass texture does not read as one continuous tone
   const mm = 0.87 + 0.26 * m2;
   out[o] *= mm; out[o + 1] *= mm; out[o + 2] *= mm;
@@ -703,7 +705,7 @@ export function createTerrain(scene) {
     // up exactly with the gutters / channel: left field, right bank north of the channel, grass verge
     // between gutter and channel, low apron right of the channel, right bank south of the channel.
     {
-      const meadowMat = Materials.get('grass_ground', { tile: 2.51, env: 0.3, vertexColors: true, normalScale: 0.9 });
+      const meadowMat = Materials.get('grass_ground', { tile: 2.51, env: 0.24, vertexColors: true, normalScale: 1.0, macro: { scale: 0.085, contrast: 0.28, rough: 0.05, warm: 0.0 } });
       const leftLat = [-350, -250, -160, -95, -55, -32, -20, -13.5, -9.2, -7.4, -5.2, -3.6, -2.9, -2.665];
       const leftY = [-0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.088, -0.078, -0.052, -0.026, -0.012, 0.004];
       const bankLat = [2.665, 2.86, 3.08, 3.30, 3.70, 4.0, 4.335, 5.4, 6.2, 9.5, 14, 22, 40, 80, 150, 250, 350];
@@ -771,7 +773,7 @@ export function createTerrain(scene) {
 function createSideHills() {
   const g = new THREE.Group(); g.name = 'sideHills';
   const mk = (xFoot, xPeak, xBack, zHi, zLo, H0, H1, seed, side) => {
-    const rows = Math.ceil((zHi - zLo) / 5) + 1, cols = 10;
+    const rows = Math.ceil((zHi - zLo) / 1.6) + 1, cols = 38;
     const pos = [], col = [], idx = [];
     for (let i = 0; i < rows; i++) {
       const z = zHi + (zLo - zHi) * (i / (rows - 1));
@@ -784,11 +786,22 @@ function createSideHills() {
         const bump = ((vfbm(x * 0.05 + seed, z * 0.05 + 2, 3, seed + 19) - 0.5) * 0.55 + (vfbm(x * 0.21 + 3, z * 0.21 + seed, 2, seed + 43) - 0.5) * 0.22) * hz * smoothstep(0.05, 0.4, tt);
         const y = -0.25 + hf * hz + bump;
         pos.push(x, Math.max(-0.2, y), z);
-        const mot = 0.52 + 0.82 * vfbm(x * 0.11 + seed, z * 0.11 + 4, 3, seed + 29);
+        const mot = 0.50 + 0.95 * vfbm(x * 0.11 + seed, z * 0.11 + 4, 3, seed + 29);
         const hi = clamp(hf * (0.7 + 0.3 * vfbm(x * 0.06, z * 0.06, 2, seed + 31)), 0, 1);
-        const canopy = smoothstep(0.55, 0.8, vfbm(x * 0.26 + 7, z * 0.26 + seed, 2, seed + 47));
-        // deep forest greens with canopy mottling; occasional warmer sunlit crown patches
-        col.push((lerp(0.012, 0.040, hi) + canopy * 0.022) * mot, (lerp(0.026, 0.072, hi) + canopy * 0.026) * mot, (lerp(0.014, 0.032, hi) + canopy * 0.008) * mot);
+        const canopy = vfbm(x * 0.16 + 7, z * 0.16 + seed, 3, seed + 47);
+        const crown = vfbm(x * 0.42 + 2, z * 0.42 + seed * 0.7, 3, seed + 59);
+        const fine = vfbm(x * 1.05 + 5, z * 1.05 + seed * 1.3, 2, seed + 71);
+        // R10: baked forest-canopy palette (linear). Basic material keeps these values independent of the
+        // key light, so the ridges read as hazy wooded slopes instead of flat lit green polygons.
+        // Multi-scale mottling (stand patches -> individual crowns -> fine foliage grain) sells tree cover.
+        const cover = clamp(0.10 + canopy * 0.62 + (crown - 0.5) * 0.80 + (fine - 0.5) * 0.45, 0, 1);
+        const sunCrown = smoothstep(0.55, 0.86, crown * 0.62 + fine * 0.38 + (1 - hi) * 0.10);
+        const footMist = Math.pow(1 - hi, 2.0) * 0.30;
+        let sr = (lerp(0.012, 0.052, cover) + sunCrown * 0.036) * mot;
+        let sg = (lerp(0.026, 0.078, cover) + sunCrown * 0.044) * mot;
+        let sb = (lerp(0.022, 0.046, cover) + sunCrown * 0.014) * mot;
+        sr = lerp(sr, 0.27, footMist); sg = lerp(sg, 0.35, footMist); sb = lerp(sb, 0.41, footMist);
+        col.push(sr, sg, sb);
       }
     }
     for (let i = 0; i < rows - 1; i++) for (let j = 0; j < cols - 1; j++) {
@@ -800,12 +813,12 @@ function createSideHills() {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.25 });
+    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: true, toneMapped: true });
     const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; g.add(m);
   };
-  mk(-29, -55, -93, 85, -140, 14, 15, 11, -1);     // west ridge starting right behind the house gardens (foot x=-29 hides the far meadow strip)
-  mk(-78, -114, -152, 85, -140, 26, 22, 23, -1);   // west far ridge (layering)
-  mk(76, 98, 132, 80, -135, 12, 13, 37, 1);        // east ridge beyond the paddies & right belt
+  mk(-34, -68, -112, 85, -140, 13, 15, 11, -1);    // west ridge pushed back so it reads as a wooded valley side, not a wall
+  mk(-88, -128, -172, 85, -140, 26, 22, 23, -1);   // west far ridge (layering)
+  mk(82, 110, 150, 80, -135, 12, 13, 37, 1);       // east ridge beyond the paddies & right belt
   return g;
 }
 
@@ -819,12 +832,14 @@ function createMountains() {
     // R9: albedos raised from near-black (2-7%) to plausible forested-slope values; baked haze retargeted
     // toward the scene fog colour and reduced — FogExp2 (fog:true below) now provides the distance ramp,
     // the baked term keeps only valley-foot mist so ridges stay darker than hollows (depth cue).
+    // R10: MeshBasicMaterial + baked light/haze. Values are linear display-referred albedo, so ridges keep
+    // their painterly aerial perspective instead of being blown out by the 8.4-intensity key light.
     { r0: 200, span: 150, base: 13, amp: 30, seed: 11, seg: 340, rows: 13,
-      low: [0.035, 0.065, 0.038], high: [0.105, 0.160, 0.075], haze: [0.44, 0.57, 0.70], hazeAmt: 0.10, sun: [0.11, 0.105, 0.04] },
+      low: [0.018, 0.042, 0.030], high: [0.070, 0.118, 0.060], haze: [0.26, 0.36, 0.42], hazeAmt: 0.10, sun: [0.10, 0.10, 0.045] },
     { r0: 315, span: 195, base: 40, amp: 76, seed: 29, seg: 280, rows: 10,
-      low: [0.060, 0.100, 0.090], high: [0.140, 0.200, 0.150], haze: [0.52, 0.64, 0.76], hazeAmt: 0.18, sun: [0.07, 0.075, 0.05] },
+      low: [0.030, 0.058, 0.062], high: [0.088, 0.132, 0.108], haze: [0.30, 0.41, 0.50], hazeAmt: 0.22, sun: [0.055, 0.065, 0.050] },
     { r0: 470, span: 300, base: 68, amp: 116, seed: 47, seg: 230, rows: 8,
-      low: [0.110, 0.165, 0.220], high: [0.200, 0.270, 0.340], haze: [0.60, 0.71, 0.81], hazeAmt: 0.24, sun: [0.04, 0.05, 0.06] },
+      low: [0.060, 0.095, 0.135], high: [0.130, 0.175, 0.230], haze: [0.34, 0.45, 0.57], hazeAmt: 0.42, sun: [0.030, 0.040, 0.052] },
   ];
   for (const L of layers) {
     const rng = new RNG(L.seed);
@@ -893,9 +908,9 @@ function createMountains() {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    // R9: fog enabled — aerial perspective now comes from the same FogExp2 as the rest of the world
-    // (was: fog:false + painted haze triplets that read as flat teal bands against the sky).
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.15 });
+    // R10: painted aerial perspective (fog:false) — the per-layer haze triplets above are calibrated for the
+    // new Basic material, giving crisp blue-grey distant ridges and darker forested foothills.
+    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, toneMapped: true });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
     g.add(mesh);

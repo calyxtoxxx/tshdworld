@@ -250,15 +250,15 @@ const TREE_SLOTS = {
   },
   // --- Japanese cedar / sugi (tree_fir_01 split into its three bundled trees; twig = needle-covered branch geometry) ---
   fir_a: {
-    height: 18.8, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.20, leafTint: [0.66, 0.82, 0.58],
+    height: 18.8, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.16, leafTint: [0.58, 0.74, 0.52],
     roles: { fir_tree_01_twig: 'leaf', fir_tree_01_dead_branches: 'branch', fir_tree_01_bark: 'trunk', fir_tree_01_trunk_a: 'trunk' },
   },
   fir_b: {
-    height: 14.0, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.20, leafTint: [0.66, 0.82, 0.58],
+    height: 14.0, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.16, leafTint: [0.58, 0.74, 0.52],
     roles: { fir_tree_01_twig: 'leaf', fir_tree_01_dead_branches: 'branch', fir_tree_01_bark: 'trunk', fir_tree_01_trunk_b: 'trunk' },
   },
   fir_c: {
-    height: 14.5, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.20, leafTint: [0.66, 0.82, 0.58],
+    height: 14.5, sway: 0.060, flutter: 0.030, wave: 0.28, backlight: 0.16, leafTint: [0.58, 0.74, 0.52],
     roles: { fir_tree_01_twig: 'leaf', fir_tree_01_dead_branches: 'branch', fir_tree_01_bark: 'trunk', fir_tree_01_trunk_c: 'trunk' },
   },
   // --- Japanese red pine accents (tree_pine_sapling split into its three saplings, scaled up in placement) ---
@@ -276,47 +276,47 @@ const TREE_SLOTS = {
   },
   // --- R4 Blender-built native Japanese trees (real 3D leaf / needle geometry, no alpha cards) ---
   tree_keyaki: {
-    barkTint: [0.82, 0.82, 0.78], height: 8.03, sway: 0.082, flutter: 0.050, backlight: 0.42, leafTint: [1.0, 1.0, 0.97],
+    barkTint: [0.82, 0.82, 0.78], height: 8.03, sway: 0.082, flutter: 0.050, backlight: 0.28, leafTint: [0.78, 0.88, 0.66],
     roles: { keyaki_leaf: 'leaf', keyaki_bark: 'trunk' },
   },
   tree_sakura: {
-    barkTint: [0.86, 0.83, 0.80], height: 4.47, sway: 0.075, flutter: 0.056, backlight: 0.44, leafTint: [0.99, 1.0, 0.94],
+    barkTint: [0.86, 0.83, 0.80], height: 4.47, sway: 0.075, flutter: 0.056, backlight: 0.22, leafTint: [0.62, 0.74, 0.48],
     roles: { sakura_leaf: 'leaf', sakura_bark: 'trunk' },
   },
   tree_sugi: {
-    barkTint: [0.88, 0.84, 0.80], height: 16.77, sway: 0.052, flutter: 0.030, wave: 0.26, backlight: 0.20, leafTint: [0.90, 1.0, 0.94],
+    barkTint: [0.88, 0.84, 0.80], height: 16.77, sway: 0.052, flutter: 0.030, wave: 0.26, backlight: 0.15, leafTint: [0.74, 0.86, 0.80],
     roles: { sugi_leaf: 'leaf', sugi_bark: 'trunk' },
   },
   tree_akamatsu: {
-    barkTint: [0.92, 0.88, 0.84], height: 6.65, sway: 0.060, flutter: 0.040, backlight: 0.30, leafTint: [0.94, 1.0, 0.93],
+    barkTint: [0.92, 0.88, 0.84], height: 6.65, sway: 0.060, flutter: 0.040, backlight: 0.20, leafTint: [0.76, 0.86, 0.72],
     roles: { akamatsu_leaf: 'leaf', akamatsu_bark: 'trunk' },
   },
   // --- bamboo grove (Asia 3D Assets, CC BY 4.0): culms bend with the leaf canopy, leaves flutter ---
   bamboo_clump: {
-    height: 8.41, sway: 0.085, flutter: 0.065, wave: 0.55, backlight: 0.36, leafTint: [0.74, 0.90, 0.56], cut: 0.36,
+    height: 8.41, sway: 0.085, flutter: 0.065, wave: 0.55, backlight: 0.24, leafTint: [0.68, 0.84, 0.52], cut: 0.36,
     roles: { leaf_bamboo: 'leaf', bamboo_green: 'trunk', bamboo_husk: 'trunk' },
   },
   // ===== R9 asset experiment: open3dmodel.org CC BY 4.0 scans (flat baseColor materials, real leaf geometry) =====
   // height = above-ground model height (m); instance s scales. The leaf patch overwrites mat.color with
   // leafTint*(0.80,0.88,0.78); tints tuned to the scene foliage range (raw source factors rendered too dark).
   tree_eoak: {
-    height: 28.3, sway: 0.070, flutter: 0.050, backlight: 0.35, leafTint: [0.34, 0.52, 0.24],
+    height: 28.3, sway: 0.070, flutter: 0.050, backlight: 0.26, leafTint: [0.30, 0.46, 0.20],
     roles: { leaf: 'leaf', dark: 'branch', rachis: 'branch', vein: 'branch', minorVeins: 'branch', stem: 'branch', tip: 'branch', pollen: 'branch' },
   },
   tree_spine: {
-    height: 15.0, sway: 0.045, flutter: 0.022, wave: 0.12, backlight: 0.08, leafTint: [0.17, 0.30, 0.24],
+    height: 15.0, sway: 0.045, flutter: 0.022, wave: 0.12, backlight: 0.06, leafTint: [0.16, 0.28, 0.22],
     roles: { blueWax: 'leaf', vein: 'branch', tip: 'branch', pollen: 'branch' },
   },
 };
 
 // Ground-cover slots: representative world height (m) for the bend weight + wind amplitudes.
 const PLANT_SLOTS = {
-  grass_clump_set: { height: 0.5, sway: 0.07, flutter: 0.05, backlight: 0.55, cut: 0.52 },
-  grass_bermuda: { height: 0.26, sway: 0.045, flutter: 0.03, backlight: 0.5, cut: 0.44 },
-  fern_set: { height: 0.72, sway: 0.05, flutter: 0.032, backlight: 0.5, cut: 0.42 },
-  shrub_03: { height: 1.1, sway: 0.06, flutter: 0.038, backlight: 0.5, cut: 0.42 },
-  nettle_plant: { height: 0.68, sway: 0.055, flutter: 0.04, backlight: 0.5, cut: 0.42 },
-  rice_growing: { height: 0.78, sway: 0.085, flutter: 0.022, wave: 1.0, backlight: 0.55, cut: 0.42 },
+  grass_clump_set: { height: 0.5, sway: 0.07, flutter: 0.05, backlight: 0.36, cut: 0.52 },
+  grass_bermuda: { height: 0.26, sway: 0.045, flutter: 0.03, backlight: 0.32, cut: 0.44 },
+  fern_set: { height: 0.72, sway: 0.05, flutter: 0.032, backlight: 0.32, cut: 0.42 },
+  shrub_03: { height: 1.1, sway: 0.06, flutter: 0.038, backlight: 0.32, cut: 0.42 },
+  nettle_plant: { height: 0.68, sway: 0.055, flutter: 0.04, backlight: 0.32, cut: 0.42 },
+  rice_growing: { height: 0.78, sway: 0.085, flutter: 0.022, wave: 1.0, backlight: 0.38, cut: 0.42 },
 };
 
 // Plain Float32 copy of a geometry: KHR_mesh_quantization / meshopt interleaved normalized attributes must be
@@ -413,12 +413,12 @@ function randDir(rng, out) {
 
 // Leaf palette multipliers (linear space, multiplied with the leaf-cluster texture).
 // Deeper, warmer summer greens (no cyan-green highlights) + occasional olive / yellow-green / dark blue-green cards.
-const COL_DEEP = [0.20, 0.31, 0.15];
-const COL_MID = [0.38, 0.50, 0.24];
-const COL_LIGHT = [0.62, 0.70, 0.36];
-const COL_OLIVE = [0.50, 0.54, 0.22];
-const COL_YGREEN = [0.60, 0.66, 0.30];
-const COL_BLUEGREEN = [0.17, 0.29, 0.21];
+const COL_DEEP = [0.13, 0.21, 0.10];
+const COL_MID = [0.24, 0.34, 0.16];
+const COL_LIGHT = [0.40, 0.50, 0.24];
+const COL_OLIVE = [0.33, 0.37, 0.15];
+const COL_YGREEN = [0.40, 0.46, 0.20];
+const COL_BLUEGREEN = [0.11, 0.20, 0.14];
 function foliageColor(sf, tr, tg, tb, rng) {
   let c = sf < 0.48 ? mix3(COL_DEEP, COL_MID, sf / 0.48) : mix3(COL_MID, COL_LIGHT, (sf - 0.48) / 0.52);
   const r = rng.next();
@@ -436,12 +436,12 @@ function foliageColor(sf, tr, tg, tb, rng) {
 }
 
 // Grass palette multipliers: darker greens + an olive / dry yellow-green share, lower peak brightness.
-const G_DEEP = [0.22, 0.32, 0.18];
-const G_LUSH = [0.36, 0.49, 0.25];
-const G_OLIVE = [0.44, 0.46, 0.24];
-const G_SUN = [0.55, 0.60, 0.31];
-const G_DRY = [0.68, 0.60, 0.35];
-const G_STRAW = [0.76, 0.67, 0.42];
+const G_DEEP = [0.17, 0.26, 0.14];
+const G_LUSH = [0.29, 0.41, 0.20];
+const G_OLIVE = [0.36, 0.38, 0.19];
+const G_SUN = [0.45, 0.50, 0.25];
+const G_DRY = [0.56, 0.50, 0.28];
+const G_STRAW = [0.64, 0.56, 0.34];
 function grassColor(n) {
   if (n < 0.22) return mix3(G_DEEP, G_OLIVE, clamp(n / 0.22, 0, 1));
   if (n < 0.46) return mix3(G_OLIVE, G_LUSH, (n - 0.22) / 0.24);
@@ -451,9 +451,9 @@ function grassColor(n) {
 }
 
 // Rice palette multipliers: calmer, less saturated greens (deep -> sunlit light) + occasional yellow-green.
-const R_DEEP = [0.20, 0.36, 0.16];
-const R_LIGHT = [0.52, 0.66, 0.30];
-const R_YEL = [0.58, 0.62, 0.28];
+const R_DEEP = [0.115, 0.22, 0.095];
+const R_LIGHT = [0.29, 0.41, 0.175];
+const R_YEL = [0.35, 0.39, 0.17];
 function riceColor(x, z, rng) {
   const patch = vnoise(x * 0.085, z * 0.085, 73) * 0.7 + vnoise(x * 0.31, z * 0.31, 91) * 0.3;
   const t = clamp(0.16 + patch * 0.80 + rng.range(-0.3, 0.3), 0, 1);
@@ -466,7 +466,8 @@ function riceColor(x, z, rng) {
 // ---------------------------------------------------------------------------
 // createVegetation
 // ---------------------------------------------------------------------------
-export async function createVegetation(scene) {
+export async function createVegetation(scene, opts = {}) {
+  const MOBILE_LOD = !!opts.mobile; // phones drop LOD0 hero trees (471k tris -> 120k) while keeping the same silhouettes
   const group = new THREE.Group();
   group.name = 'vegetation';
   scene.add(group);
@@ -1171,7 +1172,7 @@ export async function createVegetation(scene) {
   const cardGeo = new THREE.PlaneGeometry(1, 1);
   const leafMats = leafTextures.map((tex) => attachWind(new THREE.MeshStandardMaterial({
     map: tex, side: THREE.DoubleSide, alphaTest: 0.42, transparent: false, depthWrite: true,
-    roughness: 0.84, metalness: 0.0, envMapIntensity: 0.22, color: 0xffffff,
+    roughness: 0.84, metalness: 0.0, envMapIntensity: 0.22, color: 0xe2e5d8,
     emissive: 0x000000, emissiveIntensity: 0,
   }), 'foliage'));
   const leafMeshes = [];
@@ -1541,7 +1542,7 @@ export async function createVegetation(scene) {
     const tex = T.ricePlant(idx + 1);
     const mat = attachWind(new THREE.MeshStandardMaterial({
       map: tex, side: THREE.DoubleSide, alphaTest: 0.42, transparent: false, depthWrite: true,
-      roughness: 0.88, metalness: 0.0, envMapIntensity: 0.26, emissive: 0x000000,
+      roughness: 0.88, metalness: 0.0, envMapIntensity: 0.26, color: 0xc2c7b4, emissive: 0x000000,
     }), 'rice');
     const mesh = buildInstanced(makeCrossCardGeometry(), mat, list, { cast: false, receive: true });
     mesh.name = 'rice_' + (idx + 1);
@@ -1571,11 +1572,11 @@ export async function createVegetation(scene) {
   }
   // Subtle per-instance multiplier: warm/yellow (dry) ↔ cool/deep greens so the scanned sets blend with the seeded palette.
   function plantTint(kind) {
-    let t = rng.range(1.02, 1.28), w = rng.range(-0.25, 0.35);
-    if (kind === 'dry') { t = rng.range(1.02, 1.22); w = rng.range(0.45, 0.85); }
-    else if (kind === 'lush') { w = rng.range(-0.5, 0.2); t = rng.range(1.05, 1.26); }
-    else if (kind === 'warm') { w = rng.range(0.15, 0.55); t = rng.range(1.04, 1.24); }
-    else if (kind === 'rice') { t = rng.range(0.9, 1.08); w = rng.range(-0.15, 0.35); return [0.34 * t * (1 + 0.07 * w), 0.56 * t, 0.28 * t * (1 - 0.11 * w)]; }
+    let t = rng.range(0.92, 1.14), w = rng.range(-0.35, 0.22);
+    if (kind === 'dry') { t = rng.range(0.96, 1.12); w = rng.range(0.32, 0.68); }
+    else if (kind === 'lush') { w = rng.range(-0.55, 0.05); t = rng.range(0.98, 1.18); }
+    else if (kind === 'warm') { w = rng.range(0.10, 0.45); t = rng.range(0.96, 1.12); }
+    else if (kind === 'rice') { t = rng.range(0.84, 1.0); w = rng.range(-0.2, 0.25); return [0.25 * t * (1 + 0.07 * w), 0.42 * t, 0.19 * t * (1 - 0.11 * w)]; }
     return [t * (1 + 0.09 * w), t, t * (1 - 0.17 * w)];
   }
 
@@ -1822,7 +1823,8 @@ export async function createVegetation(scene) {
     const groups = new Map();
     for (const t of scannedTrees) {
       let m = null;
-      for (let lod = t.lod; lod <= 2 && !m; lod++) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
+      const startLod = MOBILE_LOD ? Math.min(2, t.lod + 1) : t.lod;
+      for (let lod = startLod; lod <= 2 && !m; lod++) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
       for (let lod = t.lod - 1; lod >= 0 && !m; lod--) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
       if (!m) continue;
       const key = t.slot + ':' + m.lod;

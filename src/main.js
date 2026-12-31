@@ -27,7 +27,37 @@ const dom = {
   btnStart: $('btn-start'), loadbar: $('loadbar').firstElementChild, pauseScreen: $('pause-screen'),
   pauseKicker: $('pause-kicker'), pauseTitle: $('pause-title'), pauseText: $('pause-text'),
   helpPanel: $('help-panel'), resumeHint: $('resume-hint'),
+  skipHint: $('skip-hint'), touchUI: $('touch-ui'), touchLook: $('touch-look'),
+  touchJoystick: $('touch-joystick'), touchKnob: $('touch-knob'),
+  touchQuality: $('touch-quality'), touchSound: $('touch-sound'), touchPause: $('touch-pause'),
 };
+
+// Touch / phone detection. Coarse pointer (phone/tablet) gets touch controls and lighter rendering.
+const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches
+  || (navigator.maxTouchPoints > 0 && !window.matchMedia('(pointer: fine)').matches);
+const IS_MOBILE = IS_TOUCH || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+const BASE_PIXEL_RATIO = IS_TOUCH ? 1 : 1.5;
+
+// Mobile graphics quality presets. Auto keeps adaptive resolution stepping; High/Medium/Low lock it.
+const QUALITY_PRESETS = {
+  auto:   { label: 'Auto',   scale: 1,    shadow: IS_TOUCH ? 1536 : 4096, bloom: true,  smaa: true,  adaptive: true },
+  high:   { label: 'High',   scale: 1,    shadow: IS_TOUCH ? 2048 : 4096, bloom: true,  smaa: true,  adaptive: false },
+  medium: { label: 'Medium', scale: 0.8,  shadow: 1024,                  bloom: true,  smaa: true,  adaptive: false },
+  low:    { label: 'Low',    scale: 0.65, shadow: 1024,                  bloom: false, smaa: false, adaptive: false },
+};
+// Phones keep their own quality choice so a low-power phone setting never degrades the desktop look.
+const QUALITY_KEY = IS_TOUCH ? 'tshd-quality' : 'tshd-quality-desktop';
+function loadQualityMode() {
+  try {
+    const q = localStorage.getItem(QUALITY_KEY);
+    if (q && QUALITY_PRESETS[q]) return q;
+  } catch (e) { /* ignore storage errors */ }
+  return 'auto';
+}
+let qualityMode = loadQualityMode();
+const qualityPreset = () => QUALITY_PRESETS[qualityMode] || QUALITY_PRESETS.auto;
+let renderScale = IS_TOUCH ? qualityPreset().scale : 1;
+let currentShadowSize = qualityPreset().shadow;
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -52,6 +82,8 @@ let postEnabled = true;    // debug: false renders the raw scene without post-pr
 // Optional GPU frame timer (EXT_disjoint_timer_query_webgl2) used by tools/perf.mjs. No cost when inactive.
 const gpu = { supported: false, active: false, ext: null, gl: null, inFlight: [], samples: [], capacity: 180 };
 let attractPose = { z: 34.5, t: 0 };
+// mobile adaptive-resolution accounting
+let perfAccum = 0, perfFrames = 0;
 
 // ---------------------------------------------------------------------------
 // GPU frame timer (EXT_disjoint_timer_query_webgl2). Measures the GPU time of the whole frame
@@ -107,7 +139,7 @@ boot().catch((err) => {
 
 async function boot() {
   renderer = new THREE.WebGLRenderer({ canvas: dom.canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, BASE_PIXEL_RATIO) * renderScale);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -135,7 +167,7 @@ async function boot() {
 
   const stages = [
     ['Warming the afternoon light', async () => {
-      sky = createSky(scene, renderer);
+      sky = createSky(scene, renderer, { shadowMapSize: qualityPreset().shadow });
       await sky.loadHDRI();
     }],
     ['Laying the road and paddies', async () => {
@@ -152,7 +184,7 @@ async function boot() {
       bike.group.rotation.y = roadYaw(LANDMARKS.bicycle.z) + 0.05;
       scene.add(bike.group);
     }],
-    ['Growing the summer', async () => { vegetation = await createVegetation(scene); }],
+    ['Growing the summer', async () => { vegetation = await createVegetation(scene, { mobile: IS_TOUCH }); }],
     ['Dressing the yards and gardens', async () => { grounds = await createGrounds(scene); }],
     ['Resolving House C reflections', () => {
       try { reflections = createHouseCGlassProbe({ scene, renderer, buildings }); } catch (e) { console.warn('[reflections] House C glass probe unavailable', e); }
@@ -204,10 +236,15 @@ async function boot() {
     } catch (e) { console.warn('audio.configure failed', e); }
   }
 
-  postfx = createPostFX(renderer, scene, camera, { samples: 4 });
+  // Phones skip the 4x MSAA HDR target (SMAAPass still softens edges) and use a smaller shadow map.
+  postfx = createPostFX(renderer, scene, camera, { samples: IS_TOUCH ? 0 : 4 });
+  applyQuality(qualityMode, false);
 
   window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
   bindInput();
+  bindTouch();
 
   // first render to compile shaders / upload textures while still on the loading screen
   dom.btnStart.textContent = 'Loading — first light…';
@@ -237,16 +274,24 @@ function placeTitleCamera(t) {
 // ---------------------------------------------------------------------------
 // input & pointer lock
 // ---------------------------------------------------------------------------
+function activateCurrent() {
+  if (state === 'playing' && currentInteractable) { const it = currentInteractable; hidePrompt(); it.onActivate(); }
+}
+
 function bindInput() {
   dom.btnStart.addEventListener('click', onStartClick);
   dom.pauseScreen.addEventListener('click', onPauseClick);
   dom.canvas.addEventListener('click', () => {
+    if (IS_TOUCH) return;
     if (state === 'playing' && document.pointerLockElement !== dom.canvas) requestLock();
     if (state === 'pausedReturn') continueAfterMemory();
   });
+  dom.prompt.addEventListener('click', (e) => { e.stopPropagation(); if (IS_TOUCH) activateCurrent(); });
+  dom.skipHint.addEventListener('click', (e) => { e.stopPropagation(); if (state === 'memory') exitMemory(); });
   dom.resumeHint.addEventListener('click', () => { if (state === 'pausedReturn') continueAfterMemory(); });
 
   document.addEventListener('pointerlockchange', () => {
+    if (IS_TOUCH) return;
     const locked = document.pointerLockElement === dom.canvas;
     if (locked) {
       if (state === 'paused') resumeFromPause();
@@ -261,9 +306,7 @@ function bindInput() {
       if (state === 'memory') { e.preventDefault(); exitMemory(); }
       else if (state === 'playing') e.preventDefault();
     }
-    if (e.code === 'KeyE' && state === 'playing' && !e.repeat) {
-      if (currentInteractable) { const it = currentInteractable; hidePrompt(); it.onActivate(); }
-    }
+    if (e.code === 'KeyE' && state === 'playing' && !e.repeat) activateCurrent();
     if (e.code === 'KeyM' && !e.repeat) toggleSound();
     if (e.code === 'KeyH' && !e.repeat && (state === 'playing' || state === 'paused' || state === 'pausedReturn')) {
       dom.helpPanel.classList.toggle('hidden');
@@ -277,6 +320,7 @@ function bindInput() {
 }
 
 function requestLock() {
+  if (IS_TOUCH) return;
   try {
     const p = dom.canvas.requestPointerLock && dom.canvas.requestPointerLock();
     if (p && p.catch) p.catch(() => {});
@@ -301,10 +345,10 @@ async function onStartClick() {
   dom.startScreen.style.display = 'none';
   dom.hud.classList.remove('hidden');
   dom.hud.setAttribute('aria-hidden', 'false');
-  dom.canvas.style.cursor = 'none';
+  dom.canvas.style.cursor = IS_TOUCH ? 'default' : 'none';
   state = 'playing';
   controller.setEnabled(true);
-  requestLock();
+  if (IS_TOUCH) showTouchUI(true); else requestLock();
   await fadeTo(0, 1100, '#050607');
   showPlaceLabel();
 }
@@ -315,9 +359,10 @@ function pauseGame() {
   controller.setEnabled(false);
   dom.pauseKicker.textContent = 'Paused';
   dom.pauseTitle.textContent = 'The road waits.';
-  dom.pauseText.textContent = 'Click anywhere to keep walking.';
+  dom.pauseText.textContent = IS_TOUCH ? 'Tap anywhere to keep walking.' : 'Click anywhere to keep walking.';
   dom.pauseScreen.classList.remove('hidden');
   dom.canvas.style.cursor = 'default';
+  if (IS_TOUCH) showTouchUI(false);
   hidePrompt();
 }
 
@@ -325,8 +370,9 @@ function resumeFromPause() {
   if (state !== 'paused') return;
   state = 'playing';
   dom.pauseScreen.classList.add('hidden');
-  dom.canvas.style.cursor = 'none';
+  dom.canvas.style.cursor = IS_TOUCH ? 'default' : 'none';
   controller.setEnabled(true);
+  if (IS_TOUCH) { showTouchUI(true); resetJoystick(); }
 }
 
 async function onPauseClick() {
@@ -339,10 +385,127 @@ async function onPauseClick() {
 function continueAfterMemory() {
   if (state !== 'pausedReturn') return;
   dom.resumeHint.classList.add('hidden');
-  dom.canvas.style.cursor = 'none';
+  dom.canvas.style.cursor = IS_TOUCH ? 'default' : 'none';
   state = 'playing';
   controller.setEnabled(true);
-  requestLock();
+  if (IS_TOUCH) { showTouchUI(true); resetJoystick(); } else requestLock();
+}
+
+// ---------------------------------------------------------------------------
+// touch controls: virtual joystick (move), drag anywhere else (look), tap UI
+// ---------------------------------------------------------------------------
+let joyPointer = null, joyCenter = { x: 0, y: 0 };
+let lookPointer = null, lookLast = { x: 0, y: 0 };
+
+function showTouchUI(on) {
+  if (!IS_TOUCH) return;
+  dom.touchUI.classList.toggle('hidden', !on);
+  dom.touchUI.classList.toggle('active', on);
+  dom.touchUI.setAttribute('aria-hidden', String(!on));
+  if (!on) resetJoystick();
+}
+
+// ---------------------------------------------------------------------------
+// graphics quality control (phone/tablet: Quality button; desktop: debug API)
+// ---------------------------------------------------------------------------
+function setShadowSize(n) {
+  if (!sky || !sky.sun || !sky.sun.shadow || currentShadowSize === n) return;
+  currentShadowSize = n;
+  const sh = sky.sun.shadow;
+  sh.mapSize.set(n, n);
+  if (sh.map) { sh.map.dispose(); sh.map = null; }
+  sh.needsUpdate = true;
+}
+
+function applyQuality(mode, announce = false) {
+  if (!QUALITY_PRESETS[mode]) mode = 'auto';
+  qualityMode = mode;
+  try { localStorage.setItem(QUALITY_KEY, mode); } catch (e) { /* ignore */ }
+  const p = qualityPreset();
+  if (IS_TOUCH) renderScale = p.adaptive ? 1 : p.scale;
+  if (postfx) {
+    if (postfx.bloom) postfx.bloom.enabled = p.bloom;
+    if (postfx.smaa) postfx.smaa.enabled = p.smaa;
+  }
+  if (IS_TOUCH) setShadowSize(p.shadow);
+  if (renderer && camera && postfx) onResize();
+  if (dom.touchQuality) {
+    dom.touchQuality.textContent = 'Quality · ' + p.label;
+    dom.touchQuality.setAttribute('aria-label', 'Graphics quality: ' + p.label);
+  }
+  perfAccum = 0; perfFrames = 0;
+  if (announce) showToast('Quality: ' + p.label, 1600);
+}
+
+function cycleQuality() {
+  const order = ['auto', 'high', 'medium', 'low'];
+  applyQuality(order[(order.indexOf(qualityMode) + 1) % order.length], true);
+}
+
+function resetJoystick() {
+  joyPointer = null;
+  if (controller) controller.setTouchMove(0, 0);
+  if (dom.touchKnob) dom.touchKnob.style.transform = 'translate(0px, 0px)';
+}
+
+function updateJoystick(e) {
+  const max = dom.touchJoystick.clientWidth * 0.36;
+  let dx = e.clientX - joyCenter.x, dy = e.clientY - joyCenter.y;
+  const len = Math.hypot(dx, dy);
+  if (len > max) { dx = (dx / len) * max; dy = (dy / len) * max; }
+  dom.touchKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+  const nx = dx / max, ny = dy / max;
+  // dead zone so a resting thumb doesn't creep
+  const dead = 0.12;
+  const apply = (v) => Math.abs(v) < dead ? 0 : (v - Math.sign(v) * dead) / (1 - dead);
+  if (controller) controller.setTouchMove(-apply(ny), apply(nx));
+}
+
+function bindTouch() {
+  if (!IS_TOUCH || !dom.touchUI) return;
+  const joy = dom.touchJoystick;
+  joy.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    e.preventDefault(); e.stopPropagation();
+    joyPointer = e.pointerId;
+    try { joy.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    const r = joy.getBoundingClientRect();
+    joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    updateJoystick(e);
+  });
+  joy.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== joyPointer) return;
+    e.preventDefault();
+    updateJoystick(e);
+  });
+  const endJoy = (e) => { if (e.pointerId === joyPointer) resetJoystick(); };
+  joy.addEventListener('pointerup', endJoy);
+  joy.addEventListener('pointercancel', endJoy);
+  joy.addEventListener('lostpointercapture', endJoy);
+
+  dom.touchLook.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing' || lookPointer !== null) return;
+    e.preventDefault();
+    lookPointer = e.pointerId;
+    lookLast = { x: e.clientX, y: e.clientY };
+    try { dom.touchLook.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  dom.touchLook.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== lookPointer) return;
+    e.preventDefault();
+    const dx = e.clientX - lookLast.x, dy = e.clientY - lookLast.y;
+    lookLast = { x: e.clientX, y: e.clientY };
+    if (controller) controller.addTouchLook(dx, dy);
+  });
+  const endLook = (e) => { if (e.pointerId === lookPointer) lookPointer = null; };
+  dom.touchLook.addEventListener('pointerup', endLook);
+  dom.touchLook.addEventListener('pointercancel', endLook);
+  dom.touchLook.addEventListener('lostpointercapture', endLook);
+
+  dom.touchQuality.addEventListener('click', (e) => { e.stopPropagation(); cycleQuality(); });
+  dom.touchSound.addEventListener('click', (e) => { e.stopPropagation(); toggleSound(); });
+  dom.touchPause.addEventListener('click', (e) => { e.stopPropagation(); if (state === 'playing') pauseGame(); });
+  dom.touchUI.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 // ---------------------------------------------------------------------------
@@ -390,6 +553,10 @@ function toggleSound() {
   if (!audio) return;
   soundMuted = !soundMuted;
   try { audio.setMuted(soundMuted); } catch (e) { /* ignore */ }
+  if (dom.touchSound) {
+    dom.touchSound.textContent = soundMuted ? 'Muted' : 'Sound';
+    dom.touchSound.setAttribute('aria-pressed', String(soundMuted));
+  }
   showToast(soundMuted ? 'Sound off' : 'Sound on', 1400);
 }
 
@@ -417,6 +584,7 @@ async function startMemory() {
   if (state !== 'playing' || !memory) return;
   state = 'memEnter';
   controller.setEnabled(false);
+  showTouchUI(false);
   savedPose = controller.getPose();
   hidePrompt();
   dom.canvas.style.cursor = 'default';
@@ -464,6 +632,7 @@ async function exitMemory() {
   // present-day again: exact location, empty road, bicycle where it was
   state = 'pausedReturn';
   dom.resumeHint.classList.remove('hidden');
+  if (IS_TOUCH) dom.resumeHint.textContent = 'Tap to keep walking';
   showToast('The road is quiet again.', 5200);
 }
 
@@ -494,10 +663,23 @@ function updateInteraction() {
 
 function frame(now) {
   requestAnimationFrame(frame);
-  let dt = (now - lastTime) / 1000;
+  let rawDt = (now - lastTime) / 1000;
   lastTime = now;
-  if (!(dt > 0)) dt = 0.016;
-  dt = Math.min(dt, 0.05) * timeScale;
+  if (!(rawDt > 0)) rawDt = 0.016;
+  let dt = Math.min(rawDt, 0.05) * timeScale;
+
+  // Phones (Auto quality): if sustained frame time drops below ~31 fps, step down render resolution.
+  if (IS_TOUCH && qualityPreset().adaptive && state === 'playing' && !document.hidden && rawDt < 0.5) {
+    perfAccum += rawDt; perfFrames++;
+    if (perfFrames >= 90) {
+      const avg = perfAccum / perfFrames;
+      perfAccum = 0; perfFrames = 0;
+      if (avg > 0.032 && renderScale > 0.66) {
+        renderScale = Math.max(0.65, renderScale - 0.15);
+        onResize();
+      }
+    }
+  } else { perfAccum = 0; perfFrames = 0; }
   elapsedGlobal += dt;
   const t = elapsedGlobal;
 
@@ -571,8 +753,10 @@ function step(dt, t) {
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
   camera.aspect = w / h;
+  // Portrait phones keep a 62 deg horizontal-ish view instead of the cramped 35 deg vertical-FOV crop.
+  camera.fov = camera.aspect < 1 ? clamp(62 + (1 - camera.aspect) * 24, 62, 80) : 62;
   camera.updateProjectionMatrix();
-  const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const pr = Math.min(window.devicePixelRatio || 1, BASE_PIXEL_RATIO) * renderScale;
   renderer.setPixelRatio(pr);
   renderer.setSize(w, h);
   if (postfx) postfx.setSize(w, h);
@@ -622,6 +806,9 @@ window.__TSHD__ = {
   get postEnabled() { return postEnabled; },
   // R4 visual comparison helper: switch the present-day lighting preset live.
   setPresentPreset(name) { return sky ? sky.setPresentPreset(name) : false; },
+  // Graphics quality: auto | high | medium | low (mobile touch button cycles the same modes).
+  setQuality(mode) { applyQuality(mode, false); return qualityMode; },
+  get quality() { return { mode: qualityMode, label: qualityPreset().label, renderScale, shadowSize: currentShadowSize, auto: !!qualityPreset().adaptive }; },
   // R9 experiment knobs: live overrides for controlled lighting experiments (reset via setPresentPreset).
   setExposure(v) { renderer.toneMappingExposure = v; return v; },
   setToneMapping(name) {
@@ -651,6 +838,8 @@ window.__TSHD__ = {
       textures: renderer ? renderer.info.memory.textures : 0,
       programs: renderer && renderer.info.programs ? renderer.info.programs.length : 0,
       pixelRatio: renderer ? renderer.getPixelRatio() : 1,
+      touch: IS_TOUCH, mobile: IS_MOBILE, renderScale,
+      quality: qualityMode, qualityLabel: qualityPreset().label, shadowSize: currentShadowSize,
       size: [window.innerWidth, window.innerHeight],
       library: { setsLoaded: Materials.stats.setsLoaded, setsTotal: Materials.stats.setsTotal, baseMaps: Materials.stats.baseMaps, cpuTextures: Materials.stats.cpuTextures, variants: Materials.stats.variants, sourceMB: +(Materials.stats.bytes / 1048576).toFixed(1), gpuEstimateMB: Materials.stats.gpuEstimateMB, modelsLoaded: Models.stats.loadedModels, modelVariants: Models.stats.variants },
     };

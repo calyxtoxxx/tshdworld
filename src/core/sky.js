@@ -103,7 +103,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function lerpRGB(out, a, b, t) { out[0] = lerp(a[0], b[0], t); out[1] = lerp(a[1], b[1], t); out[2] = lerp(a[2], b[2], t); return out; }
 function toVec3(v, arr) { v.set(arr[0], arr[1], arr[2]); return v; }
 
-export function createSky(scene, renderer, { shadows = true } = {}) {
+export function createSky(scene, renderer, { shadows = true, shadowMapSize = 4096 } = {}) {
   const geo = new THREE.SphereGeometry(1, 48, 24);
   const uniforms = {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
@@ -133,7 +133,7 @@ export function createSky(scene, renderer, { shadows = true } = {}) {
   const sun = new THREE.DirectionalLight(0xfff0d8, 3.5);
   if (shadows) {
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
     const c = sun.shadow.camera;
     // Cover the whole playable corridor (z -78..+42, x -45..+40) so House C, the yards and the far
     // tree line receive real sun shadows too (earlier frustum stopped around z=-28).

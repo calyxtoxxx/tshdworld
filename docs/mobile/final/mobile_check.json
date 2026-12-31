@@ -1,0 +1,533 @@
+{
+  "url": "http://127.0.0.1:4182/",
+  "runs": {
+    "portrait": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "steps": {
+        "start": {
+          "coarse": true,
+          "btn": {
+            "x": 20,
+            "y": 647,
+            "w": 232,
+            "h": 48,
+            "display": "block",
+            "visible": true
+          },
+          "title": {
+            "x": 20,
+            "y": 447,
+            "w": 268,
+            "h": 93,
+            "display": "block",
+            "visible": true
+          },
+          "credit": {
+            "x": 20,
+            "y": 784,
+            "w": 351,
+            "h": 22,
+            "display": "block",
+            "visible": true
+          },
+          "touchOnlyHint": {
+            "x": 20,
+            "y": 731,
+            "w": 351,
+            "h": 35,
+            "display": "flex",
+            "visible": true
+          },
+          "desktopHint": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "display": "none",
+            "visible": false
+          }
+        },
+        "playing": {
+          "info": {
+            "state": "playing",
+            "pose": {
+              "x": 1.879084391795859,
+              "z": 31,
+              "yaw": 0,
+              "pitch": -0.03
+            },
+            "calls": 1003,
+            "tris": 5983847,
+            "memoryActive": false,
+            "memoryBlend": 0,
+            "colliders": 48,
+            "geometries": 602,
+            "textures": 293,
+            "programs": 107,
+            "pixelRatio": 1,
+            "touch": true,
+            "mobile": true,
+            "renderScale": 1,
+            "quality": "auto",
+            "qualityLabel": "Auto",
+            "shadowSize": 1536,
+            "size": [
+              390,
+              844
+            ],
+            "library": {
+              "setsLoaded": 27,
+              "setsTotal": 36,
+              "baseMaps": 81,
+              "variants": 147,
+              "sourceMB": 157,
+              "gpuEstimateMB": 1199.7,
+              "modelsLoaded": 47,
+              "modelVariants": 6
+            }
+          },
+          "quality": {
+            "mode": "auto",
+            "label": "Auto",
+            "renderScale": 1,
+            "shadowSize": 1536,
+            "auto": true
+          },
+          "touchUI": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844,
+            "right": 390,
+            "bottom": 844
+          },
+          "joystick": {
+            "x": 22,
+            "y": 698,
+            "w": 124,
+            "h": 124,
+            "right": 146,
+            "bottom": 822
+          },
+          "look": {
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 844,
+            "right": 390,
+            "bottom": 844
+          },
+          "buttons": {
+            "x": 113,
+            "y": 12,
+            "w": 265,
+            "h": 40,
+            "right": 378,
+            "bottom": 52
+          },
+          "btnQuality": {
+            "x": 113,
+            "y": 12,
+            "w": 121,
+            "h": 40,
+            "right": 235,
+            "bottom": 52
+          },
+          "btnSound": {
+            "x": 241,
+            "y": 12,
+            "w": 68,
+            "h": 40,
+            "right": 308,
+            "bottom": 52
+          },
+          "btnPause": {
+            "x": 314,
+            "y": 12,
+            "w": 64,
+            "h": 40,
+            "right": 378,
+            "bottom": 52
+          },
+          "place": {
+            "x": 18,
+            "y": 64,
+            "w": 235,
+            "h": 67,
+            "right": 253,
+            "bottom": 131
+          },
+          "prompt": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "fov": 74.90995260663507,
+          "overlap": false
+        },
+        "look": {
+          "beforeYaw": 0,
+          "afterYaw": 0.342,
+          "delta": 0.342
+        },
+        "joystick": {
+          "z0": 31,
+          "z1": 27.02,
+          "z2": 26.84,
+          "moved": 3.98
+        },
+        "quality": {
+          "before": "auto",
+          "after": {
+            "mode": "high",
+            "label": "High",
+            "saved": "high",
+            "text": "Quality · High"
+          }
+        },
+        "sound": {
+          "label": "Muted",
+          "pressed": "true"
+        },
+        "pause": {
+          "paused": {
+            "state": "paused",
+            "text": "Tap anywhere to keep walking.",
+            "touchHidden": true
+          },
+          "resumed": {
+            "state": "playing",
+            "touchHidden": false
+          }
+        },
+        "memory": {
+          "state": "memory",
+          "touchHidden": true,
+          "skip": {
+            "x": 263,
+            "y": 111,
+            "w": 112,
+            "h": 32
+          }
+        },
+        "return": {
+          "state": "pausedReturn",
+          "hint": "Tap to keep walking"
+        },
+        "continued": {
+          "state": "playing",
+          "touchHidden": false
+        }
+      },
+      "issues": [],
+      "finalInfo": {
+        "state": "playing",
+        "pose": {
+          "x": -0.3689417983082187,
+          "z": 13.7,
+          "yaw": 0.8688347600581245,
+          "pitch": -0.3686069865730233
+        },
+        "calls": 691,
+        "tris": 5003419,
+        "memoryActive": false,
+        "memoryBlend": 0,
+        "colliders": 48,
+        "geometries": 905,
+        "textures": 295,
+        "programs": 173,
+        "pixelRatio": 1,
+        "touch": true,
+        "mobile": true,
+        "renderScale": 1,
+        "quality": "auto",
+        "qualityLabel": "Auto",
+        "shadowSize": 1536,
+        "size": [
+          390,
+          844
+        ],
+        "library": {
+          "setsLoaded": 27,
+          "setsTotal": 36,
+          "baseMaps": 81,
+          "variants": 147,
+          "sourceMB": 157,
+          "gpuEstimateMB": 1199.7,
+          "modelsLoaded": 47,
+          "modelVariants": 6
+        }
+      }
+    },
+    "landscape": {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "steps": {
+        "start": {
+          "coarse": true,
+          "btn": {
+            "x": 51,
+            "y": 194,
+            "w": 232,
+            "h": 48,
+            "display": "block",
+            "visible": true
+          },
+          "title": {
+            "x": 51,
+            "y": 135,
+            "w": 169,
+            "h": 59,
+            "display": "block",
+            "visible": true
+          },
+          "credit": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "display": "none",
+            "visible": false
+          },
+          "touchOnlyHint": {
+            "x": 51,
+            "y": 255,
+            "w": 417,
+            "h": 14,
+            "display": "flex",
+            "visible": true
+          },
+          "desktopHint": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "display": "none",
+            "visible": false
+          }
+        },
+        "playing": {
+          "info": {
+            "state": "playing",
+            "pose": {
+              "x": 1.879084391795859,
+              "z": 31,
+              "yaw": 0,
+              "pitch": -0.03
+            },
+            "calls": 1055,
+            "tris": 6048736,
+            "memoryActive": false,
+            "memoryBlend": 0,
+            "colliders": 48,
+            "geometries": 602,
+            "textures": 293,
+            "programs": 107,
+            "pixelRatio": 1,
+            "touch": true,
+            "mobile": true,
+            "renderScale": 1,
+            "quality": "auto",
+            "qualityLabel": "Auto",
+            "shadowSize": 1536,
+            "size": [
+              844,
+              390
+            ],
+            "library": {
+              "setsLoaded": 27,
+              "setsTotal": 36,
+              "baseMaps": 81,
+              "variants": 147,
+              "sourceMB": 157,
+              "gpuEstimateMB": 1199.7,
+              "modelsLoaded": 47,
+              "modelVariants": 6
+            }
+          },
+          "quality": {
+            "mode": "auto",
+            "label": "Auto",
+            "renderScale": 1,
+            "shadowSize": 1536,
+            "auto": true
+          },
+          "touchUI": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390,
+            "right": 844,
+            "bottom": 390
+          },
+          "joystick": {
+            "x": 16,
+            "y": 272,
+            "w": 104,
+            "h": 104,
+            "right": 120,
+            "bottom": 376
+          },
+          "look": {
+            "x": 0,
+            "y": 0,
+            "w": 844,
+            "h": 390,
+            "right": 844,
+            "bottom": 390
+          },
+          "buttons": {
+            "x": 567,
+            "y": 12,
+            "w": 265,
+            "h": 40,
+            "right": 832,
+            "bottom": 52
+          },
+          "btnQuality": {
+            "x": 567,
+            "y": 12,
+            "w": 121,
+            "h": 40,
+            "right": 689,
+            "bottom": 52
+          },
+          "btnSound": {
+            "x": 695,
+            "y": 12,
+            "w": 68,
+            "h": 40,
+            "right": 762,
+            "bottom": 52
+          },
+          "btnPause": {
+            "x": 768,
+            "y": 12,
+            "w": 64,
+            "h": 40,
+            "right": 832,
+            "bottom": 52
+          },
+          "place": {
+            "x": 38,
+            "y": 64,
+            "w": 220,
+            "h": 61,
+            "right": 258,
+            "bottom": 125
+          },
+          "prompt": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "fov": 62,
+          "overlap": false
+        },
+        "look": {
+          "beforeYaw": 0,
+          "afterYaw": 0.342,
+          "delta": 0.342
+        },
+        "joystick": {
+          "z0": 31,
+          "z1": 26.9,
+          "z2": 26.68,
+          "moved": 4.1
+        },
+        "quality": {
+          "before": "auto",
+          "after": {
+            "mode": "high",
+            "label": "High",
+            "saved": "high",
+            "text": "Quality · High"
+          }
+        },
+        "sound": {
+          "label": "Muted",
+          "pressed": "true"
+        },
+        "pause": {
+          "paused": {
+            "state": "paused",
+            "text": "Tap anywhere to keep walking.",
+            "touchHidden": true
+          },
+          "resumed": {
+            "state": "playing",
+            "touchHidden": false
+          }
+        },
+        "memory": {
+          "state": "memory",
+          "touchHidden": true,
+          "skip": {
+            "x": 699,
+            "y": 59,
+            "w": 112,
+            "h": 32
+          }
+        },
+        "return": {
+          "state": "pausedReturn",
+          "hint": "Tap to keep walking"
+        },
+        "continued": {
+          "state": "playing",
+          "touchHidden": false
+        }
+      },
+      "issues": [],
+      "finalInfo": {
+        "state": "playing",
+        "pose": {
+          "x": -0.3689417983082187,
+          "z": 13.7,
+          "yaw": 0.8688347600581245,
+          "pitch": -0.3685875850156741
+        },
+        "calls": 860,
+        "tris": 5871675,
+        "memoryActive": false,
+        "memoryBlend": 0,
+        "colliders": 48,
+        "geometries": 905,
+        "textures": 295,
+        "programs": 175,
+        "pixelRatio": 1,
+        "touch": true,
+        "mobile": true,
+        "renderScale": 1,
+        "quality": "auto",
+        "qualityLabel": "Auto",
+        "shadowSize": 1536,
+        "size": [
+          844,
+          390
+        ],
+        "library": {
+          "setsLoaded": 27,
+          "setsTotal": 36,
+          "baseMaps": 81,
+          "variants": 147,
+          "sourceMB": 157,
+          "gpuEstimateMB": 1199.7,
+          "modelsLoaded": 47,
+          "modelVariants": 6
+        }
+      }
+    }
+  }
+}

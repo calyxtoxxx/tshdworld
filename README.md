@@ -30,6 +30,18 @@ cmd /c "npm.cmd run preview"    # http://127.0.0.1:4173  (showcase: /library.htm
 
 > On this machine PowerShell blocks `npm.ps1`, so use `cmd /c "npm.cmd …"`.
 
+### Playing on a phone (same Wi-Fi)
+
+The dev and preview servers listen on all network interfaces (`0.0.0.0`). Start one of them, then open the **Network** URL Vite prints in a browser on your phone — for example `http://192.168.1.20:5173/`. If Vite only shows localhost, run `ipconfig` on Windows and use the PC's IPv4 address; allow Node.js through Windows Firewall on the private network if prompted.
+
+Phones and tablets automatically get:
+- **Touch controls**: a virtual joystick at bottom-left to walk (push it to the edge to walk briskly), drag anywhere on the rest of the screen to look, tap the **Examine** prompt on screen, tap **Tap to skip** during a memory, and use the top-right **Quality** / **Sound** / **Pause** buttons (the Sound button reads **Muted** when off).
+- **Lighter rendering**: pixel ratio capped at 1, 1536 shadow map in Auto (2048 High, 1024 Medium/Low), no MSAA on the HDR post target (SMAA still applies), and scanned trees drop one LOD level (hero zelkova LOD0 → LOD1, companions → LOD2), cutting the mobile triangle load by roughly a fifth. Resolution steps down automatically if the frame rate stays below ~31 fps.
+- **Quality control**: the top-right **Quality** button cycles **Auto → High → Medium → Low** (saved in `localStorage`, separate from desktop). Auto adapts resolution; High locks full mobile quality; Medium renders at 0.8 scale with a 1024 shadow map; Low renders at 0.65 scale, 1024 shadows, and disables bloom + SMAA. Desktop can use `window.__TSHD__.setQuality('low')` or `__TSHD__.quality`.
+- **Portrait & landscape**: works in both orientations (manifest declares `orientation: "any"`, no orientation lock). Portrait widens the vertical FOV (62° → ~75°) so the road is not cropped; the place label sits below the HUD buttons and memory subtitles no longer collide with the skip button.
+- **Responsive UI**: safe-area-aware HUD, start/pause screens and controls adapted to portrait, narrow (320–380 px) and short landscape phones. Pinch-zoom and pull-to-refresh are disabled during play. Home-screen install icons are included in the web manifest.
+- **Mobile smoke test**: `node tools/mobile_check.mjs` drives the real touch handlers in emulated portrait + landscape Chromium and writes screenshots + `mobile_check.json` to `docs/mobile/`.
+
 Open the app, wait for the road to load, click **Step onto the road**, then click once inside the view if the browser asks for pointer lock. Headphones recommended: the soundscape now layers real recorded abura-zemi / minmin-zemi cicadas, hototogisu and uguise calls, breeze in leaves and birds over the procedural spatial hums.
 
 ### Controls
@@ -45,6 +57,8 @@ Open the app, wait for the road to load, click **Step onto the road**, then clic
 | `H` | Toggle the help panel |
 | `Esc` | Pause / release the mouse |
 | `Shift+R` | Return to the start of the road (convenience) |
+
+**Touch (phone/tablet):** left joystick — walk (edge = brisk) · drag screen — look · tap prompt — examine · tap **Tap to skip** — skip memory · top-right **Quality** / **Sound** / **Pause** buttons.
 
 ### The experience in one minute
 
