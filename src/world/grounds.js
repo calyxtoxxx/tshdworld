@@ -1,13 +1,12 @@
 // Scene 01 landscape dressing: lived-in yards, ground transitions, garden plots, paths, eave gravel,
 // stones, fallen leaves, twigs, firewood, clustered understory plants. Complements (does not replace)
 // the terrain meadow, scanned trees and architecture. All placements respect road/apron/paddy/building
-// exclusions; ground heights follow terrainGroundY() so undulation matches the meadow.
+// exclusions; ground heights follow assetGroundY() so undulation matches the meadow.
 import * as THREE from 'three';
 import { roadX, LANDMARKS } from '../core/layout.js';
 import { Materials } from '../library/materials.js';
 import { Models } from '../library/models.js';
-import { terrainGroundY } from './terrain.js';
-import { yardGroundHeight } from './yard.js';
+import { surfaceY as assetGroundY } from './surface.js';
 import { RNG, clamp, lerp, smoothstep, vfbm, pfbm } from '../core/rng.js';
 import { makeCanvas, canvasTex } from '../core/textures.js';
 
@@ -199,7 +198,7 @@ export async function createGrounds(scene) {
 
   // A2. House B yard
   for (const z of [-14.2, -12.6, -9.4, -8.0, -6.2]) addPatch('soil', z, -5.62, 0.36, 0.86, 0.05);
-  for (const [z, lat] of [[-6.5, -5.25], [-6.2, -4.6], [-6.0, -3.95], [-5.85, -3.35]]) addPatch('trodden', z, lat, 0.4, 0.46);
+  for (const [z, lat] of [[-6.5, -5.25], [-6.42, -5.85], [-6.2, -4.6], [-6.0, -3.95], [-5.85, -3.35]]) addPatch('trodden', z, lat, 0.4, 0.46);
   for (const [m, z, lat, s] of [['moss', -13.2, -10.4, 1.0], ['dry', -20.6, -7.0, 1.05], ['moss', -15.6, -13.8, 1.2], ['soil', -21.8, -11.4, 1.25], ['dry', -13.4, -9.0, 0.85], ['worn', -8.6, -9.8, 0.8], ['gravel', -16.1, -6.9, 0.85], ['moss', -22.6, -16.8, 1.2], ['dry', -18.6, -20.2, 1.1], ['soil', -18.9, -5.98, 1.15], ['soil', -21.2, -12.8, 1.45], ['soil', -19.9, -14.6, 1.1], ['soil', -20.4, -19.3, 1.2], ['moss', -24.8, -21.2, 1.2]]) addPatch(m, z, lat, s * rng.range(1.0, 1.25), s * rng.range(0.85, 1.1));
   // path to field shed (behind bamboo)
   for (const [z, lat] of [[-16.9, -12.6], [-17.8, -13.2], [-18.8, -13.8], [-19.9, -14.3], [-21.0, -14.6], [-22.1, -15.2], [-23.0, -16.0]]) addPatchW('trodden', roadX(z) + lat, z, 0.36, 0.42);
@@ -280,7 +279,7 @@ export async function createGrounds(scene) {
   addStonePath([[-36.1, -7.45], [-36.0, -6.3], [-35.8, -5.2], [-35.6, -4.2], [-35.45, -3.25]], 0.58);
   addStonePath([[-44.55, -3.25], [-44.45, -5.3], [-44.35, -7.3]], 0.6);
   addStonePath([[-35.9, -6.5], [-34.7, -7.9], [-33.5, -9.1], [-32.6, -10.0]], 0.62);
-  addStonePath([[-6.4, -5.35], [-6.15, -4.45], [-5.95, -3.55]], 0.56);
+  addStonePath([[-6.46, -6.05], [-6.4, -5.35], [-6.15, -4.45], [-5.95, -3.55]], 0.56);
   addStonePath([[-16.8, -12.4], [-18.3, -13.3], [-20.0, -14.2], [-21.6, -15.1], [-22.9, -16.3]], 0.64);
   addStonePath([[19.55, -3.3], [19.7, -4.15], [19.85, -5.0], [19.95, -5.75]], 0.58);
   addStonePath([[-28.9, -4.4], [-28.6, -5.4], [-28.2, -6.2], [-27.8, -7.0]], 0.6);   // stepping stones from road into House C yard toward pine
@@ -291,7 +290,7 @@ export async function createGrounds(scene) {
     const flatT = [], chunkT = [];
     for (let i = 0; i < stonePts.length; i++) {
       const st = stonePts[i];
-      const gy = terrainGroundY(st.x, st.z);
+      const gy = assetGroundY(st.x, st.z);
       if (i % 4 === 2) {
         chunkT.push({ x: st.x + rng.range(-0.04, 0.04), y: gy - 0.045, z: st.z + rng.range(-0.04, 0.04), yaw: st.yaw + rng.range(-0.6, 0.6),
           pitch: rng.range(-0.05, 0.05), roll: rng.range(-0.05, 0.05), s: st.s * rng.range(1.9, 2.35), sx: 1.25, sy: 0.52, sz: 1.05 });
@@ -342,7 +341,7 @@ export async function createGrounds(scene) {
     for (let i = 0; i < pebbles.length; i++) {
       const p = pebbles[i];
       _e.set(rng.range(-0.25, 0.25), p.yaw, rng.range(-0.25, 0.25)); _q.setFromEuler(_e);
-      _p.set(p.x, terrainGroundY(p.x, p.z) + p.s * 0.22, p.z); _s.set(p.s * rng.range(0.9, 1.5), p.s, p.s * rng.range(0.8, 1.2));
+      _p.set(p.x, assetGroundY(p.x, p.z) + p.s * 0.22, p.z); _s.set(p.s * rng.range(0.9, 1.5), p.s, p.s * rng.range(0.8, 1.2));
       mesh.setMatrixAt(i, _m4.compose(_p, _q, _s));
       const t = p.t; _c.setRGB(0.58 * t, 0.54 * t, 0.47 * t); mesh.setColorAt(i, _c);
     }
@@ -386,7 +385,7 @@ export async function createGrounds(scene) {
     for (let i = 0; i < leaves.length; i++) {
       const l = leaves[i];
       _e.set(l.tilt, l.yaw, l.tilt * 0.6); _q.setFromEuler(_e);
-      _p.set(l.x, terrainGroundY(l.x, l.z) + 0.022 + rng.range(0, 0.008), l.z); _s.set(l.s * 0.085, 1, l.s * 0.065);
+      _p.set(l.x, assetGroundY(l.x, l.z) + 0.022 + rng.range(0, 0.008), l.z); _s.set(l.s * 0.085, 1, l.s * 0.065);
       mesh.setMatrixAt(i, _m4.compose(_p, _q, _s));
       _c.setRGB(l.c[0] * l.v, l.c[1] * l.v, l.c[2] * l.v); mesh.setColorAt(i, _c);
     }
@@ -408,7 +407,7 @@ export async function createGrounds(scene) {
     for (let i = 0; i < twigs.length; i++) {
       const t = twigs[i];
       _e.set(0, t.yaw, rng.range(-0.06, 0.06)); _q.setFromEuler(_e);
-      _p.set(t.x, terrainGroundY(t.x, t.z) + t.r + 0.01, t.z); _s.set(t.len, t.r * 2, t.r * 2);
+      _p.set(t.x, assetGroundY(t.x, t.z) + t.r + 0.01, t.z); _s.set(t.len, t.r * 2, t.r * 2);
       mesh.setMatrixAt(i, _m4.compose(_p, _q, _s));
     }
     mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = 'twigs';
@@ -438,7 +437,7 @@ export async function createGrounds(scene) {
     for (let i = 0; i < posts.length; i++) {
       const p = posts[i];
       _e.set(rng.range(-0.06, 0.06), p.yaw, rng.range(-0.06, 0.06)); _q.setFromEuler(_e);
-      _p.set(p.x, terrainGroundY(p.x, p.z) - 0.01, p.z); _s.set(1, p.h, 1);
+      _p.set(p.x, assetGroundY(p.x, p.z) - 0.01, p.z); _s.set(1, p.h, 1);
       pm.setMatrixAt(i, _m4.compose(_p, _q, _s));
     }
     pm.instanceMatrix.needsUpdate = true; pm.castShadow = true; pm.receiveShadow = true; pm.name = 'garden_fence_posts';
@@ -450,7 +449,7 @@ export async function createGrounds(scene) {
       const dx = bx - ax, dz = zB - zA, len = Math.hypot(dx, dz);
       const g = new THREE.BoxGeometry(len, 0.028, 0.022);
       const yaw = Math.atan2(-dz, dx);
-      const ga = terrainGroundY(ax, zA);
+      const ga = assetGroundY(ax, zA);
       g.rotateY(yaw); g.translate((ax + bx) / 2, ga + y, (zA + zB) / 2);
       railParts.push(g);
     };
@@ -504,7 +503,7 @@ export async function createGrounds(scene) {
     for (let i = 0; i < crops.length; i++) {
       const c = crops[i];
       _e.set(0, c.yaw, 0); _q.setFromEuler(_e);
-      _p.set(c.x, terrainGroundY(c.x, c.z) + 0.02, c.z); _s.set(c.s, c.s * rng.range(0.9, 1.15), c.s);
+      _p.set(c.x, assetGroundY(c.x, c.z) + 0.002, c.z); _s.set(c.s, c.s * rng.range(0.9, 1.15), c.s); // R11: roots seated in soil
       mesh.setMatrixAt(i, _m4.compose(_p, _q, _s));
       _c.setRGB(0.26 * c.g, 0.50 * c.g, 0.17 * c.g); mesh.setColorAt(i, _c);
     }
@@ -531,7 +530,7 @@ export async function createGrounds(scene) {
     for (let i = 0; i < logs.length; i++) {
       const l = logs[i];
       _e.set(rng.range(-0.15, 0.15), rng.range(-0.08, 0.08), rng.range(-0.06, 0.06)); _q.setFromEuler(_e);
-      _p.set(l.x, terrainGroundY(l.x, l.z) + l.y + 0.02, l.z); _s.set(l.len, l.r, l.r);
+      _p.set(l.x, assetGroundY(l.x, l.z) + l.y - 0.01, l.z); _s.set(l.len, l.r, l.r); // R11: bottom row rests on the ground
       mesh.setMatrixAt(i, _m4.compose(_p, _q, _s));
       _c.setRGB(0.30 * rng.range(0.8, 1.15), 0.22 * rng.range(0.8, 1.1), 0.14 * rng.range(0.8, 1.1)); mesh.setColorAt(i, _c);
     }
@@ -547,7 +546,7 @@ export async function createGrounds(scene) {
     if (!plantLayers.has(key)) plantLayers.set(key, { slot, lod, lists: new Map() });
     const L = plantLayers.get(key);
     if (!L.lists.has(variant)) L.lists.set(variant, []);
-    L.lists.get(variant).push({ x, y: terrainGroundY(x, z) - 0.012, z, yaw, sx, sy: sy ?? sx });
+    L.lists.get(variant).push({ x, y: assetGroundY(x, z) - 0.012, z, yaw, sx, sy: sy ?? sx });
   };
   const plantAt = (slot, lod, nVariants, z, lat, scaleMul = 1) => {
     const x = roadX(z) + lat;
@@ -705,7 +704,7 @@ export async function createGrounds(scene) {
   // ---------------------------------------------------------------- E. R4 scanned garden props (Poly Haven CC0)
   // Clay pots with weeds, mossy rock clusters, loose stones and roadside weed rosettes replace generic filler.
   try {
-    const gy = (x, z) => yardGroundHeight(x, z);
+    const gy = (x, z) => assetGroundY(x, z);
     // clay pots (planter_pot_clay) + a weed rosette planted in each
     const potSpecs = [[-7.45, -34.35, 1.0, 0.4], [-7.35, -37.65, 0.92, 2.1], [-4.95, -7.65, 0.88, 1.3], [-5.05, -12.9, 0.95, 3.4], [-6.0, 15.8, 0.9, 5.0]];
     const potT = [], potPlantT = [];

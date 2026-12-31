@@ -3,10 +3,10 @@
 // Owns only this file. Everything is deterministic (seeded RNG + time-based wind).
 import * as THREE from 'three';
 import { Models } from '../library/models.js';
-import { roadX, LANDMARKS, ROAD_HALF, EDGE } from '../core/layout.js';
+import { roadX, LANDMARKS } from '../core/layout.js';
 import { T } from '../core/textures.js';
 import { RNG, clamp, lerp, smoothstep, vnoise } from '../core/rng.js';
-import { terrainYardOffset } from './terrain.js';
+import { surfaceY as assetGroundY } from './surface.js';
 
 const TAU = Math.PI * 2;
 
@@ -653,7 +653,8 @@ export async function createVegetation(scene, opts = {}) {
     const tintL = [tint[0] * 1.02, tint[1] * 1.0, tint[2] * 0.96];
 
     // --- trunk ---
-    const baseY = -0.07;
+    // R11: root card-LOD trunks at the sampled terrain surface (was a flat -0.07 -> 2-9 cm float).
+    const baseY = assetGroundY(bx, bz) - 0.012;
     const topTrunkY = h * rng.range(0.78, 0.86);
     const nP = far ? 6 : 8;
     const pts = [], rad = [];
@@ -789,7 +790,8 @@ export async function createVegetation(scene, opts = {}) {
 
   // ---- bush / hedge builder (small leaf cards in the same 4 buckets; far belts / understory only) ----
   function addBush(px, pz, w, h, opt = {}) {
-    const baseY = opt.y ?? -0.05;
+    // R11: card bushes seat on the sampled terrain instead of a flat -0.05.
+    const baseY = opt.y ?? (assetGroundY(px, pz) - 0.01);
     const cy = baseY + h * 0.44;
     const rx = w * 0.5, ry = h * 0.52, rz = w * 0.5 * rng.range(0.85, 1.15);
     const n = Math.max(7, Math.round((opt.count ?? 10) + w * h * 6.5));
@@ -1323,30 +1325,10 @@ export async function createVegetation(scene, opts = {}) {
   // terrainYardOffset only for lat <= -9.2), so trees and grass seat on what is actually rendered
   // instead of the abstract -0.09 flat. The right bank is used for all z; the 3.30..4.335 band is the
   // irrigation channel in rowsM but no vegetation is placed there (grassOK excludes it).
-  const MLAT = [-350, -250, -160, -95, -55, -32, -20, -13.5, -9.2, -7.4, -5.2, -3.6, -2.9, -2.665];
-  const MLY = [-0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.088, -0.078, -0.052, -0.026, -0.012, 0.004];
-  const MRAT = [2.665, 2.86, 3.08, 3.30, 3.70, 4.0, 4.335, 5.4, 6.2, 9.5, 14, 22, 40, 80, 150, 250, 350];
-  const MRAY = [0.004, -0.03, -0.035, -0.045, -0.064, -0.075, -0.08, -0.08, -0.086, -0.088, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09, -0.09];
-  const GUTL = [2.10, 2.12, 2.155, 2.19, 2.50, 2.54, 2.59, 2.64, 2.65];
-  const GUTY = [0.0, -0.03, -0.28, -0.36, -0.38, -0.14, -0.02, 0.015, 0.02];
-  function profileY(lats, ys, v) {
-    if (v <= lats[0]) return ys[0];
-    if (v >= lats[lats.length - 1]) return ys[ys.length - 1];
-    for (let i = 1; i < lats.length; i++) {
-      if (v <= lats[i]) return lerp(ys[i - 1], ys[i], (v - lats[i - 1]) / (lats[i] - lats[i - 1]));
-    }
-    return ys[ys.length - 1];
-  }
+  // R11: one shared surface sampler (road / deep gutter / banks / yard overlay / paved nooks) so
+  // trunks, tufts and ground cover sit on the exact surface the player and props sample.
   function meshGroundY(wx, wz) {
-    const a = Math.abs(wx - roadX(wz));
-    if (a <= ROAD_HALF) return 0.035 * (1 - (a / ROAD_HALF) * (a / ROAD_HALF)); // asphalt crown
-    if (a <= EDGE) return profileY(GUTL, GUTY, a);                                     // concrete gutter
-    const lat = wx - roadX(wz);
-    if (lat < 0) {
-      const y = profileY(MLAT, MLY, lat);
-      return lat <= -9.2 ? y + terrainYardOffset(wx, wz) : y; // yard noise only where the mesh adds it
-    }
-    return profileY(MRAT, MRAY, lat);
+    return assetGroundY(wx, wz);
   }
 
   // ---- ROADSIDE GRASS / WEEDS (card filler: far verges, paddy bunds, road cracks) ----
@@ -1583,6 +1565,9 @@ export async function createVegetation(scene, opts = {}) {
   // Scanned grass clumps (grass_clump_set lod2 = 3k tris for the whole 5-variant set; lod0 only for a few foreground tufts).
   const CLUMP_W = [0.34, 0.34, 0.28, 0.02, 0.02];
   function addClump(bucket, x, y, z, scale, dry) {
+    // R11: base-meadow callers pass the old flat -0.07x; re-seat those on the real surface. Bund
+    // callers pass the crest height explicitly and keep it.
+    if (y > -0.09 && y < -0.06) y = assetGroundY(x, z) - 0.006;
     const r = rng.next(); let vi = 0;
     for (let i = 0; i < CLUMP_W.length; i++) { vi = i; if (r < CLUMP_W[i]) break; }
     const c = plantTint(dry ? 'dry' : (rng.chance(0.16) ? 'dry' : 'grass'));
@@ -1623,11 +1608,11 @@ export async function createVegetation(scene, opts = {}) {
     const zz = z + rng.range(-0.5, 0.5);
     const p = zz < -47.5 ? PADDIES[2] : zz < -26.5 ? PADDIES[1] : PADDIES[0];
     if (rng.chance(0.22)) continue;
-    addClump(bClump2, p.x0 + rng.range(-0.13, 0.13), 0.036, zz, rng.range(1.05, 1.7));
+    addClump(bClump2, p.x0 + rng.range(-0.13, 0.13), 0.128, zz, rng.range(1.05, 1.7)); // R11: on the 0.13 bund crest, was buried at 0.036
   }
   for (let z = 17.4; z <= 38.4; z += 1.95) {
     if (rng.chance(0.25)) continue;
-    addClump(bClump2, x0B + rng.range(-0.13, 0.13) - 0.25, 0.036, z + rng.range(-0.35, 0.35), rng.range(1.05, 1.65));
+    addClump(bClump2, x0B + rng.range(-0.13, 0.13) - 0.25, 0.128, z + rng.range(-0.35, 0.35), rng.range(1.05, 1.65)); // R11: bund crest
   }
   // 4) Utility-pole bases.
   for (const p of POLES) {
@@ -1661,6 +1646,7 @@ export async function createVegetation(scene, opts = {}) {
   // grass_bermuda: tiny lawn / crack tufts as a low green mat along lips, wall feet and bunds.
   const BERM_VAR = [3, 5, 7, 8, 9, 11, 12, 15, 17, 18, 19, 20];
   function addBerm(x, y, z, scale) {
+    if (y > -0.09 && y < -0.06) y = assetGroundY(x, z) - 0.006; // R11: re-seat base-meadow bermuda on the real surface
     const vi = rng.pick(BERM_VAR);
     const c = plantTint(rng.chance(0.2) ? 'dry' : 'grass');
     addPlant(bBerm, vi, x, y, z, rng.range(0, TAU), scale * rng.range(0.85, 1.2), scale * rng.range(0.8, 1.15), c[0], c[1], c[2]);
@@ -1676,12 +1662,12 @@ export async function createVegetation(scene, opts = {}) {
   for (let z = -70.6; z <= -12.2; z += 0.95) {
     const p = z < -47.5 ? PADDIES[2] : z < -26.5 ? PADDIES[1] : PADDIES[0];
     if (rng.chance(0.5)) continue;
-    addBerm(p.x0 + rng.range(-0.19, 0.19), 0.04, z + rng.range(-0.3, 0.3), rng.range(1.8, 2.9));
+    addBerm(p.x0 + rng.range(-0.19, 0.19), 0.128, z + rng.range(-0.3, 0.3), rng.range(1.8, 2.9)); // R11: bund crest
   }
   for (let z = 16.8; z <= 38.6; z += 0.8) {
     if (rng.chance(0.2)) continue;
     const zz = z + rng.range(-0.3, 0.3);
-    addBerm(x0B + rng.range(-0.19, 0.19), 0.04, zz, rng.range(2.2, 3.5));
+    addBerm(x0B + rng.range(-0.19, 0.19), 0.128, zz, rng.range(2.2, 3.5)); // R11: bund crest
     if (rng.chance(0.6)) addBerm(x0B + rng.range(4.2, 9.0), 0.04, zz, rng.range(2.2, 3.4));
   }
 
@@ -2004,7 +1990,8 @@ export async function createVegetation(scene, opts = {}) {
   }
 
   // R9: trunk colliders for the few trees whose trunks reach the walkable corridor (player clamp |lat| <= 2.72).
-  const colliders = scannedTrees.filter((t) => Math.abs(t.lat) < 3.3).map((t) => {
+  // R11: collide every scanned trunk near the playable corridor and right-side nooks (was |lat| < 3.3 only).
+  const colliders = scannedTrees.filter((t) => Math.abs(t.lat) < 6.4 && t.z > -74 && t.z < 44).map((t) => {
     const r = 0.22 * t.s + 0.10, x = roadX(t.z) + t.lat;
     return { minX: x - r, maxX: x + r, minZ: t.z - r, maxZ: t.z + r, label: 'tree trunk' };
   });

@@ -5,3 +5,4 @@ dist/
 # R9 capture evidence (reproducible via tools/r9_shoot.mjs; reports reference them by path)
 docs/r9/**/*.png
 docs/mobile/**/*.png
+docs/physics/**/*.png

@@ -10,6 +10,7 @@ import { createHouseCGlassProbe } from './core/reflections.js';
 import { createPostFX } from './core/postfx.js';
 import { createTerrain } from './world/terrain.js';
 import { createYardGround } from './world/yard.js';
+import { surfaceY } from './world/surface.js';
 import { createBuildings } from './world/buildings.js';
 import { createProps } from './world/props.js';
 import { createVegetation } from './world/vegetation.js';
@@ -179,7 +180,8 @@ async function boot() {
     ['Stringing the poles and wires', () => { props = createProps(scene); }],
     ['Leaning the bicycle by the wall', () => {
       bike = createParkedBicycle();
-      bike.group.position.set(BIKE_POS.x, -0.016, BIKE_POS.z); // R9: re-seated on the verge strip; surface ≈ -0.013 at lat -2.96 (was 0.005, floating 16 cm in the gutter)
+      // R11: seat the wheels on the sampled verge surface instead of a magic -0.016.
+      bike.group.position.set(BIKE_POS.x, surfaceY(BIKE_POS.x, BIKE_POS.z) - 0.002, BIKE_POS.z);
       bike.group.rotation.order = 'YXZ';
       bike.group.rotation.y = roadYaw(LANDMARKS.bicycle.z) + 0.05;
       scene.add(bike.group);
@@ -845,6 +847,9 @@ window.__TSHD__ = {
     };
   },
   get camera() { return camera; },
+  // R11 asset-physics sampler (world XZ -> visible ground Y); used by tools/physics_check.mjs.
+  surfaceY(x, z) { return surfaceY(x, z); },
+  playerGroundY(x, z) { return controller ? controller.groundY(x, z) : surfaceY(x, z); },
   get modules() { return { sky, terrain, yard, buildings, props, vegetation, grounds, reflections, bike, memory, controller, postfx, audio }; },
   setFade(opacity, color) { dom.fade.style.transitionDuration = '0ms'; if (color) dom.fade.style.background = color; dom.fade.style.opacity = String(opacity); },
   get library() { return { materials: Materials, models: Models }; },

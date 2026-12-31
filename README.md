@@ -42,6 +42,12 @@ Phones and tablets automatically get:
 - **Responsive UI**: safe-area-aware HUD, start/pause screens and controls adapted to portrait, narrow (320–380 px) and short landscape phones. Pinch-zoom and pull-to-refresh are disabled during play. Home-screen install icons are included in the web manifest.
 - **Mobile smoke test**: `node tools/mobile_check.mjs` drives the real touch handlers in emulated portrait + landscape Chromium and writes screenshots + `mobile_check.json` to `docs/mobile/`.
 
+### Grounding, collisions & physics checks
+
+- A shared surface sampler (`src/world/surface.js`) drives the walker, props and vegetation: road crown, the real 0.38 m gutter ditch (solid grate bars at `-0.322`), banks, the yard splat overlay, vending apron and shop forecourt. The camera dips into the gutter when you cross it and rises onto the paved nooks.
+- Props, ground dressing, scanned trees, card-LOD trunks/bushes and paddy-bund grass are all seated on that sampled surface; the faded traffic cone and the firewood stack no longer hover or sink, and the House B path now reaches the veranda.
+- Tree-trunk colliders cover the playable corridor and right-side nooks (59 colliders total). Run `node tools/physics_check.mjs` to verify floor heights, prop grounding, instance seating and collision blocking; see `docs/physics/REPORT.md`.
+
 Open the app, wait for the road to load, click **Step onto the road**, then click once inside the view if the browser asks for pointer lock. Headphones recommended: the soundscape now layers real recorded abura-zemi / minmin-zemi cicadas, hototogisu and uguise calls, breeze in leaves and birds over the procedural spatial hums.
 
 ### Controls

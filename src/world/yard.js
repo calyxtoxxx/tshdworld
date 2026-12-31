@@ -108,10 +108,19 @@ const FRAG_BLEND = /* glsl */`
   diffuseColor.rgb *= yAlbedo * mix(0.78, 1.0, yArm.r);
 `;
 
+// R11: world bounds and edge fade of the displaced splat overlay. Shared with the asset-physics
+// surface sampler so props/plants/player see the same height the mesh renders, including its soft
+// boundary fade back into the base meadow.
+export const YARD_BOUNDS = { latMin: -27.5, latMax: -3.25, zMin: -57.5, zMax: 41.5 };
+export function yardOverlayFade(x, z) {
+  const lat = x - roadX(z);
+  return smoothstep(YARD_BOUNDS.latMin, YARD_BOUNDS.latMin + 2.6, lat) * (1 - smoothstep(-4.35, -3.25, lat))
+    * smoothstep(YARD_BOUNDS.zMin, YARD_BOUNDS.zMin + 3.0, z) * (1 - smoothstep(YARD_BOUNDS.zMax - 3.0, YARD_BOUNDS.zMax, z));
+}
 // Ground surface height of the splat overlay (matches the mesh outside its micro-relief), used by props/plants.
 export function yardGroundHeight(x, z) {
   const lat = x - roadX(z);
-  return meadowBaseY(lat) + terrainYardOffset(x, z) + 0.026;
+  return meadowBaseY(lat) + terrainYardOffset(x, z) + yardOverlayFade(x, z) * 0.026;
 }
 
 export async function createYardGround(parent) {
@@ -168,7 +177,7 @@ export async function createYardGround(parent) {
   mat.customProgramCacheKey = () => 'tshd-yard-splat-v1';
 
   // ---- build the displaced grid (world-space geometry) ----
-  const latMax = -3.25, latMin = -27.5, zTop = 41.5, zBot = -57.5;
+  const latMax = YARD_BOUNDS.latMax, latMin = YARD_BOUNDS.latMin, zTop = YARD_BOUNDS.zMax, zBot = YARD_BOUNDS.zMin;
   const nz = 182, nlat = 46;
   const pos = new Float32Array((nz + 1) * (nlat + 1) * 3), idx = [];
   let p = 0;
@@ -177,8 +186,7 @@ export async function createYardGround(parent) {
     for (let il = 0; il <= nlat; il++) {
       const lat = latMin + (latMax - latMin) * (il / nlat);
       const x = roadX(z) + lat;
-      const fade = smoothstep(latMin, latMin + 2.6, lat) * (1 - smoothstep(-4.35, -3.25, lat))
-        * smoothstep(zBot, zBot + 3.0, z) * (1 - smoothstep(zTop - 3.0, zTop, z));
+      const fade = yardOverlayFade(x, z);
       // micro-relief: gentle 2-3 cm hummocks + finer 5-8 mm clumps; flattened to zero at the boundary
       const relief = (vfbm(x * 1.55 + 3.0, z * 1.55 + 7.0, 3, 801) - 0.5) * 0.060
         + (vfbm(x * 4.8 + 1.0, z * 4.8 + 2.0, 2, 811) - 0.5) * 0.020

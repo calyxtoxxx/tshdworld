@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { roadX, LANDMARKS, WORLD } from '../core/layout.js';
 import { clamp, lerp, smoothstep } from '../core/rng.js';
+import { playerGroundY, isGrateAt } from '../world/surface.js';
 
 export const EYE_HEIGHT = 1.62;
 
@@ -75,20 +76,14 @@ export class FirstPersonController {
   setPose(p) {
     this.x = p.x; this.z = p.z; this.yaw = p.yaw; this.pitch = p.pitch ?? 0;
     this.vx = 0; this.vz = 0; this.lastStepIndex = Math.floor(this.bobPhase / Math.PI);
+    this._eyeY = null;
     this.applyCamera(0);
   }
 
-  // world position on the walk surface (road crown, gutter or paved nook)
+  // R11: world height of the visible walk surface (road crown, 0.38 m gutter ditch with solid grates,
+  // banks, vending apron / shop forecourt slabs) instead of a flat 0.01 outside the road.
   groundY(x, z) {
-    const lat = x - roadX(z);
-    const a = Math.abs(lat);
-    if (a <= 2.1) return 0.035 * (1 - (lat / 2.1) * (lat / 2.1));
-    if (a <= 2.66) {
-      // gutter dips toward the middle, then concrete lip
-      const t = (a - 2.1) / 0.56;
-      return 0.02 - 0.04 * Math.sin(Math.PI * clamp(t, 0, 1));
-    }
-    return 0.01;
+    return playerGroundY(x, z);
   }
 
   latMaxAt(z, lat) {
@@ -118,12 +113,7 @@ export class FirstPersonController {
     const lat = x - roadX(z);
     const a = Math.abs(lat);
     if (a <= 2.12) return 'asphalt';
-    if (a <= 2.62) {
-      // grates every 9.5 m starting at z=36, gutter recovered by metal grating
-      const k = (36 - z) / 9.5;
-      if (k > 0 && Math.abs(k - Math.round(k)) * 9.5 < 0.27) return 'metal';
-      return 'concrete';
-    }
+    if (a <= 2.62) return isGrateAt(x, z) ? 'metal' : 'concrete';
     return 'concrete';
   }
 
@@ -224,7 +214,16 @@ export class FirstPersonController {
     cam.rotation.order = 'YXZ';
     // lateral sway applied along camera-right in world space
     const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
-    cam.position.set(this.x + rx * swayX, gy + EYE_HEIGHT + bobY + breathe, this.z + rz * swayX);
+    // R11: smooth the eye height over abrupt ditch/apron edges (snaps on teleport/pause).
+    const targetY = gy + EYE_HEIGHT + bobY + breathe;
+    if (this._eyeY == null || !this.enabled) this._eyeY = targetY;
+    else {
+      const prevT = this._lastEyeTime ?? (time || 0);
+      const dt = clamp((time || 0) - prevT, 0.001, 0.05);
+      this._eyeY = lerp(this._eyeY, targetY, 1 - Math.exp(-20 * dt));
+    }
+    this._lastEyeTime = time || 0;
+    cam.position.set(this.x + rx * swayX, this._eyeY, this.z + rz * swayX);
     cam.rotation.y = this.yaw;
     cam.rotation.x = this.pitch + Math.cos(stepPhase * 2) * 0.0025 * this.bobAmp;
     cam.rotation.z = Math.cos(stepPhase) * 0.0035 * this.bobAmp;

@@ -60,10 +60,10 @@
               "pitch": -0.03
             },
             "calls": 1003,
-            "tris": 5983847,
+            "tris": 5957528,
             "memoryActive": false,
             "memoryBlend": 0,
-            "colliders": 48,
+            "colliders": 59,
             "geometries": 602,
             "textures": 293,
             "programs": 107,
@@ -178,9 +178,9 @@
         },
         "joystick": {
           "z0": 31,
-          "z1": 27.02,
-          "z2": 26.84,
-          "moved": 3.98
+          "z1": 27.93,
+          "z2": 27.76,
+          "moved": 3.07
         },
         "quality": {
           "before": "auto",
@@ -232,13 +232,13 @@
           "x": -0.3689417983082187,
           "z": 13.7,
           "yaw": 0.8688347600581245,
-          "pitch": -0.3686069865730233
+          "pitch": -0.3692813372625711
         },
-        "calls": 691,
-        "tris": 5003419,
+        "calls": 690,
+        "tris": 4908781,
         "memoryActive": false,
         "memoryBlend": 0,
-        "colliders": 48,
+        "colliders": 59,
         "geometries": 905,
         "textures": 295,
         "programs": 173,
@@ -324,10 +324,10 @@
               "pitch": -0.03
             },
             "calls": 1055,
-            "tris": 6048736,
+            "tris": 6022417,
             "memoryActive": false,
             "memoryBlend": 0,
-            "colliders": 48,
+            "colliders": 59,
             "geometries": 602,
             "textures": 293,
             "programs": 107,
@@ -442,9 +442,9 @@
         },
         "joystick": {
           "z0": 31,
-          "z1": 26.9,
-          "z2": 26.68,
-          "moved": 4.1
+          "z1": 27.8,
+          "z2": 27.63,
+          "moved": 3.2
         },
         "quality": {
           "before": "auto",
@@ -496,13 +496,13 @@
           "x": -0.3689417983082187,
           "z": 13.7,
           "yaw": 0.8688347600581245,
-          "pitch": -0.3685875850156741
+          "pitch": -0.3692348111237313
         },
         "calls": 860,
-        "tris": 5871675,
+        "tris": 5845356,
         "memoryActive": false,
         "memoryBlend": 0,
-        "colliders": 48,
+        "colliders": 59,
         "geometries": 905,
         "textures": 295,
         "programs": 175,

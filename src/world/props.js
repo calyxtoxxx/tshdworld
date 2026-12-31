@@ -10,6 +10,7 @@ import { roadX, roadYaw, LANDMARKS } from '../core/layout.js';
 import { canvasTex, makeCanvas, buildPBR } from '../core/textures.js';
 import { RNG, clamp, lerp, pfbm, hash2, smoothstep } from '../core/rng.js';
 import { Materials } from '../library/materials.js';
+import { surfaceY } from './surface.js';
 
 // ---------------------------------------------------------------------------
 // scanned material access + metre-UV helpers
@@ -1792,14 +1793,15 @@ export function createProps(scene) {
       place(new RoundedBoxGeometry(0.27, 0.014, 0.27, 2, 0.022), 0, 0.035, 0),
     ]);
     const cones = [
-      { z: 7.35, lat: 3.10, y: APRON_Y, yaw: 0.5, tilt: 0.0, mat: cleanCol, label: 'traffic cone' },
-      { z: 4.75, lat: 2.99, y: -0.075, yaw: -0.8, tilt: 0.045, mat: fadedCol, label: 'traffic cone' },
+      { z: 7.35, lat: 3.10, yaw: 0.5, tilt: 0.0, mat: cleanCol, label: 'traffic cone' },      // on the concrete apron
+      { z: 4.75, lat: 2.99, yaw: -0.8, tilt: 0.045, mat: fadedCol, label: 'traffic cone' },  // on the grass bank
     ];
     for (const c of cones) {
       const cg = new THREE.Group();
       cg.name = 'trafficCone';
       const x = roadX(c.z) + c.lat;
-      cg.position.set(x, c.y, c.z);
+      // R11: seat each cone on the real surface (the bank cone used to be buried 4 cm).
+      cg.position.set(x, surfaceY(x, c.z), c.z);
       cg.rotation.set(0, c.yaw, c.tilt);
       group.add(cg);
       for (const [geo, mat] of [[coneG, c.mat], [bandG, bandMat], [baseG2, rubberMat]]) {
