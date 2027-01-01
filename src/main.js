@@ -41,9 +41,11 @@ const IS_MOBILE = IS_TOUCH || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.us
 const BASE_PIXEL_RATIO = IS_TOUCH ? 1 : 1.5;
 
 // Mobile graphics quality presets. Auto keeps adaptive resolution stepping; High/Medium/Low lock it.
+// R13 mobile: touch presets use a tight camera-following shadow box (see sky.js followShadow), so a
+// 1024-1536 map gives SHARPER texels than the old 1536-wide-corridor map while culling far shadow casters.
 const QUALITY_PRESETS = {
-  auto:   { label: 'Auto',   scale: 1,    shadow: IS_TOUCH ? 1536 : 4096, bloom: true,  smaa: true,  ao: !IS_TOUCH, motes: true,  adaptive: true },
-  high:   { label: 'High',   scale: 1,    shadow: IS_TOUCH ? 2048 : 4096, bloom: true,  smaa: true,  ao: !IS_TOUCH, motes: true,  adaptive: false },
+  auto:   { label: 'Auto',   scale: 1,    shadow: IS_TOUCH ? 1024 : 4096, bloom: true,  smaa: true,  ao: !IS_TOUCH, motes: true,  adaptive: true },
+  high:   { label: 'High',   scale: 1,    shadow: IS_TOUCH ? 1536 : 4096, bloom: true,  smaa: true,  ao: !IS_TOUCH, motes: true,  adaptive: false },
   medium: { label: 'Medium', scale: 0.8,  shadow: 1024,                  bloom: true,  smaa: true,  ao: false,     motes: true,  adaptive: false },
   low:    { label: 'Low',    scale: 0.65, shadow: 1024,                  bloom: false, smaa: false, ao: false,     motes: false, adaptive: false },
 };
@@ -84,8 +86,9 @@ let postEnabled = true;    // debug: false renders the raw scene without post-pr
 // Optional GPU frame timer (EXT_disjoint_timer_query_webgl2) used by tools/perf.mjs. No cost when inactive.
 const gpu = { supported: false, active: false, ext: null, gl: null, inFlight: [], samples: [], capacity: 180 };
 let attractPose = { z: 34.5, t: 0 };
-// mobile adaptive-resolution accounting
-let perfAccum = 0, perfFrames = 0;
+// mobile adaptive-resolution accounting + R13 frame pacing
+let perfAccum = 0, perfFrames = 0, lastScaleChange = 0;
+let highRefresh = false, refreshChecked = false, refreshSamples = [];
 
 // ---------------------------------------------------------------------------
 // GPU frame timer (EXT_disjoint_timer_query_webgl2). Measures the GPU time of the whole frame
@@ -149,13 +152,16 @@ async function boot() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.info.autoReset = false;
-  setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
+  // R13: phones pay heavily for 16x anisotropy on every ground/road pixel — 4x keeps texture detail crisp.
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const aniso = IS_TOUCH ? Math.min(4, maxAniso) : maxAniso;
+  setMaxAnisotropy(aniso);
   initGpuTimer();
 
   // scanned PBR material library + optimised model library
   dom.btnStart.textContent = 'Loading — scanned materials & models…';
   await nextFrame();
-  try { await Materials.load({ anisotropy: renderer.capabilities.getMaxAnisotropy(), preload: 'scene01' }); } catch (e) { console.warn('materials library unavailable, using procedural fallbacks', e); }
+  try { await Materials.load({ anisotropy: aniso, preload: 'scene01' }); } catch (e) { console.warn('materials library unavailable, using procedural fallbacks', e); }
   try { await Models.load(); } catch (e) { console.warn('model library unavailable', e); }
   dom.loadbar.style.width = '8%';
 
@@ -169,7 +175,7 @@ async function boot() {
 
   const stages = [
     ['Warming the afternoon light', async () => {
-      sky = createSky(scene, renderer, { shadowMapSize: qualityPreset().shadow });
+      sky = createSky(scene, renderer, { shadowMapSize: qualityPreset().shadow, followShadow: IS_TOUCH, shadowExtent: 26 });
       await sky.loadHDRI();
     }],
     ['Laying the road and paddies', async () => {
@@ -185,11 +191,13 @@ async function boot() {
       bike.group.position.set(BIKE_POS.x, surfaceY(BIKE_POS.x, BIKE_POS.z) - 0.002, BIKE_POS.z);
       bike.group.rotation.order = 'YXZ';
       bike.group.rotation.y = roadYaw(LANDMARKS.bicycle.z) + 0.05;
+      // R13 mobile: the bicycle is ~100 tiny meshes; skipping its shadow casters removes ~90 shadow draw calls.
+      if (IS_TOUCH) bike.group.traverse((o) => { if (o.isMesh) o.castShadow = false; });
       scene.add(bike.group);
     }],
     ['Growing the summer', async () => { vegetation = await createVegetation(scene, { mobile: IS_TOUCH }); }],
-    ['Dressing the yards and gardens', async () => { grounds = await createGrounds(scene); }],
-    ['Stirring the summer air', () => { atmosphere = createAtmosphere(scene, { count: IS_TOUCH ? 220 : 480 }); }],
+    ['Dressing the yards and gardens', async () => { grounds = await createGrounds(scene, { mobile: IS_TOUCH }); }],
+    ['Stirring the summer air', () => { atmosphere = createAtmosphere(scene, { count: IS_TOUCH ? 140 : 480 }); }],
     ['Resolving House C reflections', () => {
       try { reflections = createHouseCGlassProbe({ scene, renderer, buildings }); } catch (e) { console.warn('[reflections] House C glass probe unavailable', e); }
     }],
@@ -253,7 +261,23 @@ async function boot() {
   // first render to compile shaders / upload textures while still on the loading screen
   dom.btnStart.textContent = 'Loading — first light…';
   await nextFrame(); await sleep(0);
-  try { postfx.render(0, 0.016, { memory: 0, flash: 0, heat: 1 }); } catch (e) { console.warn('warm-up render issue', e); }
+  try {
+    if (IS_TOUCH) {
+      // R13 mobile: warm up the whole corridor while the loading screen is still up, so materials and
+      // shadow-depth programs compile (and textures upload) here instead of hitching while walking.
+      const poses = [
+        [roadX(31) + 0.4, 1.6, 31, 0], [roadX(20) + 0.2, 1.6, 20, -1.35], [roadX(15) + 0.2, 1.6, 15, 0.25],
+        [roadX(4) + 0.2, 1.6, 4, Math.PI], [roadX(-8) + 0.2, 1.6, -8, 0], [roadX(-32) + 0.4, 1.7, -32, 0.15],
+      ];
+      for (const [px, py, pz, yaw] of poses) {
+        camera.position.set(px, py, pz);
+        camera.rotation.set(-0.02, yaw, 0);
+        postfx.render(0, 0.016, { memory: 0, flash: 0, heat: 1 });
+        await nextFrame();
+      }
+    }
+    postfx.render(0, 0.016, { memory: 0, flash: 0, heat: 1 });
+  } catch (e) { console.warn('warm-up render issue', e); }
   await nextFrame();
 
   // ready
@@ -670,18 +694,38 @@ function updateInteraction() {
 function frame(now) {
   requestAnimationFrame(frame);
   let rawDt = (now - lastTime) / 1000;
-  lastTime = now;
   if (!(rawDt > 0)) rawDt = 0.016;
+
+  // R13: measure display cadence during the title screen (first ~30 frames).
+  if (IS_TOUCH && !refreshChecked && state === 'title' && rawDt > 0.001 && rawDt < 0.05) {
+    refreshSamples.push(rawDt);
+    if (refreshSamples.length >= 30) {
+      const sorted = refreshSamples.slice().sort((a, b) => a - b);
+      highRefresh = sorted[Math.floor(sorted.length / 2)] < 0.0095; // 120/144 Hz panel
+      refreshChecked = true;
+    }
+  }
+  // R13: high-refresh phones — render on every 2nd vsync for even 60-72 fps pacing instead of
+  // alternating hit/miss vsync (judder). 60 Hz and 90 Hz panels are left untouched.
+  if (IS_TOUCH && highRefresh && rawDt < 0.013) return;
+  lastTime = now;
   let dt = Math.min(rawDt, 0.05) * timeScale;
 
-  // Phones (Auto quality): if sustained frame time drops below ~31 fps, step down render resolution.
+  // R13 phones (Auto quality): dynamic resolution with hysteresis, gentle 0.08 steps, a 0.8 floor
+  // (detail is never crushed like the old 0.65 floor) and a slow path back up when frames are cheap.
   if (IS_TOUCH && qualityPreset().adaptive && state === 'playing' && !document.hidden && rawDt < 0.5) {
     perfAccum += rawDt; perfFrames++;
     if (perfFrames >= 90) {
       const avg = perfAccum / perfFrames;
       perfAccum = 0; perfFrames = 0;
-      if (avg > 0.032 && renderScale > 0.66) {
-        renderScale = Math.max(0.65, renderScale - 0.15);
+      const since = now - lastScaleChange;
+      if (avg > 0.034 && renderScale > 0.801 && since > 2500) {
+        renderScale = Math.max(0.8, renderScale - 0.08);
+        lastScaleChange = now;
+        onResize();
+      } else if (avg < 0.0195 && renderScale < 0.999 && since > 9000) {
+        renderScale = Math.min(1, renderScale + 0.08);
+        lastScaleChange = now;
         onResize();
       }
     }
@@ -711,6 +755,17 @@ function step(dt, t) {
     camera.position.set(freeCam.x, freeCam.y, freeCam.z);
     camera.rotation.order = 'YXZ';
     camera.lookAt(freeCam.tx, freeCam.ty, freeCam.tz);
+  }
+
+  // R13 mobile: the parked bicycle is ~100 tiny draw calls — cull it while it is far down the road
+  // (it stays visible for the title, memory sequence and whenever the player is near it).
+  if (IS_TOUCH && bike) {
+    if (state === 'playing') {
+      const bp = bike.group.position;
+      bike.group.visible = Math.hypot(camera.position.x - bp.x, camera.position.z - bp.z) < 16;
+    } else if (state === 'memory' || state === 'memExit' || state === 'pausedReturn' || state === 'paused' || state === 'title' || state === 'loading' || state === 'starting') {
+      bike.group.visible = true;
+    }
   }
 
   // world animation
@@ -819,6 +874,9 @@ window.__TSHD__ = {
   setAO(on) { if (postfx && postfx.setAO) postfx.setAO(!!on); return postfx ? postfx.aoEnabled : false; },
   get aoEnabled() { return postfx ? postfx.aoEnabled : false; },
   setMotes(on) { if (atmosphere) atmosphere.setEnabled(!!on); return atmosphere ? atmosphere.points.visible : false; },
+  // R13 mobile pacing diagnostics (used by tools/mobile_perf.mjs).
+  get mobilePacing() { return { highRefresh, refreshChecked, renderScale, adaptive: !!qualityPreset().adaptive, floor: 0.8 }; },
+  setHighRefresh(v) { highRefresh = !!v; refreshChecked = true; return highRefresh; },
   get motes() { return atmosphere ? atmosphere.points.visible : false; },
   get quality() { return { mode: qualityMode, label: qualityPreset().label, renderScale, shadowSize: currentShadowSize, auto: !!qualityPreset().adaptive }; },
   // R9 experiment knobs: live overrides for controlled lighting experiments (reset via setPresentPreset).

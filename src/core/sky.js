@@ -103,7 +103,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function lerpRGB(out, a, b, t) { out[0] = lerp(a[0], b[0], t); out[1] = lerp(a[1], b[1], t); out[2] = lerp(a[2], b[2], t); return out; }
 function toVec3(v, arr) { v.set(arr[0], arr[1], arr[2]); return v; }
 
-export function createSky(scene, renderer, { shadows = true, shadowMapSize = 4096 } = {}) {
+export function createSky(scene, renderer, { shadows = true, shadowMapSize = 4096, followShadow = false, shadowExtent = 30 } = {}) {
   const geo = new THREE.SphereGeometry(1, 48, 24);
   const uniforms = {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
@@ -135,9 +135,15 @@ export function createSky(scene, renderer, { shadows = true, shadowMapSize = 409
     sun.castShadow = true;
     sun.shadow.mapSize.set(shadowMapSize, shadowMapSize);
     const c = sun.shadow.camera;
-    // Cover the whole playable corridor (z -78..+42, x -45..+40) so House C, the yards and the far
-    // tree line receive real sun shadows too (earlier frustum stopped around z=-28).
-    c.left = -58; c.right = 58; c.top = 60; c.bottom = -60; c.near = 1; c.far = 250;
+    // Desktop: cover the whole playable corridor (z -78..+42, x -45..+40) so House C, the yards and the far
+    // tree line receive real sun shadows too. R13 mobile (followShadow): a tight box that tracks the player
+    // ahead of the camera — sharper texels at a smaller map size, and distant casters are frustum-culled from
+    // the shadow pass (hundreds of draw calls / ~1M tris saved per frame on phones).
+    if (followShadow) {
+      c.left = -shadowExtent; c.right = shadowExtent; c.top = shadowExtent; c.bottom = -shadowExtent; c.near = 1; c.far = 250;
+    } else {
+      c.left = -58; c.right = 58; c.top = 60; c.bottom = -60; c.near = 1; c.far = 250;
+    }
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.045;
     sun.shadow.radius = 4.5;
@@ -288,6 +294,17 @@ export function createSky(scene, renderer, { shadows = true, shadowMapSize = 409
     update(camera, time, dt) {
       uniforms.uTime.value = time;
       mesh.position.copy(camera.position);
+      if (followShadow && sun.shadow) {
+        // R13 mobile: shadow box follows the camera (projected ahead, snapped to 0.5 m to curb texel swimming)
+        const yaw = camera.rotation.y;
+        const tx = Math.round((camera.position.x - Math.sin(yaw) * 9) * 2) * 0.5;
+        const tz = Math.round((camera.position.z - Math.cos(yaw) * 9) * 2) * 0.5;
+        if (tx !== sunTarget.position.x || tz !== sunTarget.position.z) {
+          sunTarget.position.set(tx, 0, tz);
+          sun.position.copy(sunTarget.position).addScaledVector(cur.sunDir, 128);
+          sunTarget.updateMatrixWorld();
+        }
+      }
       if (Math.abs(blend - targetBlend) > 0.0005) {
         blend += (targetBlend - blend) * Math.min(1, dt * 1.6);
         applyBlend(blend);

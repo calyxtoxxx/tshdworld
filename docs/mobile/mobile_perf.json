@@ -1,0 +1,170 @@
+{
+  "generated": "2027-01-01T16:50:56.134Z",
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "presets": {
+    "auto": {
+      "walk": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 17.8,
+        "jitterMs": 0.19,
+        "longFrames": 0,
+        "frames": 239,
+        "calls": 703,
+        "tris": 4747915,
+        "programs": 105,
+        "textures": 284,
+        "shadowSize": 1024,
+        "pixelRatio": 1,
+        "renderScale": 1,
+        "ao": false,
+        "motes": true
+      },
+      "houseC": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 17.3,
+        "jitterMs": 0.15,
+        "longFrames": 0,
+        "frames": 179,
+        "calls": 330,
+        "tris": 3627922,
+        "programs": 107,
+        "textures": 284,
+        "shadowSize": 1024,
+        "pixelRatio": 1,
+        "renderScale": 1,
+        "ao": false,
+        "motes": true
+      }
+    },
+    "high": {
+      "walk": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.9,
+        "p99Ms": 18,
+        "jitterMs": 0.23,
+        "longFrames": 0,
+        "frames": 239,
+        "calls": 703,
+        "tris": 4747915,
+        "programs": 107,
+        "textures": 284,
+        "shadowSize": 1536,
+        "pixelRatio": 1,
+        "renderScale": 1,
+        "ao": false,
+        "motes": true
+      },
+      "houseC": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 16.8,
+        "jitterMs": 0.09,
+        "longFrames": 0,
+        "frames": 179,
+        "calls": 330,
+        "tris": 3627922,
+        "programs": 107,
+        "textures": 284,
+        "shadowSize": 1536,
+        "pixelRatio": 1,
+        "renderScale": 1,
+        "ao": false,
+        "motes": true
+      }
+    },
+    "medium": {
+      "walk": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 16.8,
+        "jitterMs": 0.08,
+        "longFrames": 0,
+        "frames": 239,
+        "calls": 703,
+        "tris": 4747915,
+        "programs": 107,
+        "textures": 284,
+        "shadowSize": 1024,
+        "pixelRatio": 0.8,
+        "renderScale": 0.8,
+        "ao": false,
+        "motes": true
+      },
+      "houseC": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 16.8,
+        "jitterMs": 0.09,
+        "longFrames": 0,
+        "frames": 179,
+        "calls": 330,
+        "tris": 3627922,
+        "programs": 107,
+        "textures": 284,
+        "shadowSize": 1024,
+        "pixelRatio": 0.8,
+        "renderScale": 0.8,
+        "ao": false,
+        "motes": true
+      }
+    },
+    "low": {
+      "walk": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 16.8,
+        "jitterMs": 0.08,
+        "longFrames": 0,
+        "frames": 239,
+        "calls": 686,
+        "tris": 4747899,
+        "programs": 107,
+        "textures": 271,
+        "shadowSize": 1024,
+        "pixelRatio": 0.65,
+        "renderScale": 0.65,
+        "ao": false,
+        "motes": false
+      },
+      "houseC": {
+        "fps": 60,
+        "p50Ms": 16.7,
+        "p95Ms": 16.8,
+        "p99Ms": 16.8,
+        "jitterMs": 0.08,
+        "longFrames": 0,
+        "frames": 179,
+        "calls": 313,
+        "tris": 3627906,
+        "programs": 107,
+        "textures": 271,
+        "shadowSize": 1024,
+        "pixelRatio": 0.65,
+        "renderScale": 0.65,
+        "ao": false,
+        "motes": false
+      }
+    }
+  },
+  "issues": [],
+  "pacing": {
+    "highRefresh": false,
+    "refreshChecked": true,
+    "renderScale": 1,
+    "adaptive": true,
+    "floor": 0.8
+  }
+}

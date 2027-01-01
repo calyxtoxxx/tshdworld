@@ -1808,10 +1808,14 @@ export async function createVegetation(scene, opts = {}) {
     }
     const groups = new Map();
     for (const t of scannedTrees) {
+      // R13 mobile: skip the deep backdrop belt (|lat| > 34 m from the road) — small on a phone screen
+      // and fog-hazed, but ~250k triangles; mid-ground garden trees and the vista cone stay.
+      if (MOBILE_LOD && Math.abs(t.lat) > 34) continue;
       let m = null;
       const startLod = MOBILE_LOD ? Math.min(2, t.lod + 1) : t.lod;
       for (let lod = startLod; lod <= 2 && !m; lod++) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
-      for (let lod = t.lod - 1; lod >= 0 && !m; lod--) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
+      // R13: fall back from startLod-1 (not t.lod-1) — on mobile this keeps e.g. bamboo at lod1 instead of dropping to lod0.
+      for (let lod = startLod - 1; lod >= 0 && !m; lod--) { const parts = modelCache.get(t.slot + ':' + lod); if (parts && parts.length) m = { parts, lod }; }
       if (!m) continue;
       const key = t.slot + ':' + m.lod;
       if (!groups.has(key)) groups.set(key, { slot: t.slot, lod: m.lod, parts: m.parts, items: [] });

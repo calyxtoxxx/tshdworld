@@ -163,7 +163,8 @@ function patchGroundsPlantMaterial(m, slot) {
 }
 
 // ============================================================================
-export async function createGrounds(scene) {
+export async function createGrounds(scene, opts = {}) {
+  const MOBILE = !!opts.mobile; // R13: phones skip shadow casters for flush stepping stones (barely visible shadows, 250k shadow-pass tris)
   const group = new THREE.Group();
   group.name = 'grounds';
   scene.add(group);
@@ -301,11 +302,11 @@ export async function createGrounds(scene) {
     }
     try {
       if (flatT.length) {
-        const a = await Models.createInstanced('rock_09', { lod: 1, transforms: flatT, castShadow: true, receiveShadow: true, name: 'stepping_stones_flat' });
+        const a = await Models.createInstanced('rock_09', { lod: 1, transforms: flatT, castShadow: !MOBILE, receiveShadow: true, name: 'stepping_stones_flat' });
         a.group.name = 'stepping_stones_flat'; group.add(a.group);
       }
       if (chunkT.length) {
-        const b = await Models.createInstanced('rock_07', { lod: 1, transforms: chunkT, castShadow: true, receiveShadow: true, name: 'stepping_stones_chunky' });
+        const b = await Models.createInstanced('rock_07', { lod: 1, transforms: chunkT, castShadow: !MOBILE, receiveShadow: true, name: 'stepping_stones_chunky' });
         b.group.name = 'stepping_stones_chunky'; group.add(b.group);
       }
       stats.stones += stonePts.length;
@@ -742,7 +743,7 @@ export async function createGrounds(scene) {
       loose.push({ x, y: gy(x, zz) - 0.02 * lsz, z: zz, yaw: rng.range(0, TAU), pitch: rng.range(-0.08, 0.08), s: lsz, sy: lsz * rng.range(0.65, 0.95) });
     }
     if (loose.length) {
-      const ls = await Models.createInstanced('rock_07', { lod: 1, transforms: loose, castShadow: true, receiveShadow: true, name: 'loose_garden_stones' });
+      const ls = await Models.createInstanced('rock_07', { lod: 1, transforms: loose, castShadow: !MOBILE, receiveShadow: true, name: 'loose_garden_stones' });
       group.add(ls.group);
     }
     // roadside / wall-foot weed rosettes (weed_plant_02): clusters along the gutter edges and garden edges
