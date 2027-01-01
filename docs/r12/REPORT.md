@@ -53,6 +53,14 @@ memory sequence or frame budget.
 - `node tools/mobile_check.mjs` — pass, 0 issues (ao false, motes true on touch).
 - `node tools/perf.mjs` — 60 fps, 0 issues; GPU median 9.24 / 10.45 / 11.27 ms (1600×900, 1080p, 2400×1350).
 
+## Fix: House C roof penetration
+- The `tree_akamatsu` LOD1 pine at z −31.2 / lat −10.8 (2.3 m off House C's north eave) had needle
+  pads and its trunk clipping straight through the north roof slope and west gable. Found by
+  species-bisection captures (hide each scan slot, fixed cameras). Moved to z −26.5 / lat −11.5,
+  7 m clear of the eave line — composition of the hero vista is preserved.
+- Swept House A, House B and the shop roofs at elevated cameras: no other penetrations.
+- Re-verified: r12_check, qa, physics_check, r9_shoot r12 (LOGS none).
+
 ## Remaining limits
 - AO is screen-space: thin cards/leaf edges can show slight darkening (no visible artifacts in the
   11 acceptance views).

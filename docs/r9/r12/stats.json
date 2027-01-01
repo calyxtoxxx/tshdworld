@@ -4,34 +4,34 @@
   "raw": false,
   "stats": {
     "01_houseC_wide": {
-      "mean": 0.39,
-      "median": 0.388,
-      "p05": 0.029,
-      "p95": 0.729,
+      "mean": 0.401,
+      "median": 0.399,
+      "p05": 0.032,
+      "p95": 0.733,
       "clipHi": 0,
-      "dark": 0.0521,
-      "skyMean": 0.316,
-      "groundMean": 0.523
+      "dark": 0.0466,
+      "skyMean": 0.326,
+      "groundMean": 0.535
     },
     "02_houseC_facade": {
-      "mean": 0.414,
-      "median": 0.434,
+      "mean": 0.418,
+      "median": 0.445,
       "p05": 0.031,
-      "p95": 0.738,
+      "p95": 0.739,
       "clipHi": 0,
-      "dark": 0.047,
-      "skyMean": 0.404,
-      "groundMean": 0.548
+      "dark": 0.0452,
+      "skyMean": 0.412,
+      "groundMean": 0.543
     },
     "03_ground_foundation": {
-      "mean": 0.289,
-      "median": 0.213,
-      "p05": 0.027,
-      "p95": 0.764,
+      "mean": 0.295,
+      "median": 0.216,
+      "p05": 0.028,
+      "p95": 0.76,
       "clipHi": 0,
-      "dark": 0.061,
+      "dark": 0.0608,
       "skyMean": 0.287,
-      "groundMean": 0.277
+      "groundMean": 0.295
     },
     "04_yard_garden": {
       "mean": 0.207,
@@ -39,8 +39,8 @@
       "p05": 0.02,
       "p95": 0.605,
       "clipHi": 0,
-      "dark": 0.0898,
-      "skyMean": 0.176,
+      "dark": 0.0897,
+      "skyMean": 0.177,
       "groundMean": 0.209
     },
     "05_canopy_trunk": {
@@ -49,13 +49,13 @@
       "p05": 0.04,
       "p95": 0.903,
       "clipHi": 0.0125,
-      "dark": 0.0215,
+      "dark": 0.0214,
       "skyMean": 0.493,
       "groundMean": 0.267
     },
     "06_trunk_base": {
       "mean": 0.31,
-      "median": 0.15,
+      "median": 0.151,
       "p05": 0.029,
       "p95": 0.836,
       "clipHi": 0,
@@ -67,24 +67,24 @@
       "mean": 0.363,
       "median": 0.368,
       "p05": 0.02,
-      "p95": 0.713,
+      "p95": 0.714,
       "clipHi": 0,
-      "dark": 0.0935,
+      "dark": 0.0937,
       "skyMean": 0.424,
-      "groundMean": 0.368
+      "groundMean": 0.367
     },
     "08_vista": {
-      "mean": 0.434,
-      "median": 0.424,
+      "mean": 0.436,
+      "median": 0.425,
       "p05": 0.051,
       "p95": 0.743,
       "clipHi": 0,
-      "dark": 0.0215,
+      "dark": 0.0214,
       "skyMean": 0.447,
-      "groundMean": 0.509
+      "groundMean": 0.513
     },
     "09_road_edge": {
-      "mean": 0.322,
+      "mean": 0.323,
       "median": 0.277,
       "p05": 0.082,
       "p95": 0.676,
@@ -94,14 +94,14 @@
       "groundMean": 0.278
     },
     "10_fp_approach": {
-      "mean": 0.411,
-      "median": 0.433,
-      "p05": 0.03,
-      "p95": 0.738,
+      "mean": 0.416,
+      "median": 0.449,
+      "p05": 0.031,
+      "p95": 0.739,
       "clipHi": 0,
-      "dark": 0.0491,
-      "skyMean": 0.393,
-      "groundMean": 0.55
+      "dark": 0.0462,
+      "skyMean": 0.403,
+      "groundMean": 0.549
     },
     "11_fp_explore": {
       "mean": 0.374,
@@ -109,7 +109,7 @@
       "p05": 0.031,
       "p95": 0.742,
       "clipHi": 0,
-      "dark": 0.0449,
+      "dark": 0.0448,
       "skyMean": 0.34,
       "groundMean": 0.455
     }

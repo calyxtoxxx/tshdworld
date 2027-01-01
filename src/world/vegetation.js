@@ -1056,7 +1056,7 @@ export async function createVegetation(scene, opts = {}) {
     { slot: 'tree_akamatsu', lod: 1, z: 4.4,   lat: -12.3, s: 0.95, yaw: 1.2,  y: -0.04 },
     { slot: 'tree_akamatsu', lod: 1, z: 5.7,   lat: -13.9, s: 0.88, yaw: 4.0,  y: -0.04 },
     { slot: 'tree_akamatsu', lod: 1, z: 26.4,  lat: 5.35,  s: 0.82, yaw: 2.6,  y: -0.04 },
-    { slot: 'tree_akamatsu', lod: 1, z: -31.2, lat: -10.8, s: 0.92, yaw: 0.5,  y: -0.04 },
+    { slot: 'tree_akamatsu', lod: 1, z: -26.5, lat: -11.5, s: 0.92, yaw: 0.5,  y: -0.04 }, // R12: was z -31.2 lat -10.8 — needle pads phased through the House C roof; moved 7 m clear of the eave
     // --- bamboo grove (left garden behind House B / toward the shrine gap) ---
     { slot: 'bamboo_clump', lod: 1, z: -19.9, lat: -14.6, s: 0.96, yaw: 0.4, y: 0 },
     { slot: 'bamboo_clump', lod: 0, z: -20.4, lat: -19.3, s: 1.02, yaw: 2.3, y: 0 },
