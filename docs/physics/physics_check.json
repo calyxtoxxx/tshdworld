@@ -1,0 +1,225 @@
+{
+  "checks": {
+    "surface": [
+      {
+        "name": "road_center",
+        "expected": 0.035,
+        "surface": 0.035,
+        "walk": 0.035,
+        "camEye": 0.037,
+        "ok": true
+      },
+      {
+        "name": "road_edge",
+        "expected": 0.0015,
+        "surface": 0.002,
+        "walk": 0.002,
+        "camEye": 0.004,
+        "ok": true
+      },
+      {
+        "name": "gutter_ditch",
+        "expected": -0.38,
+        "surface": -0.37,
+        "walk": -0.37,
+        "camEye": -0.368,
+        "ok": true
+      },
+      {
+        "name": "gutter_grate",
+        "expected": -0.322,
+        "surface": -0.322,
+        "walk": -0.322,
+        "camEye": -0.32,
+        "ok": true
+      },
+      {
+        "name": "left_verge",
+        "expected": 0.001,
+        "surface": 0.002,
+        "walk": 0.002,
+        "camEye": 0.004,
+        "ok": true
+      },
+      {
+        "name": "vending_apron",
+        "expected": 0.01,
+        "surface": 0.01,
+        "walk": 0.01,
+        "camEye": 0.012,
+        "ok": true
+      },
+      {
+        "name": "shop_forecourt",
+        "expected": 0.013,
+        "surface": 0.013,
+        "walk": 0.013,
+        "camEye": 0.015,
+        "ok": true
+      }
+    ],
+    "yard": {
+      "x": -13.27899628611834,
+      "z": -38,
+      "yard": -0.041,
+      "liftedAboveBase": 0.049,
+      "ok": true
+    },
+    "grounding": [
+      {
+        "name": "parkedBicycle",
+        "surface": -0.016,
+        "bottom": -0.051,
+        "gap": -0.034,
+        "ok": true
+      },
+      {
+        "name": "vending",
+        "surface": 0.01,
+        "bottom": 0.01,
+        "gap": 0,
+        "ok": true
+      },
+      {
+        "name": "recycleBin",
+        "surface": 0.01,
+        "bottom": 0.01,
+        "gap": 0,
+        "ok": true
+      },
+      {
+        "name": "trafficCone#1",
+        "surface": 0.01,
+        "bottom": 0.01,
+        "gap": 0,
+        "ok": true
+      },
+      {
+        "name": "trafficCone#2",
+        "surface": -0.033,
+        "bottom": -0.041,
+        "gap": -0.008,
+        "ok": true
+      },
+      {
+        "name": "speedSign30",
+        "surface": -0.031,
+        "bottom": -0.12,
+        "gap": -0.089,
+        "ok": true
+      },
+      {
+        "name": "schoolRouteSign",
+        "surface": -0.012,
+        "bottom": -0.12,
+        "gap": -0.108,
+        "ok": true
+      },
+      {
+        "name": "curveMirror",
+        "surface": -0.032,
+        "bottom": -0.09,
+        "gap": -0.058,
+        "ok": true
+      },
+      {
+        "name": "houseA",
+        "surface": -0.076,
+        "bottom": -0.422,
+        "gap": -0.346,
+        "ok": true
+      },
+      {
+        "name": "houseB",
+        "surface": -0.099,
+        "bottom": -0.422,
+        "gap": -0.323,
+        "ok": true
+      },
+      {
+        "name": "houseC",
+        "surface": -0.04,
+        "bottom": -0.422,
+        "gap": -0.381,
+        "ok": true
+      },
+      {
+        "name": "shop",
+        "surface": -0.087,
+        "bottom": -0.14,
+        "gap": -0.053,
+        "ok": true
+      },
+      {
+        "name": "firewood_stack",
+        "surface": -0.039,
+        "bottom": -0.072,
+        "gap": -0.033,
+        "ok": true
+      },
+      {
+        "name": "garden_fence_posts",
+        "surface": -0.033,
+        "bottom": -0.048,
+        "gap": -0.015,
+        "ok": true
+      }
+    ],
+    "instances": [
+      {
+        "name": "pebbles",
+        "count": 115,
+        "floats": 0,
+        "deep": 0,
+        "meanGap": -0.002,
+        "worstFloat": -0.001,
+        "worstSink": -0.003
+      },
+      {
+        "name": "fallen_leaves",
+        "count": 799,
+        "floats": 0,
+        "deep": 0,
+        "meanGap": 0.02,
+        "worstFloat": 0.024,
+        "worstSink": 0.016
+      },
+      {
+        "name": "twigs",
+        "count": 43,
+        "floats": 0,
+        "deep": 0,
+        "meanGap": 0.011,
+        "worstFloat": 0.011,
+        "worstSink": 0.01
+      },
+      {
+        "name": "garden_fence_posts",
+        "count": 23,
+        "floats": 0,
+        "deep": 0,
+        "meanGap": -0.01,
+        "worstFloat": -0.01,
+        "worstSink": -0.01
+      },
+      {
+        "name": "garden_crops",
+        "count": 28,
+        "floats": 0,
+        "deep": 0,
+        "meanGap": 0.01,
+        "worstFloat": 0.016,
+        "worstSink": 0.007
+      }
+    ],
+    "collision": {
+      "colliders": 59,
+      "startX": 3.77,
+      "endX": 3.71,
+      "gapToCabinet": 0.778,
+      "ok": true
+    }
+  },
+  "issues": [],
+  "pass": true
+}

@@ -1,0 +1,157 @@
+{
+  "tag": "r12",
+  "preset": null,
+  "raw": false,
+  "stats": {
+    "01_houseC_wide": {
+      "mean": 0.39,
+      "median": 0.388,
+      "p05": 0.029,
+      "p95": 0.729,
+      "clipHi": 0,
+      "dark": 0.0521,
+      "skyMean": 0.316,
+      "groundMean": 0.523
+    },
+    "02_houseC_facade": {
+      "mean": 0.414,
+      "median": 0.434,
+      "p05": 0.031,
+      "p95": 0.738,
+      "clipHi": 0,
+      "dark": 0.047,
+      "skyMean": 0.404,
+      "groundMean": 0.548
+    },
+    "03_ground_foundation": {
+      "mean": 0.289,
+      "median": 0.213,
+      "p05": 0.027,
+      "p95": 0.764,
+      "clipHi": 0,
+      "dark": 0.061,
+      "skyMean": 0.287,
+      "groundMean": 0.277
+    },
+    "04_yard_garden": {
+      "mean": 0.207,
+      "median": 0.159,
+      "p05": 0.02,
+      "p95": 0.605,
+      "clipHi": 0,
+      "dark": 0.0898,
+      "skyMean": 0.176,
+      "groundMean": 0.209
+    },
+    "05_canopy_trunk": {
+      "mean": 0.362,
+      "median": 0.267,
+      "p05": 0.04,
+      "p95": 0.903,
+      "clipHi": 0.0125,
+      "dark": 0.0215,
+      "skyMean": 0.493,
+      "groundMean": 0.267
+    },
+    "06_trunk_base": {
+      "mean": 0.31,
+      "median": 0.15,
+      "p05": 0.029,
+      "p95": 0.836,
+      "clipHi": 0,
+      "dark": 0.0535,
+      "skyMean": 0.346,
+      "groundMean": 0.223
+    },
+    "07_treeline": {
+      "mean": 0.363,
+      "median": 0.368,
+      "p05": 0.02,
+      "p95": 0.713,
+      "clipHi": 0,
+      "dark": 0.0935,
+      "skyMean": 0.424,
+      "groundMean": 0.368
+    },
+    "08_vista": {
+      "mean": 0.434,
+      "median": 0.424,
+      "p05": 0.051,
+      "p95": 0.743,
+      "clipHi": 0,
+      "dark": 0.0215,
+      "skyMean": 0.447,
+      "groundMean": 0.509
+    },
+    "09_road_edge": {
+      "mean": 0.322,
+      "median": 0.277,
+      "p05": 0.082,
+      "p95": 0.676,
+      "clipHi": 0,
+      "dark": 0.0076,
+      "skyMean": 0.364,
+      "groundMean": 0.278
+    },
+    "10_fp_approach": {
+      "mean": 0.411,
+      "median": 0.433,
+      "p05": 0.03,
+      "p95": 0.738,
+      "clipHi": 0,
+      "dark": 0.0491,
+      "skyMean": 0.393,
+      "groundMean": 0.55
+    },
+    "11_fp_explore": {
+      "mean": 0.374,
+      "median": 0.373,
+      "p05": 0.031,
+      "p95": 0.742,
+      "clipHi": 0,
+      "dark": 0.0449,
+      "skyMean": 0.34,
+      "groundMean": 0.455
+    }
+  },
+  "info": {
+    "state": "playing",
+    "pose": {
+      "x": 1.879084391795859,
+      "z": 31,
+      "yaw": 0,
+      "pitch": -0.03
+    },
+    "calls": 2132,
+    "tris": 19451008,
+    "memoryActive": false,
+    "memoryBlend": 0,
+    "colliders": 59,
+    "geometries": 621,
+    "textures": 320,
+    "programs": 115,
+    "pixelRatio": 1,
+    "touch": false,
+    "mobile": false,
+    "renderScale": 1,
+    "quality": "auto",
+    "qualityLabel": "Auto",
+    "shadowSize": 4096,
+    "ao": true,
+    "motes": true,
+    "size": [
+      1600,
+      900
+    ],
+    "library": {
+      "setsLoaded": 27,
+      "setsTotal": 36,
+      "baseMaps": 81,
+      "variants": 147,
+      "sourceMB": 157,
+      "gpuEstimateMB": 1199.7,
+      "modelsLoaded": 47,
+      "modelVariants": 6
+    }
+  }
+}

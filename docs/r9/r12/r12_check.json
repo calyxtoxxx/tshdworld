@@ -1,0 +1,15 @@
+{
+  "aoDefault": true,
+  "motesDefault": true,
+  "quality": {
+    "mode": "high",
+    "label": "High",
+    "renderScale": 1,
+    "shadowSize": 4096,
+    "auto": false
+  },
+  "issues": [],
+  "aoPixelDelta": 0.05396,
+  "motesPixelDelta": 0.00009,
+  "pass": true
+}

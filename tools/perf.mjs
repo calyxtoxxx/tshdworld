@@ -65,8 +65,8 @@ for (const cfg of CONFIGS) {
   rec.views.wideRaw = { gpu: gpuRaw, calls: infoRaw.calls, tris: infoRaw.tris };
   await page.evaluate(() => window.__TSHD__.setPost(true));
 
-  // --- close view (bicycle), post ON
-  await page.evaluate(([x, y, z, zz, lat]) => { const g = window.__TSHD__; g.teleport(zz, lat, 0, 0); g.lookAt(x, y, z); g.gpuProfile(true); }, [bikeX + 0.2, 0.72, bikeZ, 15.35, -0.55]);
+  // --- close view (bicycle), post ON (R12: use the live bicycle position; R9 moved it to z 12.3)
+  await page.evaluate(() => { const g = window.__TSHD__; const b = g.modules.bike.group.position; g.teleport(b.z + 2.0, -1.05, 0, 0); g.lookAt(b.x + 0.18, 0.78, b.z + 0.1); g.gpuProfile(true); });
   await page.waitForTimeout(1000);
   await page.evaluate(() => window.__TSHD__.gpuProfile(true));
   const fpsClose = await fpsOf(page, 4000);

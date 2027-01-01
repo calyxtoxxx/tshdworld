@@ -1,5 +1,6 @@
-// Post-processing chain: HDR render (MSAA) -> subtle bloom -> grade pass (heat shimmer,
-// vignette, grain, memory warmth) -> OutputPass (ACES tone mapping + sRGB).
+// Post-processing chain: HDR render (MSAA) -> GTAO ambient occlusion (R12, quality-gated) ->
+// subtle bloom -> grade pass (lens distortion, chromatic aberration, heat shimmer, vignette, grain,
+// memory warmth) -> OutputPass (ACES tone mapping + sRGB).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -7,6 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+import { GTAOPass } from './gtao/GTAOPass.js';
 
 const GradeShader = {
   uniforms: {
@@ -18,6 +20,8 @@ const GradeShader = {
     uMemory: { value: 0.0 },
     uFlash: { value: 0.0 },
     uAspect: { value: 16 / 9 },
+    uCA: { value: 0.0022 },       // radial chromatic aberration strength
+    uDistort: { value: -0.020 },  // mild wide-lens barrel distortion
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;
@@ -26,7 +30,7 @@ const GradeShader = {
   fragmentShader: /* glsl */`
     precision highp float;
     uniform sampler2D tDiffuse;
-    uniform float uTime, uHeat, uVignette, uGrain, uMemory, uFlash, uAspect;
+    uniform float uTime, uHeat, uVignette, uGrain, uMemory, uFlash, uAspect, uCA, uDistort;
     varying vec2 vUv;
 
     float hash(vec2 p) { return fract(sin(dot(p, vec2(41.31, 289.17))) * 43758.5453); }
@@ -37,7 +41,12 @@ const GradeShader = {
     }
 
     void main() {
+      // --- lens signature: mild barrel distortion (wide 62-degree view), then radial
+      // chromatic aberration that grows toward the frame edge, like a real photographic lens
       vec2 uv = vUv;
+      vec2 cc = vUv - 0.5;
+      float r2 = dot(cc, cc);
+      uv = 0.5 + cc * (1.0 + uDistort * r2);
       // --- heat shimmer: thin columns of rising haze in the mid-distance band above hot asphalt
       float colId = floor(uv.x * 34.0);
       float colMask = smoothstep(0.35, 0.75, noise(vec2(colId * 3.71, 1.3)));
@@ -49,7 +58,11 @@ const GradeShader = {
       uv.x += n1 * sh * 0.0026;
       uv.y += n2 * sh * 0.0014;
 
-      vec3 col = texture2D(tDiffuse, uv).rgb;
+      vec2 caOff = cc * (uCA * r2 * 2.0);
+      vec3 col;
+      col.r = texture2D(tDiffuse, clamp(uv + caOff, 0.0, 1.0)).r;
+      col.g = texture2D(tDiffuse, uv).g;
+      col.b = texture2D(tDiffuse, clamp(uv - caOff, 0.0, 1.0)).b;
 
       // --- memory warmth (linear space): gentle amber bias + lifted warm shadows
       vec3 warmTint = vec3(1.06, 0.945, 0.82);
@@ -98,6 +111,20 @@ export function createPostFX(renderer, scene, camera, { samples = 4 } = {}) {
   const renderPass = new RenderPass(scene, camera);
   composer.addPass(renderPass);
 
+  // R12: ground-truth ambient occlusion (GTAO, vendored from three r187 — r188 removed the classic
+  // postprocessing pass). Renders its own normal+depth, denoises, and multiplies AO into the beauty
+  // buffer. Runs at half resolution to keep the two extra scene renders affordable; quality presets
+  // enable it on desktop Auto/High only.
+  const gtao = new GTAOPass(scene, camera, size.x, size.y, undefined,
+    { radius: 0.62, distanceExponent: 1.35, thickness: 1.0, scale: 1.5, samples: 16, screenSpaceRadius: false, distanceFallOff: 1.0 },
+    { radius: 8, rings: 2, samples: 16, lumaPhi: 10, depthPhi: 2, normalPhi: 3 });
+  gtao.blendIntensity = 0.9;
+  const gtaoSetSize = gtao.setSize.bind(gtao);
+  gtao.setSize = (w, h) => gtaoSetSize(Math.max(2, Math.floor(w / 2)), Math.max(2, Math.floor(h / 2)));
+  gtao.setSize(size.x, size.y);
+  gtao.enabled = false;
+  composer.addPass(gtao);
+
   const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.10, 0.5, 1.05);
   composer.addPass(bloom);
 
@@ -115,8 +142,10 @@ export function createPostFX(renderer, scene, camera, { samples = 4 } = {}) {
   const baseBloom = 0.10;
 
   return {
-    composer, bloom, grade, smaa, renderPass,
+    composer, bloom, grade, smaa, gtao, renderPass,
     uniforms: grade.uniforms,
+    setAO(on) { gtao.enabled = !!on; },
+    get aoEnabled() { return gtao.enabled; },
     render(time, dt, { memory = 0, flash = 0, heat = 1, post = null } = {}) {
       grade.uniforms.uTime.value = time;
       grade.uniforms.uMemory.value = memory;

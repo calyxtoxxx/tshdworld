@@ -15,6 +15,7 @@ import { createBuildings } from './world/buildings.js';
 import { createProps } from './world/props.js';
 import { createVegetation } from './world/vegetation.js';
 import { createGrounds } from './world/grounds.js';
+import { createAtmosphere } from './world/atmosphere.js';
 import { createParkedBicycle } from './world/bicycle.js';
 import { createBicycleMemory } from './gameplay/memory.js';
 import { Soundscape } from './audio/soundscape.js';
@@ -41,10 +42,10 @@ const BASE_PIXEL_RATIO = IS_TOUCH ? 1 : 1.5;
 
 // Mobile graphics quality presets. Auto keeps adaptive resolution stepping; High/Medium/Low lock it.
 const QUALITY_PRESETS = {
-  auto:   { label: 'Auto',   scale: 1,    shadow: IS_TOUCH ? 1536 : 4096, bloom: true,  smaa: true,  adaptive: true },
-  high:   { label: 'High',   scale: 1,    shadow: IS_TOUCH ? 2048 : 4096, bloom: true,  smaa: true,  adaptive: false },
-  medium: { label: 'Medium', scale: 0.8,  shadow: 1024,                  bloom: true,  smaa: true,  adaptive: false },
-  low:    { label: 'Low',    scale: 0.65, shadow: 1024,                  bloom: false, smaa: false, adaptive: false },
+  auto:   { label: 'Auto',   scale: 1,    shadow: IS_TOUCH ? 1536 : 4096, bloom: true,  smaa: true,  ao: !IS_TOUCH, motes: true,  adaptive: true },
+  high:   { label: 'High',   scale: 1,    shadow: IS_TOUCH ? 2048 : 4096, bloom: true,  smaa: true,  ao: !IS_TOUCH, motes: true,  adaptive: false },
+  medium: { label: 'Medium', scale: 0.8,  shadow: 1024,                  bloom: true,  smaa: true,  ao: false,     motes: true,  adaptive: false },
+  low:    { label: 'Low',    scale: 0.65, shadow: 1024,                  bloom: false, smaa: false, ao: false,     motes: false, adaptive: false },
 };
 // Phones keep their own quality choice so a low-power phone setting never degrades the desktop look.
 const QUALITY_KEY = IS_TOUCH ? 'tshd-quality' : 'tshd-quality-desktop';
@@ -68,7 +69,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // state
 // ---------------------------------------------------------------------------
 let state = 'loading'; // loading | title | playing | paused | memEnter | memory | memExit | pausedReturn
-let renderer, scene, camera, sky, terrain, yard, buildings, props, vegetation, grounds, reflections, bike, memory, controller, postfx, audio;
+let renderer, scene, camera, sky, terrain, yard, buildings, props, vegetation, grounds, reflections, bike, memory, controller, postfx, audio, atmosphere;
 let colliders = [];
 let interactables = [];
 let currentInteractable = null;
@@ -188,6 +189,7 @@ async function boot() {
     }],
     ['Growing the summer', async () => { vegetation = await createVegetation(scene, { mobile: IS_TOUCH }); }],
     ['Dressing the yards and gardens', async () => { grounds = await createGrounds(scene); }],
+    ['Stirring the summer air', () => { atmosphere = createAtmosphere(scene, { count: IS_TOUCH ? 220 : 480 }); }],
     ['Resolving House C reflections', () => {
       try { reflections = createHouseCGlassProbe({ scene, renderer, buildings }); } catch (e) { console.warn('[reflections] House C glass probe unavailable', e); }
     }],
@@ -428,7 +430,9 @@ function applyQuality(mode, announce = false) {
   if (postfx) {
     if (postfx.bloom) postfx.bloom.enabled = p.bloom;
     if (postfx.smaa) postfx.smaa.enabled = p.smaa;
+    if (postfx.setAO) postfx.setAO(!!p.ao);
   }
+  if (atmosphere) atmosphere.setEnabled(!!p.motes);
   if (IS_TOUCH) setShadowSize(p.shadow);
   if (renderer && camera && postfx) onResize();
   if (dom.touchQuality) {
@@ -715,6 +719,7 @@ function step(dt, t) {
   if (vegetation && vegetation.update) vegetation.update(t, dt);
   if (grounds && grounds.update) grounds.update(t, dt);
   if (props && props.update) props.update(t, dt);
+  if (atmosphere) atmosphere.update(dt, camera);
   if (buildings && buildings.update) buildings.update(t, dt);
 
   let memBlend = sky ? sky.blend : 0;
@@ -810,6 +815,11 @@ window.__TSHD__ = {
   setPresentPreset(name) { return sky ? sky.setPresentPreset(name) : false; },
   // Graphics quality: auto | high | medium | low (mobile touch button cycles the same modes).
   setQuality(mode) { applyQuality(mode, false); return qualityMode; },
+  // R12: ambient occlusion / dust-mote toggles for QA and look comparisons.
+  setAO(on) { if (postfx && postfx.setAO) postfx.setAO(!!on); return postfx ? postfx.aoEnabled : false; },
+  get aoEnabled() { return postfx ? postfx.aoEnabled : false; },
+  setMotes(on) { if (atmosphere) atmosphere.setEnabled(!!on); return atmosphere ? atmosphere.points.visible : false; },
+  get motes() { return atmosphere ? atmosphere.points.visible : false; },
   get quality() { return { mode: qualityMode, label: qualityPreset().label, renderScale, shadowSize: currentShadowSize, auto: !!qualityPreset().adaptive }; },
   // R9 experiment knobs: live overrides for controlled lighting experiments (reset via setPresentPreset).
   setExposure(v) { renderer.toneMappingExposure = v; return v; },
@@ -842,6 +852,7 @@ window.__TSHD__ = {
       pixelRatio: renderer ? renderer.getPixelRatio() : 1,
       touch: IS_TOUCH, mobile: IS_MOBILE, renderScale,
       quality: qualityMode, qualityLabel: qualityPreset().label, shadowSize: currentShadowSize,
+      ao: postfx ? postfx.aoEnabled : false, motes: atmosphere ? atmosphere.points.visible : false,
       size: [window.innerWidth, window.innerHeight],
       library: { setsLoaded: Materials.stats.setsLoaded, setsTotal: Materials.stats.setsTotal, baseMaps: Materials.stats.baseMaps, cpuTextures: Materials.stats.cpuTextures, variants: Materials.stats.variants, sourceMB: +(Materials.stats.bytes / 1048576).toFixed(1), gpuEstimateMB: Materials.stats.gpuEstimateMB, modelsLoaded: Models.stats.loadedModels, modelVariants: Models.stats.variants },
     };
@@ -850,7 +861,7 @@ window.__TSHD__ = {
   // R11 asset-physics sampler (world XZ -> visible ground Y); used by tools/physics_check.mjs.
   surfaceY(x, z) { return surfaceY(x, z); },
   playerGroundY(x, z) { return controller ? controller.groundY(x, z) : surfaceY(x, z); },
-  get modules() { return { sky, terrain, yard, buildings, props, vegetation, grounds, reflections, bike, memory, controller, postfx, audio }; },
+  get modules() { return { sky, terrain, yard, buildings, props, vegetation, grounds, reflections, bike, memory, controller, postfx, audio, atmosphere }; },
   setFade(opacity, color) { dom.fade.style.transitionDuration = '0ms'; if (color) dom.fade.style.background = color; dom.fade.style.opacity = String(opacity); },
   get library() { return { materials: Materials, models: Models }; },
   gpuProfile(on = true) { gpu.active = !!on; gpu.samples.length = 0; return gpu.supported; },
