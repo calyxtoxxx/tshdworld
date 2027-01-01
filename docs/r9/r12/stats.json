@@ -7,7 +7,7 @@
       "mean": 0.401,
       "median": 0.399,
       "p05": 0.032,
-      "p95": 0.733,
+      "p95": 0.732,
       "clipHi": 0,
       "dark": 0.0466,
       "skyMean": 0.326,
@@ -16,11 +16,11 @@
     "02_houseC_facade": {
       "mean": 0.418,
       "median": 0.445,
-      "p05": 0.031,
+      "p05": 0.032,
       "p95": 0.739,
       "clipHi": 0,
-      "dark": 0.0452,
-      "skyMean": 0.412,
+      "dark": 0.045,
+      "skyMean": 0.411,
       "groundMean": 0.543
     },
     "03_ground_foundation": {
@@ -39,19 +39,19 @@
       "p05": 0.02,
       "p95": 0.605,
       "clipHi": 0,
-      "dark": 0.0897,
-      "skyMean": 0.177,
+      "dark": 0.09,
+      "skyMean": 0.176,
       "groundMean": 0.209
     },
     "05_canopy_trunk": {
       "mean": 0.362,
-      "median": 0.267,
+      "median": 0.266,
       "p05": 0.04,
       "p95": 0.903,
       "clipHi": 0.0125,
-      "dark": 0.0214,
-      "skyMean": 0.493,
-      "groundMean": 0.267
+      "dark": 0.0213,
+      "skyMean": 0.492,
+      "groundMean": 0.268
     },
     "06_trunk_base": {
       "mean": 0.31,
@@ -59,7 +59,7 @@
       "p05": 0.029,
       "p95": 0.836,
       "clipHi": 0,
-      "dark": 0.0535,
+      "dark": 0.0536,
       "skyMean": 0.346,
       "groundMean": 0.223
     },
@@ -69,7 +69,7 @@
       "p05": 0.02,
       "p95": 0.714,
       "clipHi": 0,
-      "dark": 0.0937,
+      "dark": 0.0941,
       "skyMean": 0.424,
       "groundMean": 0.367
     },
@@ -79,27 +79,27 @@
       "p05": 0.051,
       "p95": 0.743,
       "clipHi": 0,
-      "dark": 0.0214,
+      "dark": 0.0213,
       "skyMean": 0.447,
       "groundMean": 0.513
     },
     "09_road_edge": {
-      "mean": 0.323,
+      "mean": 0.322,
       "median": 0.277,
       "p05": 0.082,
       "p95": 0.676,
       "clipHi": 0,
-      "dark": 0.0076,
-      "skyMean": 0.364,
+      "dark": 0.0073,
+      "skyMean": 0.363,
       "groundMean": 0.278
     },
     "10_fp_approach": {
       "mean": 0.416,
       "median": 0.449,
       "p05": 0.031,
-      "p95": 0.739,
+      "p95": 0.738,
       "clipHi": 0,
-      "dark": 0.0462,
+      "dark": 0.0463,
       "skyMean": 0.403,
       "groundMean": 0.549
     },
@@ -123,7 +123,7 @@
       "pitch": -0.03
     },
     "calls": 2132,
-    "tris": 19451008,
+    "tris": 19383872,
     "memoryActive": false,
     "memoryBlend": 0,
     "colliders": 59,

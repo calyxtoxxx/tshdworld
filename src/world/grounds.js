@@ -293,7 +293,7 @@ export async function createGrounds(scene) {
       const gy = assetGroundY(st.x, st.z);
       if (i % 4 === 2) {
         chunkT.push({ x: st.x + rng.range(-0.04, 0.04), y: gy - 0.045, z: st.z + rng.range(-0.04, 0.04), yaw: st.yaw + rng.range(-0.6, 0.6),
-          pitch: rng.range(-0.05, 0.05), roll: rng.range(-0.05, 0.05), s: st.s * rng.range(1.9, 2.35), sx: 1.25, sy: 0.52, sz: 1.05 });
+          pitch: rng.range(-0.05, 0.05), roll: rng.range(-0.05, 0.05), s: st.s * rng.range(0.42, 0.56), sx: 1.25, sy: 0.52, sz: 1.05 }); // R12: rock_07 is 2 m long at s=1 — 1.9-2.35x made 3-5 m boulders that spilled onto the road
       } else {
         flatT.push({ x: st.x, y: gy - 0.018, z: st.z, yaw: st.yaw + rng.range(-0.35, 0.35),
           pitch: rng.range(-0.025, 0.025), roll: rng.range(-0.025, 0.025), s: st.s * rng.range(3.9, 4.7), sx: rng.range(1.0, 1.3), sy: rng.range(0.72, 0.92), sz: rng.range(0.82, 1.02) });
@@ -712,7 +712,7 @@ export async function createGrounds(scene) {
       const x = roadX(z) + lat; if (groundsBlocked(x, z, 0.05)) continue;
       const y = gy(x, z);
       potT.push({ x, y: y - 0.01, z, yaw, s });
-      potPlantT.push({ x, y: y + 0.155 * s, z, yaw: yaw + 1.2, s: 1.35 * s, sy: 1.25 * s });
+      potPlantT.push({ x, y: y + 0.155 * s, z, yaw: yaw + 1.2, s: 0.42 * s, sy: 0.38 * s });
     }
     if (potT.length) {
       const p = await Models.createInstanced('planter_pot_clay', { lod: 0, transforms: potT, castShadow: true, receiveShadow: true, name: 'clay_pots' });
@@ -737,7 +737,9 @@ export async function createGrounds(scene) {
     for (const [lat, z, s] of loosePts) {
       const x = roadX(z) + lat + rng.range(-0.2, 0.2), zz = z + rng.range(-0.3, 0.3);
       if (groundsBlocked(x, zz, 0.05)) continue;
-      loose.push({ x, y: gy(x, zz) - 0.02 * s, z: zz, yaw: rng.range(0, TAU), pitch: rng.range(-0.08, 0.08), s, sy: s * rng.range(0.65, 0.95) });
+      // R12: rock_07 is 2 m long at s=1 — 1.4-2.2x made 3-4 m boulders beside the road; keep them as loose garden stones.
+      const lsz = s * 0.3;
+      loose.push({ x, y: gy(x, zz) - 0.02 * lsz, z: zz, yaw: rng.range(0, TAU), pitch: rng.range(-0.08, 0.08), s: lsz, sy: lsz * rng.range(0.65, 0.95) });
     }
     if (loose.length) {
       const ls = await Models.createInstanced('rock_07', { lod: 1, transforms: loose, castShadow: true, receiveShadow: true, name: 'loose_garden_stones' });
@@ -745,12 +747,13 @@ export async function createGrounds(scene) {
     }
     // roadside / wall-foot weed rosettes (weed_plant_02): clusters along the gutter edges and garden edges
     const weeds = [];
-    const addWeed = (x, z, s) => { if (groundsBlocked(x, z, -0.04)) return; weeds.push({ x, y: gy(x, z) - 0.012, z, yaw: rng.range(0, TAU), pitch: rng.range(-0.08, 0.08), s, sy: s * rng.range(0.85, 1.25) }); };
+    // R12: weed_plant_02 is 1.5 x 2.0 m at s=1 — the old 1.5-2.5x rosettes were 2.4-3.7 m wide and carpeted the road; keep them as small verge plants.
+    const addWeed = (x, z, s) => { if (groundsBlocked(x, z, -0.04)) return; const ws = s * 0.3; weeds.push({ x, y: gy(x, z) - 0.012, z, yaw: rng.range(0, TAU), pitch: rng.range(-0.08, 0.08), s: ws, sy: ws * rng.range(0.85, 1.25) }); };
     for (let z = -52; z <= 40; z += 2.35) {
       if (rng.chance(0.28)) continue;
       const lat = -3.72 - rng.range(0, 0.45);
       if (lat < -3.9 || rng.chance(0.5)) addWeed(roadX(z) + lat, z + rng.range(-0.7, 0.7), rng.range(1.5, 2.5));
-      const latR = 2.80 + rng.range(0, 0.16);
+      const latR = 3.05 + rng.range(0, 0.2);
       if (rng.chance(0.75)) addWeed(roadX(z) + latR, z + rng.range(-0.7, 0.7), rng.range(1.2, 2.0));
     }
     for (const [lat, z, s] of [[-4.05, -34.8, 2.2], [-4.1, -36.4, 2.4], [-4.0, -43.9, 2.3], [-4.2, -44.6, 2.0], [-7.6, -45.7, 2.3], [-11.8, -43.0, 2.2], [-12.1, -45.4, 2.4], [-17.0, -33.2, 2.0], [-15.6, -43.0, 2.2], [-5.9, -0.8, 2.1], [-5.5, -2.0, 1.9], [-7.0, 13.9, 2.0], [-7.1, 25.2, 2.1], [-15.4, 14.8, 2.2], [-21.0, 20.5, 2.0], [-8.0, -22.8, 2.1], [-11.0, -24.6, 2.0], [5.1, 20.0, 1.9], [5.4, 25.0, 2.1], [5.2, 29.4, 1.8], [-18.0, -3.2, 2.1], [-15.5, -1.8, 2.0]]) addWeed(roadX(z) + lat, z, s);

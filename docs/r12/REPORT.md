@@ -61,6 +61,18 @@ memory sequence or frame budget.
 - Swept House A, House B and the shop roofs at elevated cameras: no other penetrations.
 - Re-verified: r12_check, qa, physics_check, r9_shoot r12 (LOGS none).
 
+## Fix: plants and boulders strewn across the road near House B
+- Two oversized-asset scale bugs in `src/world/grounds.js`:
+  - `weeds` (weed_plant_02, 1.5 × 2.0 m at s=1) were placed at scale 1.5–2.5 at the wall foot →
+    2.4–3.7 m rosettes carpeting the road along z 0–9. Scaled to 0.3× (≈0.5–0.7 m verge plants),
+    right-side weeds nudged off the asphalt lip, pot weeds scaled to fit their clay pots.
+  - `stepping_stones_chunky` (rock_07, 2 m long at s=1) used scale 1.9–2.35 × stone size →
+    3–5 m red boulders spilling onto the road at the House B path; `loose_garden_stones` used
+    rock_07 at 1.4–2.2× (3–4 m boulders beside the road). Chunky stones now 0.42–0.56×, loose
+    stones 0.3× — proper 0.4–1 m stones; both paths still read correctly.
+- Diagnosed by per-child hide bisection + instance-matrix probes against the fixed cameras.
+- Re-verified: r12_check, qa, physics_check, r9_shoot r12 (LOGS none).
+
 ## Remaining limits
 - AO is screen-space: thin cards/leaf edges can show slight darkening (no visible artifacts in the
   11 acceptance views).
